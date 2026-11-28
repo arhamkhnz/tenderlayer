@@ -23,3 +23,12 @@ export const createOrganizationSchema = z.object({
 });
 
 export type CreateOrganizationInput = z.input<typeof createOrganizationSchema>;
+
+export const renameOrganizationSchema = createOrganizationSchema.extend({
+  organizationId: z.string().min(1, "An organization is required."),
+});
+
+export const deleteOrganizationSchema = renameOrganizationSchema.pick({ organizationId: true });
+
+export type RenameOrganizationInput = z.input<typeof renameOrganizationSchema>;
+export type DeleteOrganizationInput = z.input<typeof deleteOrganizationSchema>;

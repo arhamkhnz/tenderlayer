@@ -7,9 +7,11 @@ export const Route = createFileRoute("/dashboard/")({
 });
 
 function DashboardIndex() {
-  const { availableOrganizations, firstOrganization } = useLoaderData({ from: "/dashboard" });
+  const { availableOrganizations } = useLoaderData({ from: "/dashboard" });
   const { lastOpenedOrganizationId } = usePreferences();
-  const organization = availableOrganizations.find(({ id }) => id === lastOpenedOrganizationId) ?? firstOrganization;
+  const organization =
+    availableOrganizations.find(({ id }) => id === lastOpenedOrganizationId) ?? availableOrganizations[0];
 
+  if (!organization) return <Navigate to="/welcome" replace />;
   return <Navigate to="/dashboard/$organizationId" params={{ organizationId: organization.id }} replace />;
 }

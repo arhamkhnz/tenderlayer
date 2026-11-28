@@ -2,13 +2,13 @@ import { and, isNull, sql } from "drizzle-orm";
 
 import { getDatabase } from "@db/client";
 import { organizations } from "@db/schema/organizations";
-import type { CreateOrganizationResult } from "@shared/contracts/organizations";
+import type { SaveOrganizationResult } from "@shared/contracts/organizations";
 import { organizationSlugMaxLength, type CreateOrganizationInput } from "@shared/schemas/organizations";
 
 import { createOrganizationSlug } from "./create-organization-slug.js";
 
-export function createOrganization({ name }: CreateOrganizationInput): CreateOrganizationResult {
-  return getDatabase().transaction<CreateOrganizationResult>(
+export function createOrganization({ name }: CreateOrganizationInput): SaveOrganizationResult {
+  return getDatabase().transaction<SaveOrganizationResult>(
     (transaction) => {
       const existing = transaction
         .select({ id: organizations.id })

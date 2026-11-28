@@ -1,6 +1,6 @@
-import type { CSSProperties } from "react";
+import { useState } from "react";
 
-import { ChevronsUpDownIcon, PlusIcon } from "@keyline-icons/react";
+import { BuildingsIcon, ChevronsUpDownIcon, PlusIcon } from "@keyline-icons/react";
 import { Link, useLoaderData, useNavigate } from "@tanstack/react-router";
 
 import {
@@ -25,37 +25,16 @@ import {
   SidebarSeparator,
   useSidebar,
 } from "@tenderlayer/ui/components/sidebar";
-import { getAvatarColors } from "@tenderlayer/ui/lib/avatar-colors";
-import { getInitials } from "@tenderlayer/ui/lib/utils";
 
+import { OrganizationAvatar } from "@/routes/dashboard/-components/organization-avatar";
+import { OrganizationNameDialog } from "@/routes/dashboard/-components/organization-name-dialog";
 import { isMacOS } from "@shared/platform";
 
 import { sidebarFooterItems, sidebarItems } from "./sidebar-items";
 import { SidebarFooterNavigation, SidebarNavigation } from "./sidebar-navigation";
 
-function OrganizationAvatar({ name }: { name: string }) {
-  const avatarColors = getAvatarColors(name);
-
-  return (
-    <div
-      className="size-4.5 shrink-0 grid place-items-center text-xs font-mono font-normal rounded-sm bg-(--avatar-bg) text-(--avatar-fg)! ring-1 ring-inset ring-(--avatar-outline) dark:bg-(--avatar-dark-bg) dark:text-(--avatar-dark-fg)! dark:ring-(--avatar-dark-outline)"
-      style={
-        {
-          "--avatar-bg": avatarColors.light.background,
-          "--avatar-fg": avatarColors.light.foreground,
-          "--avatar-outline": avatarColors.light.outline,
-          "--avatar-dark-bg": avatarColors.dark.background,
-          "--avatar-dark-fg": avatarColors.dark.foreground,
-          "--avatar-dark-outline": avatarColors.dark.outline,
-        } as CSSProperties
-      }
-    >
-      {getInitials(name, 1)}
-    </div>
-  );
-}
-
 export function AppSidebar({ isFullscreen }: { isFullscreen: boolean }) {
+  const [isCreatingOrganization, setIsCreatingOrganization] = useState(false);
   const { state, isMobile } = useSidebar();
   const isCollapsed = state === "collapsed" && !isMobile;
   const needsTitlebarClearance = isMobile && !isFullscreen && isMacOS(window.electronAPI.platform);
@@ -119,9 +98,13 @@ export function AppSidebar({ isFullscreen }: { isFullscreen: boolean }) {
                 </DropdownMenuGroup>
                 <DropdownMenuSeparator />
                 <DropdownMenuGroup>
-                  <DropdownMenuItem render={<Link to="/welcome" />}>
+                  <DropdownMenuItem onClick={() => setIsCreatingOrganization(true)}>
                     <PlusIcon aria-hidden="true" />
                     New organization
+                  </DropdownMenuItem>
+                  <DropdownMenuItem render={<Link to="/dashboard/organizations" />}>
+                    <BuildingsIcon aria-hidden="true" />
+                    Manage organizations
                   </DropdownMenuItem>
                 </DropdownMenuGroup>
               </DropdownMenuContent>
@@ -136,6 +119,7 @@ export function AppSidebar({ isFullscreen }: { isFullscreen: boolean }) {
         <SidebarSeparator className="mx-0" />
         <SidebarFooterNavigation items={sidebarFooterItems} />
       </SidebarFooter>
+      {isCreatingOrganization && <OrganizationNameDialog onClose={() => setIsCreatingOrganization(false)} />}
     </Sidebar>
   );
 }

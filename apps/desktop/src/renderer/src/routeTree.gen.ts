@@ -14,6 +14,7 @@ import { Route as DashboardRouteRouteImport } from './routes/dashboard/route'
 import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard/index'
 import { Route as DashboardOrganizationIdRouteRouteImport } from './routes/dashboard/$organizationId/route'
+import { Route as DashboardOrganizationsRouteImport } from './routes/dashboard/organizations'
 import { Route as DashboardOrganizationIdIndexRouteImport } from './routes/dashboard/$organizationId/index'
 import { Route as DashboardOrganizationIdAgentIndexRouteImport } from './routes/dashboard/$organizationId/agent/index'
 import { Route as DashboardOrganizationIdContractsIndexRouteImport } from './routes/dashboard/$organizationId/contracts/index'
@@ -57,6 +58,11 @@ const DashboardOrganizationIdRouteRoute =
     path: '/$organizationId',
     getParentRoute: () => DashboardRouteRoute,
   } as any)
+const DashboardOrganizationsRoute = DashboardOrganizationsRouteImport.update({
+  id: '/organizations',
+  path: '/organizations',
+  getParentRoute: () => DashboardRouteRoute,
+} as any)
 const DashboardOrganizationIdIndexRoute =
   DashboardOrganizationIdIndexRouteImport.update({
     id: '/',
@@ -159,6 +165,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof DashboardRouteRouteWithChildren
   '/welcome': typeof WelcomeRoute
   '/dashboard/$organizationId': typeof DashboardOrganizationIdRouteRouteWithChildren
+  '/dashboard/organizations': typeof DashboardOrganizationsRoute
   '/dashboard/': typeof DashboardIndexRoute
   '/dashboard/$organizationId/': typeof DashboardOrganizationIdIndexRoute
   '/dashboard/$organizationId/contracts/$contractId': typeof DashboardOrganizationIdContractsContractIdRouteRoute
@@ -180,6 +187,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/welcome': typeof WelcomeRoute
+  '/dashboard/organizations': typeof DashboardOrganizationsRoute
   '/dashboard': typeof DashboardIndexRoute
   '/dashboard/$organizationId': typeof DashboardOrganizationIdIndexRoute
   '/dashboard/$organizationId/contracts/$contractId': typeof DashboardOrganizationIdContractsContractIdRouteRoute
@@ -204,6 +212,7 @@ export interface FileRoutesById {
   '/dashboard': typeof DashboardRouteRouteWithChildren
   '/welcome': typeof WelcomeRoute
   '/dashboard/$organizationId': typeof DashboardOrganizationIdRouteRouteWithChildren
+  '/dashboard/organizations': typeof DashboardOrganizationsRoute
   '/dashboard/': typeof DashboardIndexRoute
   '/dashboard/$organizationId/': typeof DashboardOrganizationIdIndexRoute
   '/dashboard/$organizationId/contracts/$contractId': typeof DashboardOrganizationIdContractsContractIdRouteRoute
@@ -229,6 +238,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/welcome'
     | '/dashboard/$organizationId'
+    | '/dashboard/organizations'
     | '/dashboard/'
     | '/dashboard/$organizationId/'
     | '/dashboard/$organizationId/contracts/$contractId'
@@ -250,6 +260,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/welcome'
+    | '/dashboard/organizations'
     | '/dashboard'
     | '/dashboard/$organizationId'
     | '/dashboard/$organizationId/contracts/$contractId'
@@ -273,6 +284,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/welcome'
     | '/dashboard/$organizationId'
+    | '/dashboard/organizations'
     | '/dashboard/'
     | '/dashboard/$organizationId/'
     | '/dashboard/$organizationId/contracts/$contractId'
@@ -333,6 +345,13 @@ declare module '@tanstack/react-router' {
       path: '/$organizationId'
       fullPath: '/dashboard/$organizationId'
       preLoaderRoute: typeof DashboardOrganizationIdRouteRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/dashboard/organizations': {
+      id: '/dashboard/organizations'
+      path: '/organizations'
+      fullPath: '/dashboard/organizations'
+      preLoaderRoute: typeof DashboardOrganizationsRouteImport
       parentRoute: typeof DashboardRouteRoute
     }
     '/dashboard/$organizationId/': {
@@ -511,12 +530,14 @@ const DashboardOrganizationIdRouteRouteWithChildren =
 
 interface DashboardRouteRouteChildren {
   DashboardOrganizationIdRouteRoute: typeof DashboardOrganizationIdRouteRouteWithChildren
+  DashboardOrganizationsRoute: typeof DashboardOrganizationsRoute
   DashboardIndexRoute: typeof DashboardIndexRoute
 }
 
 const DashboardRouteRouteChildren: DashboardRouteRouteChildren = {
   DashboardOrganizationIdRouteRoute:
     DashboardOrganizationIdRouteRouteWithChildren,
+  DashboardOrganizationsRoute: DashboardOrganizationsRoute,
   DashboardIndexRoute: DashboardIndexRoute,
 }
 

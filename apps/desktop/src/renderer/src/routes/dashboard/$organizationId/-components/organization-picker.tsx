@@ -1,10 +1,12 @@
-import { Link, useLoaderData } from "@tanstack/react-router";
+import { Link, Navigate, useLoaderData } from "@tanstack/react-router";
 
 import { buttonVariants } from "@tenderlayer/ui/components/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@tenderlayer/ui/components/card";
 
 export function OrganizationPicker() {
   const { availableOrganizations } = useLoaderData({ from: "/dashboard" });
+
+  if (!availableOrganizations.length) return <Navigate to="/welcome" replace />;
 
   return (
     <main className="grid min-h-svh place-items-center bg-background px-6 py-[max(1.5rem,env(titlebar-area-height,46px))]">
