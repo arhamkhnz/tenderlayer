@@ -16,6 +16,7 @@ export function initializeApplicationMenu(canCheckForUpdates: boolean, checkForU
       role: "appMenu",
       submenu: [
         { role: "about" },
+        { type: "separator" },
         checkUpdates,
         { type: "separator" },
         { role: "services" },
