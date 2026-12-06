@@ -183,7 +183,7 @@ jobs:
           writeFileSync(process.env.APPLE_API_KEY, process.env.APPLE_API_KEY_RAW, { mode: 0o600 });
           NODE
           unset APPLE_API_KEY_RAW
-          npm run make -- -- --mac "--$BUILD_ARCH"
+          npm run make -- --ui=stream --log-order=stream -- --mac "--$BUILD_ARCH"
 
       - name: Verify macOS signature and notarization
         if: matrix.platform == 'mac'
@@ -217,7 +217,7 @@ jobs:
         env:
           BUILD_PLATFORM: ${{ matrix.platform }}
           BUILD_ARCH: ${{ matrix.arch }}
-        run: npm run make -- -- "--$BUILD_PLATFORM" "--$BUILD_ARCH"
+        run: npm run make -- --ui=stream --log-order=stream -- "--$BUILD_PLATFORM" "--$BUILD_ARCH"
 
       - name: Smoke test packaged app and database upgrades
         run: node apps/desktop/scripts/smoke-test.mjs
