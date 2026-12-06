@@ -45,7 +45,7 @@ These features are being developed and are not all functional yet.
 
 Download a testing build from [GitHub Releases](https://github.com/arhamkhnz/tenderlayer/releases):
 
-- **macOS:** Apple Silicon (arm64), available as DMG and ZIP.
+- **macOS:** Apple Silicon (arm64) and Intel (x64), available as separate DMG and ZIP downloads.
 - **Windows:** x64 installer.
 
 The macOS builds are not notarized, and Windows installers are unsigned, so your operating system may show a security warning.

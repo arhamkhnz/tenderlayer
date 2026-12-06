@@ -40,3 +40,7 @@ coverage
 .next/
 build
 *.pem
+*.p12
+*.p8
+*.key
+*.certSigningRequest

@@ -1,5 +1,16 @@
 import type { Configuration } from "electron-builder";
 
+const macRelease = process.env.TENDERLAYER_MAC_RELEASE === "true";
+
+if (macRelease) {
+  if (process.platform !== "darwin") throw new Error("macOS releases must be built on macOS");
+
+  // electron-builder v26 can silently skip notarization when credentials are absent.
+  for (const name of ["CSC_LINK", "CSC_KEY_PASSWORD", "APPLE_API_KEY", "APPLE_API_KEY_ID", "APPLE_API_ISSUER"]) {
+    if (!process.env[name]) throw new Error(`Missing macOS release credential: ${name}`);
+  }
+}
+
 const config: Configuration = {
   appId: "com.electron.tenderlayer",
   productName: "TenderLayer",
@@ -26,10 +37,13 @@ const config: Configuration = {
     icon: "assets/tenderlayer.icon",
     artifactName: "TenderLayer-${version}-macos-${arch}.${ext}",
     category: "public.app-category.business",
-    // Fuse changes invalidate Electron's original signature; re-sign without a developer certificate.
-    identity: "-",
-    hardenedRuntime: false,
-    notarize: false,
+    // Keep local builds ad hoc; release builds discover the imported Developer ID certificate.
+    identity: macRelease ? undefined : "-",
+    forceCodeSigning: macRelease,
+    hardenedRuntime: macRelease,
+    entitlements: "assets/entitlements.mac.plist",
+    entitlementsInherit: "assets/entitlements.mac.plist",
+    notarize: macRelease,
   },
   win: {
     target: ["nsis"],
