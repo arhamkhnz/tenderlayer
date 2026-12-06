@@ -1,6 +1,15 @@
+import { readFileSync } from "node:fs";
+
 import type { Configuration } from "electron-builder";
 
 const macRelease = process.env.TENDERLAYER_MAC_RELEASE === "true";
+const updateFeed = process.env.TENDERLAYER_UPDATE_FEED === "true";
+const { version } = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8")) as { version: string };
+const prerelease = version.split("+")[0]?.split("-")[1]?.split(".")[0];
+if (updateFeed && prerelease && prerelease !== "alpha" && prerelease !== "beta") {
+  throw new Error("Update releases must use stable, alpha, or beta versions");
+}
+const channel = prerelease === "alpha" || prerelease === "beta" ? prerelease : "latest";
 
 if (macRelease) {
   if (process.platform !== "darwin") throw new Error("macOS releases must be built on macOS");
@@ -22,7 +31,7 @@ const config: Configuration = {
   asar: true,
   asarUnpack: ["**/*.node"],
   allowMissingDependencies: false,
-  publish: null,
+  publish: updateFeed ? { provider: "github", owner: "arhamkhnz", repo: "tenderlayer", channel } : null,
   electronFuses: {
     runAsNode: false,
     enableCookieEncryption: true,

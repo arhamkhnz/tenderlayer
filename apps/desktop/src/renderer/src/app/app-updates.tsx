@@ -1,0 +1,243 @@
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+
+import { ArrowDownIcon, ArrowUpIcon } from "@keyline-icons/react";
+
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@tenderlayer/ui/components/alert-dialog";
+import { Button } from "@tenderlayer/ui/components/button";
+
+import type { UpdateChannel, UpdateState, UpdateStatus } from "@shared/contracts/updates";
+
+const UpdateStateContext = createContext<UpdateState | null>(null);
+
+const channelLabels: Record<UpdateChannel, string> = {
+  alpha: "Alpha",
+  beta: "Beta",
+  latest: "Stable",
+};
+
+const actionLabels: Record<UpdateStatus, string> = {
+  disabled: "Check for updates",
+  idle: "Check for updates",
+  error: "Check for updates",
+  checking: "Checking…",
+  available: "Download update",
+  downloading: "Downloading…",
+  downloaded: "Restart now",
+  installing: "Restarting…",
+};
+
+function updateMessage(state: UpdateState) {
+  if (state.message) return state.message;
+  switch (state.status) {
+    case "available":
+      return `Version ${state.version} is available to download.`;
+    case "downloading":
+      return `Downloading version ${state.version}.`;
+    case "downloaded":
+      return `Version ${state.version} is ready. Save your work before restarting.`;
+    case "installing":
+      return "Waiting to restart and install the update.";
+    case "checking":
+      return "Checking for updates…";
+    default:
+      return "Check for a newer version of TenderLayer.";
+  }
+}
+
+export function AppUpdatesProvider({ children }: { children: ReactNode }) {
+  const [state, setState] = useState<UpdateState | null>(null);
+  const [requestError, setRequestError] = useState(false);
+  const [open, setOpen] = useState(false);
+  const handledReminder = useRef(0);
+
+  const receive = useCallback((next: UpdateState) => {
+    setState((current) => (!current || next.revision >= current.revision ? next : current));
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    const accept = (next: UpdateState) => {
+      if (active) receive(next);
+    };
+    const unsubscribe = window.electronAPI.updates.onChange(accept);
+    void window.electronAPI.updates
+      .get()
+      .then(accept)
+      .catch(() => undefined);
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, [receive]);
+
+  useEffect(() => {
+    if (
+      !state ||
+      state.status !== "downloaded" ||
+      state.remindAt !== null ||
+      state.reminderId <= handledReminder.current
+    )
+      return;
+    if (open) {
+      handledReminder.current = state.reminderId;
+      return;
+    }
+    const showReminder = () => {
+      // A reminder can wait until the app is foregrounded and another modal has closed.
+      if (
+        !document.hasFocus() ||
+        document.hidden ||
+        document.querySelector('[role="dialog"], [role="alertdialog"], dialog[open]')
+      )
+        return;
+      handledReminder.current = state.reminderId;
+      setOpen(true);
+    };
+    showReminder();
+    const timer = window.setInterval(showReminder, 30_000);
+    window.addEventListener("focus", showReminder);
+    document.addEventListener("visibilitychange", showReminder);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("focus", showReminder);
+      document.removeEventListener("visibilitychange", showReminder);
+    };
+  }, [state, open]);
+
+  const status = state?.status ?? "disabled";
+  const busy = status === "checking" || status === "downloading" || status === "installing";
+  const channelLabel = channelLabels[state?.channel ?? "latest"];
+
+  function changeOpen(nextOpen: boolean) {
+    setOpen(nextOpen);
+    if (nextOpen) setRequestError(false);
+    if (!nextOpen && state?.status === "downloaded") {
+      void window.electronAPI.updates
+        .defer()
+        .then(receive)
+        .catch(() => setRequestError(true));
+    }
+  }
+
+  async function act() {
+    setRequestError(false);
+    try {
+      let next: UpdateState;
+      switch (status) {
+        case "available":
+          next = await window.electronAPI.updates.download();
+          break;
+        case "downloaded":
+          next = await window.electronAPI.updates.install();
+          break;
+        default:
+          next = await window.electronAPI.updates.check();
+      }
+      receive(next);
+    } catch {
+      setRequestError(true);
+    }
+  }
+
+  return (
+    <UpdateStateContext.Provider value={state}>
+      <AlertDialog open={open} onOpenChange={changeOpen}>
+        {children}
+        {state && status !== "disabled" && (
+          <AlertDialogContent className="w-[calc(100%-3rem)] bg-card text-card-foreground data-[size=default]:max-w-md data-[size=default]:sm:max-w-md">
+            <AlertDialogHeader className="flex flex-col items-start gap-1 text-left">
+              <AlertDialogTitle>
+                {status === "downloaded" ? "Restart to update TenderLayer?" : "App updates"}
+              </AlertDialogTitle>
+              <AlertDialogDescription>
+                Installed version {state.currentVersion} · {channelLabel} channel
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <div className="flex flex-col gap-2 text-sm">
+              <p role="status">
+                {requestError ? "Couldn’t contact the updater. Please try again." : updateMessage(state)}
+              </p>
+              {status === "downloaded" && (
+                <p className="text-muted-foreground">Choose Later to be reminded in 3 hours.</p>
+              )}
+              {status === "downloading" && (
+                <div className="mt-2 flex items-center gap-3 text-emerald-600 dark:text-emerald-400">
+                  <progress
+                    aria-label="Update download"
+                    value={state.percent}
+                    max={100}
+                    className="h-2 w-full appearance-none overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-700 [&::-webkit-progress-bar]:rounded-full [&::-webkit-progress-bar]:bg-transparent [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-current [&::-moz-progress-bar]:rounded-full [&::-moz-progress-bar]:bg-current"
+                  />
+                  <span className="text-foreground tabular-nums">{state.percent}%</span>
+                </div>
+              )}
+            </div>
+            <AlertDialogFooter className="mx-0 mb-0 border-0 bg-transparent p-0">
+              <AlertDialogCancel>{status === "downloaded" ? "Later" : "Close"}</AlertDialogCancel>
+              <Button disabled={busy} onClick={() => void act()}>
+                {actionLabels[status]}
+              </Button>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        )}
+      </AlertDialog>
+    </UpdateStateContext.Provider>
+  );
+}
+
+export function UpdateIndicator() {
+  const state = useContext(UpdateStateContext);
+  if (!state || state.status === "disabled") return null;
+  const downloading = state.status === "downloading";
+  const ready = state.status === "downloaded";
+  let accessibleLabel = "Check for app updates";
+
+  switch (state.status) {
+    case "downloading":
+      accessibleLabel = `Update download ${state.percent}% complete. View update details.`;
+      break;
+    case "downloaded":
+      accessibleLabel = "Update downloaded. Choose when to restart.";
+      break;
+    case "available":
+      accessibleLabel = "Update available. View update details.";
+      break;
+    default:
+      break;
+  }
+
+  return (
+    <AlertDialogTrigger
+      render={<Button size="icon" />}
+      aria-label={accessibleLabel}
+      title={accessibleLabel}
+      className="border-blue-200 bg-blue-50 text-blue-700 tabular-nums hover:bg-blue-100 aria-expanded:bg-blue-100 focus-visible:border-blue-700 focus-visible:ring-blue-700/30 [app-region:no-drag] [-webkit-app-region:no-drag] [--update-track:var(--color-blue-200)] dark:border-blue-800 dark:bg-blue-950 dark:text-blue-300 dark:hover:bg-blue-900 dark:aria-expanded:bg-blue-900 dark:focus-visible:border-blue-300 dark:focus-visible:ring-blue-300/30 dark:[--update-track:var(--color-blue-800)]"
+    >
+      {downloading ? (
+        <span className="relative grid size-5 shrink-0 place-items-center">
+          <progress
+            aria-label="Update download"
+            value={state.percent}
+            max={100}
+            className="absolute inset-0 size-full appearance-none rounded-full border-2 border-transparent bg-origin-border [background-clip:border-area] forced-colors:text-[CanvasText] forced-colors:forced-color-adjust-none forced-colors:[--update-track:Canvas] [&::-webkit-progress-bar]:hidden [&::-webkit-progress-value]:hidden"
+            style={{ backgroundImage: `conic-gradient(currentColor ${state.percent}%, var(--update-track) 0)` }}
+          />
+          <ArrowDownIcon aria-hidden="true" className="size-3" />
+        </span>
+      ) : ready ? (
+        <ArrowUpIcon aria-hidden="true" />
+      ) : (
+        <ArrowDownIcon aria-hidden="true" />
+      )}
+    </AlertDialogTrigger>
+  );
+}

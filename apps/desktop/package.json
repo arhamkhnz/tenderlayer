@@ -33,6 +33,7 @@
     "better-sqlite3": "^13.2.0",
     "drizzle-orm": "^0.45.4",
     "electron-store": "^12.0.0",
+    "electron-updater": "^6.8.12",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -56,6 +57,7 @@
     "drizzle-kit": "^0.31.11",
     "electron": "45.5.0",
     "electron-builder": "^26.18.0",
+    "js-yaml": "^4.3.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-hook-form": "^7.92.0",

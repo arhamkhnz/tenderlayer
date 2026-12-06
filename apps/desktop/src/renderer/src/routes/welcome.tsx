@@ -7,6 +7,7 @@ import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@te
 import { Input } from "@tenderlayer/ui/components/input";
 import { Spinner } from "@tenderlayer/ui/components/spinner";
 
+import { UpdateIndicator } from "@/app/app-updates";
 import { createOrganizationSchema, type CreateOrganizationInput } from "@shared/schemas/organizations";
 
 export const Route = createFileRoute("/welcome")({
@@ -51,6 +52,9 @@ function WelcomePage() {
         className="absolute inset-x-0 top-0 z-50 [app-region:drag] [-webkit-app-region:drag]"
         style={{ height: "env(titlebar-area-height, 3rem)" }}
       />
+      <div className="absolute top-2 right-4 z-50 [app-region:no-drag] [-webkit-app-region:no-drag]">
+        <UpdateIndicator />
+      </div>
       <section aria-labelledby="welcome-title" className="relative flex w-full max-w-md flex-col gap-8 text-foreground">
         <header className="flex flex-col gap-6">
           <h1 id="welcome-title" className="flex flex-col items-start gap-1">

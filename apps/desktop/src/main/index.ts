@@ -6,14 +6,28 @@ import { isMacOS } from "@shared/platform";
 import { createMainWindow } from "./core/main-window.js";
 import { registerRendererProtocol, registerRendererScheme } from "./core/renderer-protocol.js";
 import { configureSmokeTest, isSmokeTest, smokeTestWindow } from "./core/smoke-test.js";
+import { initializeUpdates } from "./core/updates.js";
 import { registerIpcHandlers } from "./modules/index.js";
 
 configureSmokeTest();
 registerRendererScheme();
 
+// Only one installed app may own the update download/install process.
+const primaryInstance = isSmokeTest || !app.isPackaged || app.requestSingleInstanceLock();
+if (!primaryInstance) app.quit();
+
+app.on("second-instance", () => {
+  const window = BrowserWindow.getAllWindows()[0];
+  if (!window) return;
+  if (window.isMinimized()) window.restore();
+  window.show();
+  window.focus();
+});
+
 app
   .whenReady()
   .then(async () => {
+    if (!primaryInstance) return;
     try {
       initializeDatabase();
     } catch (error) {
@@ -24,6 +38,7 @@ app
     }
     registerRendererProtocol();
     registerIpcHandlers();
+    initializeUpdates(isSmokeTest);
     const window = createMainWindow();
     if (isSmokeTest) {
       await smokeTestWindow(window);

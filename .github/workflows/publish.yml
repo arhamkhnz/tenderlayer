@@ -152,6 +152,7 @@ jobs:
         if: matrix.platform == 'mac'
         env:
           TENDERLAYER_MAC_RELEASE: "true"
+          TENDERLAYER_UPDATE_FEED: "true"
           CSC_LINK: ${{ secrets.CSC_LINK }}
           CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
           APPLE_API_KEY_RAW: ${{ secrets.APPLE_API_KEY }}
@@ -215,6 +216,7 @@ jobs:
       - name: Build unsigned Windows installer
         if: matrix.platform == 'win'
         env:
+          TENDERLAYER_UPDATE_FEED: "true"
           BUILD_PLATFORM: ${{ matrix.platform }}
           BUILD_ARCH: ${{ matrix.arch }}
         run: npm run make -- --ui=stream --log-order=stream -- "--$BUILD_PLATFORM" "--$BUILD_ARCH"
@@ -225,30 +227,8 @@ jobs:
       - name: Collect installers
         env:
           BUILD_PLATFORM: ${{ matrix.platform }}
-        run: |
-          node --input-type=module <<'NODE'
-          import { copyFileSync, mkdirSync, readdirSync } from "node:fs";
-          import { join } from "node:path";
-
-          const windows = process.env.BUILD_PLATFORM === "win";
-          const output = "apps/desktop/out";
-          const files = readdirSync(output, { withFileTypes: true })
-            .filter((entry) => entry.isFile())
-            .map((entry) => entry.name);
-          const required = windows ? [".exe"] : [".dmg", ".zip"];
-          mkdirSync("release", { recursive: true });
-
-          for (const type of required) {
-            const matches = files.filter((file) => file.endsWith(type));
-            if (matches.length === 0) throw new Error(`Missing ${type} artifact`);
-            for (const file of matches) {
-              copyFileSync(join(output, file), join("release", file));
-            }
-          }
-          for (const file of files.filter((file) => file.endsWith(".blockmap"))) {
-            copyFileSync(join(output, file), join("release", file));
-          }
-          NODE
+          BUILD_ARCH: ${{ matrix.arch }}
+        run: node apps/desktop/scripts/collect-release.mjs
 
       - name: Upload installers
         uses: actions/upload-artifact@v7
@@ -283,6 +263,15 @@ jobs:
           pattern: tenderlayer-*-${{ github.run_number }}
           merge-multiple: true
           path: release
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          package-manager-cache: false
+
+      - name: Merge macOS update metadata
+        run: node apps/desktop/scripts/merge-mac-update-info.mjs release
 
       - name: Publish installers to GitHub Releases
         env:

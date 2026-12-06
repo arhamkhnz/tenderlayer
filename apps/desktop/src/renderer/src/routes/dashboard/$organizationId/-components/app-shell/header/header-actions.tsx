@@ -10,11 +10,14 @@ import {
   DropdownMenuTrigger,
 } from "@tenderlayer/ui/components/dropdown-menu";
 
+import { UpdateIndicator } from "@/app/app-updates";
+
 import { ThemeToggle } from "./theme-toggle";
 
 export function HeaderActions() {
   return (
     <div className="flex shrink-0 items-center gap-1.5 [app-region:no-drag] [-webkit-app-region:no-drag]">
+      <UpdateIndicator />
       <DropdownMenu>
         <DropdownMenuTrigger render={<Button variant="ghost" size="icon" aria-label="Help" title="Help" />}>
           <CircleQuestionIcon aria-hidden="true" />

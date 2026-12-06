@@ -13,6 +13,7 @@ import {
   DropdownMenuTrigger,
 } from "@tenderlayer/ui/components/dropdown-menu";
 
+import { UpdateIndicator } from "@/app/app-updates";
 import type { OrganizationRecord } from "@shared/contracts/organizations";
 
 import { OrganizationAvatar } from "./-components/organization-avatar";
@@ -40,6 +41,7 @@ function OrganizationsPage() {
         <header className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-3xl leading-none tracking-tighter">Organizations</h1>
           <div className="flex flex-wrap items-center gap-2">
+            <UpdateIndicator />
             {availableOrganizations.length > 0 && (
               <Link to="/dashboard" aria-label="Back to dashboard" className={buttonVariants({ variant: "outline" })}>
                 <ArrowLeftIcon aria-hidden="true" data-icon="inline-start" />

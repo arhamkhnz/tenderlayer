@@ -39,6 +39,7 @@
       "cache": false,
       "passThroughEnv": [
         "TENDERLAYER_MAC_RELEASE",
+        "TENDERLAYER_UPDATE_FEED",
         "CSC_LINK",
         "CSC_KEY_PASSWORD",
         "APPLE_API_KEY",
@@ -51,6 +52,7 @@
       "cache": false,
       "passThroughEnv": [
         "TENDERLAYER_MAC_RELEASE",
+        "TENDERLAYER_UPDATE_FEED",
         "CSC_LINK",
         "CSC_KEY_PASSWORD",
         "APPLE_API_KEY",

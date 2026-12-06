@@ -2,6 +2,7 @@ import { Outlet, createRootRoute } from "@tanstack/react-router";
 
 import { Toaster } from "@tenderlayer/ui/components/toast";
 
+import { AppUpdatesProvider } from "@/app/app-updates";
 import { PageNotFound } from "@/app/page-not-found";
 
 export const Route = createRootRoute({
@@ -11,9 +12,11 @@ export const Route = createRootRoute({
 
 function RootLayout() {
   return (
-    <div className="antialiased">
-      <Outlet />
-      <Toaster />
-    </div>
+    <AppUpdatesProvider>
+      <div className="antialiased">
+        <Outlet />
+        <Toaster />
+      </div>
+    </AppUpdatesProvider>
   );
 }

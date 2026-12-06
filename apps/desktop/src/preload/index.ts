@@ -7,6 +7,7 @@ import { departmentsApi } from "./departments.js";
 import { employeesApi } from "./employees.js";
 import { organizationsApi } from "./organizations.js";
 import { preferencesApi } from "./preferences.js";
+import { updatesApi } from "./updates.js";
 import { windowStateApi } from "./window-state.js";
 
 const electronApi = {
@@ -22,6 +23,7 @@ const electronApi = {
   organizations: organizationsApi,
   preferences: preferencesApi,
   windowState: windowStateApi,
+  updates: updatesApi,
 } satisfies ElectronApi;
 
 contextBridge.exposeInMainWorld("electronAPI", electronApi);
