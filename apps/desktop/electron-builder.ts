@@ -56,6 +56,9 @@ const config: Configuration = {
   },
   win: {
     target: ["nsis"],
+    signExecutable: false,
+    // Windows releases are unsigned for now; update downloads still verify their checksums.
+    verifyUpdateCodeSignature: false,
     icon: "assets/tenderlayer.ico",
     artifactName: "TenderLayer-${version}-windows-${arch}-setup.${ext}",
   },
