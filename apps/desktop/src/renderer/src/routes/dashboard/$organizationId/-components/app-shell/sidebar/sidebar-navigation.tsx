@@ -1,5 +1,6 @@
 import { Link, useParams, useRouterState } from "@tanstack/react-router";
 
+import { Badge } from "@tenderlayer/ui/components/badge";
 import {
   SidebarGroup,
   SidebarGroupContent,
@@ -19,18 +20,19 @@ function isItemActive(pathname: string, item: NavItem, organizationId: string) {
 
 function SidebarNavigationItem({ item, isActive }: { item: NavItem; isActive: boolean }) {
   const Icon = item.icon;
+  const label = item.badge ? `${item.title} (${item.badge})` : item.title;
 
   return (
     <SidebarMenuItem>
       <SidebarMenuButton
         className="gap-1.5 text-xs"
         isActive={isActive}
-        tooltip={item.title}
+        tooltip={label}
         render={
           <Link
             from="/dashboard/$organizationId"
             to={item.url}
-            aria-label={item.title}
+            aria-label={label}
             aria-current={isActive ? "page" : undefined}
           />
         }
@@ -38,7 +40,13 @@ function SidebarNavigationItem({ item, isActive }: { item: NavItem; isActive: bo
         <Icon strokeWidth={1.75} />
         <span className="text-sm font-450">{item.title}</span>
       </SidebarMenuButton>
-      {item.badge && <SidebarMenuBadge className="font-mono">{item.badge}</SidebarMenuBadge>}
+      {item.badge === "Soon" ? (
+        <SidebarMenuBadge className="px-0">
+          <Badge variant="outline" className="rounded-md">Soon</Badge>
+        </SidebarMenuBadge>
+      ) : (
+        item.badge && <SidebarMenuBadge className="font-mono">{item.badge}</SidebarMenuBadge>
+      )}
     </SidebarMenuItem>
   );
 }

@@ -43,6 +43,7 @@ export function initializeUpdates(disabled = false) {
   if (reminders && reminders.get("version") === version) reminders.clear();
   let operation: Promise<void> | null = null;
   let downloadedFile: string | null = null;
+  let nextCheckRequestId = 0;
 
   function update(patch: Partial<UpdateState>) {
     state = { ...state, ...patch, revision: state.revision + 1 };
@@ -205,6 +206,14 @@ export function initializeUpdates(disabled = false) {
     assertTrustedSender(event);
     return check();
   });
+  ipcMain.handle(updateIpcChannels.acknowledgeCheck, (event, requestId: unknown) => {
+    assertTrustedSender(event);
+    if (typeof requestId !== "number" || !Number.isSafeInteger(requestId) || requestId <= 0) {
+      throw new Error("Invalid update check request");
+    }
+    if (state.checkRequestId === requestId) update({ checkRequestId: 0 });
+    return state;
+  });
   ipcMain.handle(updateIpcChannels.download, (event) => {
     assertTrustedSender(event);
     return download();
@@ -231,7 +240,7 @@ export function initializeUpdates(disabled = false) {
     enabled,
     checkFromMenu() {
       if (!enabled) return;
-      update({ checkRequestId: state.checkRequestId + 1 });
+      update({ checkRequestId: ++nextCheckRequestId });
       void check();
     },
   };

@@ -25,6 +25,7 @@ export interface UpdateState {
 export const updateIpcChannels = {
   get: "updates:get",
   check: "updates:check",
+  acknowledgeCheck: "updates:acknowledge-check",
   download: "updates:download",
   install: "updates:install",
   defer: "updates:defer",
@@ -34,6 +35,7 @@ export const updateIpcChannels = {
 export interface UpdatesApi {
   get: () => Promise<UpdateState>;
   check: () => Promise<UpdateState>;
+  acknowledgeCheck: (requestId: number) => Promise<UpdateState>;
   download: () => Promise<UpdateState>;
   install: () => Promise<UpdateState>;
   defer: () => Promise<UpdateState>;

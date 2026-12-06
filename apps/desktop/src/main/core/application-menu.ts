@@ -1,4 +1,4 @@
-import { Menu, type MenuItemConstructorOptions } from "electron/main";
+import { app, Menu, type MenuItemConstructorOptions } from "electron/main";
 
 import { isMacOS } from "@shared/platform";
 
@@ -30,7 +30,23 @@ export function initializeApplicationMenu(canCheckForUpdates: boolean, checkForU
     });
   }
 
-  template.push({ role: "fileMenu" }, { role: "editMenu" }, { role: "viewMenu" }, { role: "windowMenu" });
+  const viewItems: MenuItemConstructorOptions[] = [];
+  if (!app.isPackaged) viewItems.push({ role: "reload" }, { role: "forceReload" });
+  viewItems.push(
+    { role: "toggleDevTools" },
+    { type: "separator" },
+    { role: "resetZoom" },
+    { role: "zoomIn" },
+    { role: "zoomOut" },
+    { type: "separator" },
+    { role: "togglefullscreen" },
+  );
+  template.push(
+    { role: "fileMenu" },
+    { role: "editMenu" },
+    { role: "viewMenu", submenu: viewItems },
+    { role: "windowMenu" },
+  );
   if (!mac) template.push({ role: "help", submenu: [checkUpdates] });
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));
 }

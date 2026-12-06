@@ -1,5 +1,5 @@
 import { shell } from "electron";
-import { BrowserWindow, nativeTheme } from "electron/main";
+import { app, BrowserWindow, nativeTheme } from "electron/main";
 
 import { windowStateIpcChannels } from "@shared/contracts/window-state";
 import { isMacOS } from "@shared/platform";
@@ -59,6 +59,14 @@ export function createMainWindow() {
   };
 
   mainWindow.once("ready-to-show", showWindow);
+
+  if (app.isPackaged) {
+    mainWindow.webContents.on("before-input-event", (event, input) => {
+      if (input.type !== "keyDown") return;
+      const reloadShortcut = input.key.toLowerCase() === "r" && (isMac ? input.meta : input.control);
+      if (reloadShortcut || input.key === "F5") event.preventDefault();
+    });
+  }
 
   mainWindow.webContents.on("will-navigate", (event, url) => {
     if (!isTrustedRendererUrl(url)) {

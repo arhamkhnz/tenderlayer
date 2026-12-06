@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 
-import { ArrowDownIcon, ArrowUpIcon } from "@keyline-icons/react";
+import { ArrowDownIcon, RotateCwIcon } from "@keyline-icons/react";
 
 import {
   AlertDialog,
@@ -31,7 +31,7 @@ const actionLabels: Record<UpdateStatus, string> = {
   checking: "Checking…",
   available: "Download update",
   downloading: "Downloading…",
-  downloaded: "Restart now",
+  downloaded: "Install now",
   installing: "Restarting…",
 };
 
@@ -85,7 +85,8 @@ export function AppUpdatesProvider({ children }: { children: ReactNode }) {
     handledCheckRequest.current = state.checkRequestId;
     setRequestError(false);
     setOpen(true);
-  }, [state]);
+    void window.electronAPI.updates.acknowledgeCheck(state.checkRequestId).then(receive).catch(() => undefined);
+  }, [state, receive]);
 
   useEffect(() => {
     if (
@@ -164,7 +165,7 @@ export function AppUpdatesProvider({ children }: { children: ReactNode }) {
           <AlertDialogContent className="w-[calc(100%-3rem)] bg-card text-card-foreground data-[size=default]:max-w-md data-[size=default]:sm:max-w-md">
             <AlertDialogHeader className="flex flex-col items-start gap-1 text-left">
               <AlertDialogTitle>
-                {status === "downloaded" ? "Restart to update TenderLayer?" : "App updates"}
+                {status === "downloaded" ? "Install update?" : "App updates"}
               </AlertDialogTitle>
               <AlertDialogDescription>
                 Installed version {state.currentVersion} · {channelLabel} channel
@@ -174,11 +175,8 @@ export function AppUpdatesProvider({ children }: { children: ReactNode }) {
               <p role="status">
                 {requestError ? "Couldn’t contact the updater. Please try again." : updateMessage(state)}
               </p>
-              {status === "downloaded" && (
-                <p className="text-muted-foreground">Choose Later to be reminded in 3 hours.</p>
-              )}
               {status === "downloading" && (
-                <div className="mt-2 flex items-center gap-3 text-emerald-600 dark:text-emerald-400">
+                <div className="mt-2 flex items-center gap-3 text-blue-600 dark:text-blue-400">
                   <progress
                     aria-label="Update download"
                     value={state.percent}
@@ -190,7 +188,7 @@ export function AppUpdatesProvider({ children }: { children: ReactNode }) {
               )}
             </div>
             <AlertDialogFooter className="mx-0 mb-0 border-0 bg-transparent p-0">
-              <AlertDialogCancel>{status === "downloaded" ? "Later" : "Close"}</AlertDialogCancel>
+              <AlertDialogCancel>{status === "downloaded" ? "Remind later" : "Close"}</AlertDialogCancel>
               <Button disabled={busy} onClick={() => void act()}>
                 {actionLabels[status]}
               </Button>
@@ -214,7 +212,7 @@ export function UpdateIndicator() {
       accessibleLabel = `Update download ${state.percent}% complete. View update details.`;
       break;
     case "downloaded":
-      accessibleLabel = "Update downloaded. Choose when to restart.";
+      accessibleLabel = "Update ready to install. Restart TenderLayer to finish.";
       break;
     case "available":
       accessibleLabel = "Update available. View update details.";
@@ -242,7 +240,7 @@ export function UpdateIndicator() {
           <ArrowDownIcon aria-hidden="true" className="size-3" />
         </span>
       ) : ready ? (
-        <ArrowUpIcon aria-hidden="true" />
+        <RotateCwIcon aria-hidden="true" />
       ) : (
         <ArrowDownIcon aria-hidden="true" />
       )}

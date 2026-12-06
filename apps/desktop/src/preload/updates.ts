@@ -5,6 +5,8 @@ import { updateIpcChannels, type UpdatesApi, type UpdateState } from "@shared/co
 export const updatesApi = {
   get: () => ipcRenderer.invoke(updateIpcChannels.get) as Promise<UpdateState>,
   check: () => ipcRenderer.invoke(updateIpcChannels.check) as Promise<UpdateState>,
+  acknowledgeCheck: (requestId) =>
+    ipcRenderer.invoke(updateIpcChannels.acknowledgeCheck, requestId) as Promise<UpdateState>,
   download: () => ipcRenderer.invoke(updateIpcChannels.download) as Promise<UpdateState>,
   install: () => ipcRenderer.invoke(updateIpcChannels.install) as Promise<UpdateState>,
   defer: () => ipcRenderer.invoke(updateIpcChannels.defer) as Promise<UpdateState>,

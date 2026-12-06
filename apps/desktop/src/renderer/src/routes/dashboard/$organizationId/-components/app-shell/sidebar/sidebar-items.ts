@@ -50,15 +50,21 @@ export const sidebarItems = [
     id: "finance",
     label: "Finance",
     items: [
-      { id: "payroll", title: "Payroll", url: "/dashboard/$organizationId/payroll", icon: BanknoteIcon },
-      { id: "invoices", title: "Invoices", url: "/dashboard/$organizationId/invoices", icon: ReceiptIcon },
-      { id: "purchases", title: "Purchases", url: "/dashboard/$organizationId/purchases", icon: ShoppingBagIcon },
+      { id: "payroll", title: "Payroll", url: "/dashboard/$organizationId/payroll", icon: BanknoteIcon, badge: "Soon" },
+      { id: "invoices", title: "Invoices", url: "/dashboard/$organizationId/invoices", icon: ReceiptIcon, badge: "Soon" },
+      {
+        id: "purchases",
+        title: "Purchases",
+        url: "/dashboard/$organizationId/purchases",
+        icon: ShoppingBagIcon,
+        badge: "Soon",
+      },
     ],
   },
   {
     id: "automation",
     label: "Automation",
-    items: [{ id: "agent", title: "Agent", url: "/dashboard/$organizationId/agent", icon: BotIcon }],
+    items: [{ id: "agent", title: "Agent", url: "/dashboard/$organizationId/agent", icon: BotIcon, badge: "Soon" }],
   },
 ] as const satisfies readonly NavGroup[];
 
