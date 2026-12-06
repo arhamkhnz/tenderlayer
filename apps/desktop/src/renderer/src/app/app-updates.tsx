@@ -58,6 +58,7 @@ export function AppUpdatesProvider({ children }: { children: ReactNode }) {
   const [requestError, setRequestError] = useState(false);
   const [open, setOpen] = useState(false);
   const handledReminder = useRef(0);
+  const handledCheckRequest = useRef(0);
 
   const receive = useCallback((next: UpdateState) => {
     setState((current) => (!current || next.revision >= current.revision ? next : current));
@@ -78,6 +79,13 @@ export function AppUpdatesProvider({ children }: { children: ReactNode }) {
       unsubscribe();
     };
   }, [receive]);
+
+  useEffect(() => {
+    if (!state || state.checkRequestId <= handledCheckRequest.current) return;
+    handledCheckRequest.current = state.checkRequestId;
+    setRequestError(false);
+    setOpen(true);
+  }, [state]);
 
   useEffect(() => {
     if (
@@ -196,7 +204,7 @@ export function AppUpdatesProvider({ children }: { children: ReactNode }) {
 
 export function UpdateIndicator() {
   const state = useContext(UpdateStateContext);
-  if (!state || state.status === "disabled") return null;
+  if (!state || !["available", "downloading", "downloaded"].includes(state.status)) return null;
   const downloading = state.status === "downloading";
   const ready = state.status === "downloaded";
   let accessibleLabel = "Check for app updates";

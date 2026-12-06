@@ -3,6 +3,7 @@ import { app, BrowserWindow, dialog } from "electron/main";
 import { closeDatabase, initializeDatabase } from "@db/client";
 import { isMacOS } from "@shared/platform";
 
+import { initializeApplicationMenu } from "./core/application-menu.js";
 import { createMainWindow } from "./core/main-window.js";
 import { registerRendererProtocol, registerRendererScheme } from "./core/renderer-protocol.js";
 import { configureSmokeTest, isSmokeTest, smokeTestWindow } from "./core/smoke-test.js";
@@ -38,12 +39,20 @@ app
     }
     registerRendererProtocol();
     registerIpcHandlers();
-    initializeUpdates(isSmokeTest);
+    const updates = initializeUpdates(isSmokeTest);
     const window = createMainWindow();
     if (isSmokeTest) {
       await smokeTestWindow(window);
       return;
     }
+
+    initializeApplicationMenu(updates.enabled, () => {
+      const window = BrowserWindow.getFocusedWindow() ?? BrowserWindow.getAllWindows()[0] ?? createMainWindow();
+      if (window.isMinimized()) window.restore();
+      window.show();
+      window.focus();
+      updates.checkFromMenu();
+    });
 
     app.on("activate", () => {
       if (BrowserWindow.getAllWindows().length === 0) {

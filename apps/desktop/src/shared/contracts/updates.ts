@@ -19,6 +19,7 @@ export interface UpdateState {
   message: string | null;
   remindAt: number | null;
   reminderId: number;
+  checkRequestId: number;
 }
 
 export const updateIpcChannels = {

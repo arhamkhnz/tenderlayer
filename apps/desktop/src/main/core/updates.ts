@@ -30,6 +30,7 @@ export function initializeUpdates(disabled = false) {
     message: null,
     remindAt: null,
     reminderId: 0,
+    checkRequestId: 0,
   };
   const reminders = enabled
     ? new Store<{ version: string; remindAt: number }>({
@@ -225,4 +226,13 @@ export function initializeUpdates(disabled = false) {
     }
     return state;
   });
+
+  return {
+    enabled,
+    checkFromMenu() {
+      if (!enabled) return;
+      update({ checkRequestId: state.checkRequestId + 1 });
+      void check();
+    },
+  };
 }
