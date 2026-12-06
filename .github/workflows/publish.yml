@@ -111,7 +111,7 @@ jobs:
 
   build:
     name: Build ${{ matrix.name }}
-    needs: prepare
+    needs: [prepare, ci]
     if: needs.prepare.outputs.build == 'true'
     strategy:
       fail-fast: false

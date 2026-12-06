@@ -85,7 +85,10 @@ export function AppUpdatesProvider({ children }: { children: ReactNode }) {
     handledCheckRequest.current = state.checkRequestId;
     setRequestError(false);
     setOpen(true);
-    void window.electronAPI.updates.acknowledgeCheck(state.checkRequestId).then(receive).catch(() => undefined);
+    void window.electronAPI.updates
+      .acknowledgeCheck(state.checkRequestId)
+      .then(receive)
+      .catch(() => undefined);
   }, [state, receive]);
 
   useEffect(() => {
@@ -164,9 +167,7 @@ export function AppUpdatesProvider({ children }: { children: ReactNode }) {
         {state && status !== "disabled" && (
           <AlertDialogContent className="w-[calc(100%-3rem)] bg-card text-card-foreground data-[size=default]:max-w-md data-[size=default]:sm:max-w-md">
             <AlertDialogHeader className="flex flex-col items-start gap-1 text-left">
-              <AlertDialogTitle>
-                {status === "downloaded" ? "Install update?" : "App updates"}
-              </AlertDialogTitle>
+              <AlertDialogTitle>{status === "downloaded" ? "Install update?" : "App updates"}</AlertDialogTitle>
               <AlertDialogDescription>
                 Installed version {state.currentVersion} · {channelLabel} channel
               </AlertDialogDescription>

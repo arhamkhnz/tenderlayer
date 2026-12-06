@@ -51,7 +51,13 @@ export const sidebarItems = [
     label: "Finance",
     items: [
       { id: "payroll", title: "Payroll", url: "/dashboard/$organizationId/payroll", icon: BanknoteIcon, badge: "Soon" },
-      { id: "invoices", title: "Invoices", url: "/dashboard/$organizationId/invoices", icon: ReceiptIcon, badge: "Soon" },
+      {
+        id: "invoices",
+        title: "Invoices",
+        url: "/dashboard/$organizationId/invoices",
+        icon: ReceiptIcon,
+        badge: "Soon",
+      },
       {
         id: "purchases",
         title: "Purchases",

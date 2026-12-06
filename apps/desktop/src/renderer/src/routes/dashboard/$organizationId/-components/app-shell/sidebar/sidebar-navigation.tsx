@@ -42,7 +42,9 @@ function SidebarNavigationItem({ item, isActive }: { item: NavItem; isActive: bo
       </SidebarMenuButton>
       {item.badge === "Soon" ? (
         <SidebarMenuBadge className="px-0">
-          <Badge variant="outline" className="rounded-md">Soon</Badge>
+          <Badge variant="outline" className="rounded-md">
+            Soon
+          </Badge>
         </SidebarMenuBadge>
       ) : (
         item.badge && <SidebarMenuBadge className="font-mono">{item.badge}</SidebarMenuBadge>
