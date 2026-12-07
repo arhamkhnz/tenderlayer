@@ -161,9 +161,7 @@ export function AppUpdatesProvider({ children }: { children: ReactNode }) {
           <AlertDialogContent className="w-[calc(100%-3rem)] bg-card text-card-foreground data-[size=default]:max-w-md data-[size=default]:sm:max-w-md">
             <AlertDialogHeader className="flex flex-col items-start gap-1 text-left">
               <AlertDialogTitle>{status === "downloaded" ? "Install update?" : "App updates"}</AlertDialogTitle>
-              <AlertDialogDescription>
-                Installed version {state.currentVersion}
-              </AlertDialogDescription>
+              <AlertDialogDescription>Installed version {state.currentVersion}</AlertDialogDescription>
             </AlertDialogHeader>
             <div className="flex flex-col gap-2 text-sm">
               <p role="status">
