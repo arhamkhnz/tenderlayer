@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm, useWatch } from "react-hook-form";
 
@@ -26,6 +28,8 @@ import {
 import { Separator } from "@tenderlayer/ui/components/separator";
 import { Textarea } from "@tenderlayer/ui/components/textarea";
 
+import { featureFlags } from "@/lib/feature-flags";
+import { hasMeaningfulFormChanges } from "@/lib/form-changes";
 import { calculateEndDate } from "@shared/contract-dates";
 import type { ContractRecord, ContractSaveResult } from "@shared/contracts/contracts";
 import type { DepartmentRecord } from "@shared/contracts/departments";
@@ -33,6 +37,7 @@ import { getCurrencyFractionDigits } from "@shared/money";
 import { contractFormSchema, type ContractFormValues } from "@shared/schemas/contracts";
 
 import { DatePicker } from "../../-components/shared/forms/date-picker";
+import { DiscardChangesDialog } from "../../-components/shared/forms/discard-changes-dialog";
 import { StatePicker } from "../../-components/shared/forms/state-picker";
 import { contractStatusOptions } from "./contract-display";
 
@@ -78,6 +83,7 @@ interface ContractDrawerProps {
 }
 
 export function ContractDrawer({ open, contract, departments, onClose, onSave }: ContractDrawerProps) {
+  const [discardOpen, setDiscardOpen] = useState(false);
   const initialValues = getFormValues(contract);
   const departmentOptions = [
     { value: null, label: "Select department" },
@@ -92,9 +98,11 @@ export function ContractDrawer({ open, contract, departments, onClose, onSave }:
 
   const form = useForm<ContractFormValues>({
     resolver: zodResolver(contractFormSchema),
+    defaultValues: initialValues,
     values: initialValues,
   });
   const { errors, isSubmitting } = form.formState;
+  const isDirty = featureFlags.unsavedFormProtection && form.formState.isDirty;
   const fractionDigits = getCurrencyFractionDigits(initialValues.currency);
   const [status, startDate, duration, durationUnit, endDate] = useWatch({
     control: form.control,
@@ -133,11 +141,22 @@ export function ContractDrawer({ open, contract, departments, onClose, onSave }:
       open={open}
       onOpenChange={(isOpen, eventDetails) => {
         if (isOpen) return;
-        if (isSubmitting) eventDetails.cancel();
-        else onClose();
+        if (isSubmitting || discardOpen) {
+          eventDetails.cancel();
+          return;
+        }
+        if (isDirty && hasMeaningfulFormChanges(form.getValues(), initialValues)) {
+          eventDetails.cancel();
+          setDiscardOpen(true);
+          return;
+        }
+        onClose();
       }}
       onOpenChangeComplete={(isOpen) => {
-        if (!isOpen) form.reset(initialValues);
+        if (!isOpen) {
+          form.reset(initialValues);
+          setDiscardOpen(false);
+        }
       }}
     >
       <DrawerContent className="w-[calc(100%-1rem)] max-w-lg rounded-xl border border-popover shadow-xl dark:border-border [--drawer-inset:0.5rem] [--drawer-bleed-background:transparent]">
@@ -643,6 +662,17 @@ export function ContractDrawer({ open, contract, departments, onClose, onSave }:
             {drawerLabels.submit}
           </Button>
         </DrawerFooter>
+        {featureFlags.unsavedFormProtection && (
+          <DiscardChangesDialog
+            open={open && discardOpen}
+            subject="contract"
+            onOpenChange={setDiscardOpen}
+            onDiscard={() => {
+              setDiscardOpen(false);
+              onClose();
+            }}
+          />
+        )}
       </DrawerContent>
     </Drawer>
   );

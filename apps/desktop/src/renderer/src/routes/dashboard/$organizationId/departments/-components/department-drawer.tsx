@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 import type { z } from "zod";
@@ -15,8 +17,12 @@ import {
 import { Field, FieldError, FieldGroup, FieldLabel } from "@tenderlayer/ui/components/field";
 import { Input } from "@tenderlayer/ui/components/input";
 
+import { featureFlags } from "@/lib/feature-flags";
+import { hasMeaningfulFormChanges } from "@/lib/form-changes";
 import type { DepartmentRecord, DepartmentSaveResult } from "@shared/contracts/departments";
 import { createDepartmentSchema } from "@shared/schemas/departments";
+
+import { DiscardChangesDialog } from "../../-components/shared/forms/discard-changes-dialog";
 
 const departmentFormSchema = createDepartmentSchema.pick({ name: true, code: true });
 
@@ -30,6 +36,7 @@ interface DepartmentDrawerProps {
 }
 
 export function DepartmentDrawer({ open, department, onClose, onSave }: DepartmentDrawerProps) {
+  const [discardOpen, setDiscardOpen] = useState(false);
   const drawerLabels = department
     ? {
         title: "Edit department",
@@ -45,10 +52,12 @@ export function DepartmentDrawer({ open, department, onClose, onSave }: Departme
   const initialValues = { name: department?.name ?? "", code: department?.code ?? "" };
   const form = useForm<DepartmentFormValues>({
     resolver: zodResolver(departmentFormSchema),
+    defaultValues: initialValues,
     values: initialValues,
   });
 
   const { errors, isSubmitting } = form.formState;
+  const isDirty = featureFlags.unsavedFormProtection && form.formState.isDirty;
 
   async function handleSubmit(values: DepartmentFormValues) {
     try {
@@ -72,11 +81,22 @@ export function DepartmentDrawer({ open, department, onClose, onSave }: Departme
       open={open}
       onOpenChange={(isOpen, eventDetails) => {
         if (isOpen) return;
-        if (isSubmitting) eventDetails.cancel();
-        else onClose();
+        if (isSubmitting || discardOpen) {
+          eventDetails.cancel();
+          return;
+        }
+        if (isDirty && hasMeaningfulFormChanges(form.getValues(), initialValues)) {
+          eventDetails.cancel();
+          setDiscardOpen(true);
+          return;
+        }
+        onClose();
       }}
       onOpenChangeComplete={(isOpen) => {
-        if (!isOpen) form.reset(initialValues);
+        if (!isOpen) {
+          form.reset(initialValues);
+          setDiscardOpen(false);
+        }
       }}
     >
       <DrawerContent className="w-[calc(100%-1rem)] max-w-lg rounded-xl border border-popover shadow-xl dark:border-border [--drawer-inset:0.5rem] [--drawer-bleed-background:transparent]">
@@ -145,6 +165,17 @@ export function DepartmentDrawer({ open, department, onClose, onSave }: Departme
             {drawerLabels.submit}
           </Button>
         </DrawerFooter>
+        {featureFlags.unsavedFormProtection && (
+          <DiscardChangesDialog
+            open={open && discardOpen}
+            subject="department"
+            onOpenChange={setDiscardOpen}
+            onDiscard={() => {
+              setDiscardOpen(false);
+              onClose();
+            }}
+          />
+        )}
       </DrawerContent>
     </Drawer>
   );

@@ -36,6 +36,8 @@ import {
 import { Separator } from "@tenderlayer/ui/components/separator";
 import { Textarea } from "@tenderlayer/ui/components/textarea";
 
+import { featureFlags } from "@/lib/feature-flags";
+import { hasMeaningfulFormChanges } from "@/lib/form-changes";
 import type { ContractRecord } from "@shared/contracts/contracts";
 import type { EmployeeEditorRecord, EmployeeSaveResult } from "@shared/contracts/employees";
 import {
@@ -48,6 +50,7 @@ import {
 } from "@shared/schemas/employees";
 
 import { DatePicker } from "../../-components/shared/forms/date-picker";
+import { DiscardChangesDialog } from "../../-components/shared/forms/discard-changes-dialog";
 import { StatePicker } from "../../-components/shared/forms/state-picker";
 import { employeeStatusDisplay, employmentTypeLabels } from "./employee-display";
 
@@ -171,6 +174,7 @@ export function EmployeeDrawer({
   onClose: () => void;
   onSave: (values: EmployeeFormValues) => Promise<EmployeeSaveResult>;
 }) {
+  const [discardOpen, setDiscardOpen] = useState(false);
   const initialValues = employee?.values ?? newEmployeeValues;
   const form = useForm<EmployeeFormValues>({
     resolver: (values, context, options) =>
@@ -183,9 +187,11 @@ export function EmployeeDrawer({
         context,
         options,
       ),
+    defaultValues: initialValues,
     values: initialValues,
   });
   const { errors, isSubmitting } = form.formState;
+  const isDirty = featureFlags.unsavedFormProtection && form.formState.isDirty;
   const { setFocus } = form;
   const [isSaving, setIsSaving] = useState(false);
   const fieldToFocus = useRef<keyof EmployeeFormValues>(undefined);
@@ -243,11 +249,22 @@ export function EmployeeDrawer({
       open={open}
       onOpenChange={(isOpen, eventDetails) => {
         if (isOpen) return;
-        if (isSubmitting) eventDetails.cancel();
-        else onClose();
+        if (isSubmitting || discardOpen) {
+          eventDetails.cancel();
+          return;
+        }
+        if (isDirty && hasMeaningfulFormChanges(form.getValues(), initialValues)) {
+          eventDetails.cancel();
+          setDiscardOpen(true);
+          return;
+        }
+        onClose();
       }}
       onOpenChangeComplete={(isOpen) => {
-        if (!isOpen) form.reset(initialValues);
+        if (!isOpen) {
+          form.reset(initialValues);
+          setDiscardOpen(false);
+        }
       }}
     >
       <DrawerContent className="w-[calc(100%-1rem)] max-w-lg rounded-xl border border-popover shadow-xl dark:border-border [--drawer-inset:0.5rem] [--drawer-bleed-background:transparent]">
@@ -261,7 +278,7 @@ export function EmployeeDrawer({
           id="employee-form"
           className="min-h-0 flex-1 overflow-y-auto px-6 py-5"
           noValidate
-          onSubmit={form.handleSubmit(handleSubmit)}
+          onSubmit={(event) => void form.handleSubmit(handleSubmit)(event)}
           onChange={() => form.clearErrors("root.server")}
         >
           <FieldSet disabled={isSaving} className="@container/field-group min-w-0">
@@ -680,6 +697,17 @@ export function EmployeeDrawer({
             {employee ? "Save changes" : "Create employee"}
           </Button>
         </DrawerFooter>
+        {featureFlags.unsavedFormProtection && (
+          <DiscardChangesDialog
+            open={open && discardOpen}
+            subject="employee"
+            onOpenChange={setDiscardOpen}
+            onDiscard={() => {
+              setDiscardOpen(false);
+              onClose();
+            }}
+          />
+        )}
       </DrawerContent>
     </Drawer>
   );
