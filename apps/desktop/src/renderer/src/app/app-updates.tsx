@@ -14,15 +14,9 @@ import {
 } from "@tenderlayer/ui/components/alert-dialog";
 import { Button } from "@tenderlayer/ui/components/button";
 
-import type { UpdateChannel, UpdateState, UpdateStatus } from "@shared/contracts/updates";
+import type { UpdateState, UpdateStatus } from "@shared/contracts/updates";
 
 const UpdateStateContext = createContext<UpdateState | null>(null);
-
-const channelLabels: Record<UpdateChannel, string> = {
-  alpha: "Alpha",
-  beta: "Beta",
-  latest: "Stable",
-};
 
 const actionLabels: Record<UpdateStatus, string> = {
   disabled: "Check for updates",
@@ -127,7 +121,6 @@ export function AppUpdatesProvider({ children }: { children: ReactNode }) {
 
   const status = state?.status ?? "disabled";
   const busy = status === "checking" || status === "downloading" || status === "installing";
-  const channelLabel = channelLabels[state?.channel ?? "latest"];
 
   function changeOpen(nextOpen: boolean) {
     setOpen(nextOpen);
@@ -169,7 +162,7 @@ export function AppUpdatesProvider({ children }: { children: ReactNode }) {
             <AlertDialogHeader className="flex flex-col items-start gap-1 text-left">
               <AlertDialogTitle>{status === "downloaded" ? "Install update?" : "App updates"}</AlertDialogTitle>
               <AlertDialogDescription>
-                Installed version {state.currentVersion} · {channelLabel} channel
+                Installed version {state.currentVersion}
               </AlertDialogDescription>
             </AlertDialogHeader>
             <div className="flex flex-col gap-2 text-sm">
