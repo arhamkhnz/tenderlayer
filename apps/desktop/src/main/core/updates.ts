@@ -164,7 +164,13 @@ export function initializeUpdates(disabled = false) {
 
   async function checkManually() {
     if (!enabled) return state;
-    update({ checkRequestId: ++nextCheckRequestId });
+    const checkRequestId = ++nextCheckRequestId;
+    // Open native-menu checks in the checking state instead of briefly showing the previous result.
+    if (!operation && ["idle", "error", "available"].includes(state.status)) {
+      update({ checkRequestId, status: "checking", message: null });
+    } else {
+      update({ checkRequestId });
+    }
     return check();
   }
 

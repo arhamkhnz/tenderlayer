@@ -13,6 +13,7 @@ import {
 } from "@tenderlayer/ui/components/alert-dialog";
 import { Button } from "@tenderlayer/ui/components/button";
 import { DropdownMenuItem } from "@tenderlayer/ui/components/dropdown-menu";
+import { Spinner } from "@tenderlayer/ui/components/spinner";
 
 import type { UpdateState, UpdateStatus } from "@shared/contracts/updates";
 
@@ -35,9 +36,27 @@ const actionLabels: Record<UpdateStatus, string> = {
   installing: "Restarting…",
 };
 
-function updateMessage(state: UpdateState) {
+const dialogTitles: Record<UpdateStatus, string> = {
+  disabled: "App updates",
+  idle: "You’re up to date!",
+  error: "Couldn’t check for updates",
+  checking: "Checking for updates…",
+  available: "Update available",
+  downloading: "Downloading update…",
+  downloaded: "Install update?",
+  installing: "Installing update…",
+};
+
+const dismissLabels: Partial<Record<UpdateStatus, string>> = {
+  idle: "OK",
+  available: "Later",
+  downloaded: "Remind later",
+};
+
+function updateMessage(state: UpdateState, status = state.status) {
+  if (status === "checking") return "Looking for a newer version of TenderLayer.";
   if (state.message) return state.message;
-  switch (state.status) {
+  switch (status) {
     case "available":
       return `Version ${state.version} is available to download.`;
     case "downloading":
@@ -46,8 +65,6 @@ function updateMessage(state: UpdateState) {
       return `Version ${state.version} is ready. Save your work before restarting.`;
     case "installing":
       return "Waiting to restart and install the update.";
-    case "checking":
-      return "Checking for updates…";
     default:
       return "Check for a newer version of TenderLayer.";
   }
@@ -57,6 +74,7 @@ export function AppUpdatesProvider({ children }: { children: ReactNode }) {
   const dialogId = useId();
   const [state, setState] = useState<UpdateState | null>(null);
   const [requestError, setRequestError] = useState(false);
+  const [checkPending, setCheckPending] = useState(false);
   const [open, setOpen] = useState(false);
   const handledReminder = useRef(0);
   const handledCheckRequest = useRef(0);
@@ -126,7 +144,8 @@ export function AppUpdatesProvider({ children }: { children: ReactNode }) {
     };
   }, [state, open]);
 
-  const status = state?.status ?? "disabled";
+  const updaterStatus = state?.status ?? "disabled";
+  const status = checkPending && ["idle", "error", "available"].includes(updaterStatus) ? "checking" : updaterStatus;
   const busy = status === "checking" || status === "downloading" || status === "installing";
 
   function changeOpen(nextOpen: boolean) {
@@ -160,12 +179,16 @@ export function AppUpdatesProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  function checkFromMenu() {
+  async function checkFromMenu() {
     changeOpen(true);
-    void window.electronAPI.updates
-      .check()
-      .then(receive)
-      .catch(() => setRequestError(true));
+    setCheckPending(Boolean(state && ["idle", "error", "available", "checking"].includes(state.status)));
+    try {
+      receive(await window.electronAPI.updates.check());
+    } catch {
+      setRequestError(true);
+    } finally {
+      setCheckPending(false);
+    }
   }
 
   return (
@@ -178,28 +201,37 @@ export function AppUpdatesProvider({ children }: { children: ReactNode }) {
             className="w-[calc(100%-3rem)] bg-card text-card-foreground data-[size=default]:max-w-md data-[size=default]:sm:max-w-md"
           >
             <AlertDialogHeader className="flex flex-col items-start gap-1 text-left">
-              <AlertDialogTitle>{status === "downloaded" ? "Install update?" : "App updates"}</AlertDialogTitle>
-              <AlertDialogDescription>Installed version {state.currentVersion}</AlertDialogDescription>
+              <AlertDialogTitle>{requestError ? "App updates" : dialogTitles[status]}</AlertDialogTitle>
+              <AlertDialogDescription>
+                {status === "idle" && !requestError
+                  ? `TenderLayer ${state.currentVersion} is currently the newest version available.`
+                  : `Installed version ${state.currentVersion}`}
+              </AlertDialogDescription>
             </AlertDialogHeader>
-            <div className="flex flex-col gap-2 text-sm">
-              <p role="status">
-                {requestError ? "Couldn’t contact the updater. Please try again." : updateMessage(state)}
-              </p>
-              {status === "downloading" && (
-                <div className="mt-2 flex items-center gap-3 text-blue-600 dark:text-blue-400">
-                  <progress
-                    aria-label="Update download"
-                    value={state.percent}
-                    max={100}
-                    className="h-2 w-full appearance-none overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-700 [&::-webkit-progress-bar]:rounded-full [&::-webkit-progress-bar]:bg-transparent [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-current [&::-moz-progress-bar]:rounded-full [&::-moz-progress-bar]:bg-current"
-                  />
-                  <span className="text-foreground tabular-nums">{state.percent}%</span>
-                </div>
-              )}
-            </div>
+            {(status !== "idle" || requestError) && (
+              <div className="flex flex-col gap-2 text-sm" aria-live="polite" aria-atomic="true">
+                <p className="flex items-center gap-2" role="status">
+                  {status === "checking" && !requestError && <Spinner aria-hidden="true" />}
+                  {requestError ? "Couldn’t contact the updater. Please try again." : updateMessage(state, status)}
+                </p>
+                {status === "downloading" && (
+                  <div className="mt-2 flex items-center gap-3 text-blue-600 dark:text-blue-400">
+                    <progress
+                      aria-label="Update download"
+                      value={state.percent}
+                      max={100}
+                      className="h-2 w-full appearance-none overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-700 [&::-webkit-progress-bar]:rounded-full [&::-webkit-progress-bar]:bg-transparent [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-current [&::-moz-progress-bar]:rounded-full [&::-moz-progress-bar]:bg-current"
+                    />
+                    <span className="text-foreground tabular-nums">{state.percent}%</span>
+                  </div>
+                )}
+              </div>
+            )}
             <AlertDialogFooter className="mx-0 mb-0 border-0 bg-transparent p-0">
-              <AlertDialogCancel>{status === "downloaded" ? "Remind later" : "Close"}</AlertDialogCancel>
-              {status !== "disabled" && (
+              <AlertDialogCancel variant={status === "idle" && !requestError ? "default" : "outline"}>
+                {requestError ? "Close" : (dismissLabels[status] ?? "Close")}
+              </AlertDialogCancel>
+              {((status !== "disabled" && status !== "idle" && status !== "checking") || requestError) && (
                 <Button disabled={busy} onClick={() => void act()}>
                   {actionLabels[status]}
                 </Button>
