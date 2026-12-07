@@ -4,6 +4,7 @@ import { closeDatabase } from "@db/client";
 import { isMacOS } from "@shared/platform";
 
 import { initializeApplicationMenu } from "./core/application-menu.js";
+import { configureApplicationStorage } from "./core/application-storage.js";
 import { initializeDatabaseWithRestore } from "./core/backups.js";
 import { createMainWindow } from "./core/main-window.js";
 import { registerRendererProtocol, registerRendererScheme } from "./core/renderer-protocol.js";
@@ -11,7 +12,8 @@ import { configureSmokeTest, isSmokeTest, smokeTestWindow } from "./core/smoke-t
 import { initializeUpdates } from "./core/updates.js";
 import { registerIpcHandlers } from "./modules/index.js";
 
-configureSmokeTest();
+if (isSmokeTest) configureSmokeTest();
+else configureApplicationStorage();
 registerRendererScheme();
 
 // One app instance owns the database, restores, and update installation, including during development.

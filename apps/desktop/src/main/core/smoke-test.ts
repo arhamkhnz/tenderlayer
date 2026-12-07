@@ -12,6 +12,7 @@ export function configureSmokeTest() {
     throw new Error("Smoke tests require an isolated directory and database");
   }
   app.setPath("userData", directory);
+  app.setPath("sessionData", directory);
 }
 
 export async function smokeTestWindow(window: BrowserWindow) {

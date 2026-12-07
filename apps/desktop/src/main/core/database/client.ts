@@ -14,7 +14,8 @@ let databaseClient: DatabaseClient | undefined;
 let maintenance = false;
 
 export function getDatabasePath() {
-  return process.env.TENDERLAYER_DB_PATH ?? path.join(app.getPath("userData"), "tenderlayer.db");
+  const fileName = app.isPackaged ? "tenderlayer.db" : "tenderlayer-dev.db";
+  return process.env.TENDERLAYER_DB_PATH ?? path.join(app.getPath("userData"), fileName);
 }
 
 export function setDatabaseMaintenance(value: boolean) {
