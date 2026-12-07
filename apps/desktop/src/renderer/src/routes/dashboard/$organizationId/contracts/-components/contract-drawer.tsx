@@ -104,9 +104,9 @@ export function ContractDrawer({ open, contract, departments, onClose, onSave }:
   const { errors, isSubmitting } = form.formState;
   const isDirty = featureFlags.unsavedFormProtection && form.formState.isDirty;
   const fractionDigits = getCurrencyFractionDigits(initialValues.currency);
-  const [status, startDate, duration, durationUnit, endDate] = useWatch({
+  const [status, startDate, duration, durationUnit] = useWatch({
     control: form.control,
-    name: ["status", "startDate", "duration", "durationUnit", "endDate"],
+    name: ["status", "startDate", "duration", "durationUnit"],
   });
   const drawerLabels = contract
     ? {
@@ -576,11 +576,6 @@ export function ContractDrawer({ open, contract, departments, onClose, onSave }:
                     <FieldDescription id="contract-endDate-help">
                       Leave blank until the contract ends. Use the final date after any extensions.
                     </FieldDescription>
-                    {endDate && !fieldState.invalid && (
-                      <FieldDescription aria-live="polite">
-                        Contract ended on {dateFormatter.format(new Date(`${endDate}T00:00:00Z`))}.
-                      </FieldDescription>
-                    )}
                   </Field>
                 )}
               />

@@ -1,9 +1,10 @@
 import { useState, type Ref } from "react";
 
-import { CalendarIcon } from "@keyline-icons/react";
+import { CalendarIcon, XIcon } from "@keyline-icons/react";
 
 import { Button } from "@tenderlayer/ui/components/button";
 import { Calendar } from "@tenderlayer/ui/components/calendar";
+import { InputGroup, InputGroupAddon, InputGroupButton } from "@tenderlayer/ui/components/input-group";
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@tenderlayer/ui/components/popover";
 
 type DatePickerProps = {
@@ -21,7 +22,9 @@ type DatePickerProps = {
 };
 
 function toCalendarDate(value: string) {
-  return value ? new Date(`${value}T00:00:00`) : undefined;
+  if (!value) return undefined;
+  const date = new Date(`${value}T00:00:00`);
+  return Number.isNaN(date.getTime()) ? undefined : date;
 }
 
 const dateFormatter = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium" });
@@ -42,37 +45,65 @@ export function DatePicker({
   const [open, setOpen] = useState(false);
   const selected = toCalendarDate(value);
   const earliest = toCalendarDate(min ?? "");
+  const [currentYear] = useState(() => new Date().getFullYear());
+  const startMonth = earliest ?? new Date(Math.min(currentYear - 100, selected?.getFullYear() ?? currentYear), 0);
+  const endMonth = new Date(
+    Math.max(currentYear + 20, selected?.getFullYear() ?? currentYear, earliest?.getFullYear() ?? currentYear),
+    11,
+  );
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger
-        ref={triggerRef}
-        name={name}
-        onBlur={onBlur}
-        render={
-          <Button
-            id={id}
-            type="button"
-            variant="outline"
-            data-placeholder={!selected}
-            className="w-full justify-start font-normal data-[placeholder=true]:text-muted-foreground"
-          />
-        }
-        aria-label={label}
-        aria-invalid={invalid}
-        aria-describedby={describedBy}
-        disabled={disabled}
-      >
-        <CalendarIcon data-icon="inline-start" />
-        {selected ? dateFormatter.format(selected) : "Pick a date"}
-      </PopoverTrigger>
-      <PopoverContent align="start" className="w-auto p-0">
+      <InputGroup>
+        <PopoverTrigger
+          ref={triggerRef}
+          name={name}
+          onBlur={onBlur}
+          data-slot="input-group-control"
+          render={
+            <Button
+              id={id}
+              type="button"
+              variant="ghost"
+              data-placeholder={!selected}
+              className="min-w-0 flex-1 justify-start border-0 font-normal data-[placeholder=true]:text-muted-foreground"
+            />
+          }
+          aria-label={label}
+          aria-invalid={invalid}
+          aria-describedby={describedBy}
+          disabled={disabled}
+        >
+          <CalendarIcon data-icon="inline-start" />
+          <span className="truncate">{selected ? dateFormatter.format(selected) : "Pick a date"}</span>
+        </PopoverTrigger>
+        {value && !disabled && (
+          <InputGroupAddon align="inline-end">
+            <InputGroupButton
+              size="icon-xs"
+              aria-label={`Clear ${label.toLowerCase()}`}
+              title="Clear date"
+              onClick={() => {
+                document.getElementById(id)?.focus();
+                onChange("");
+                setOpen(false);
+              }}
+            >
+              <XIcon aria-hidden="true" />
+            </InputGroupButton>
+          </InputGroupAddon>
+        )}
+      </InputGroup>
+      <PopoverContent align="start" className="w-auto overflow-hidden p-0">
         <PopoverTitle className="sr-only">{label}</PopoverTitle>
         <Calendar
           mode="single"
+          captionLayout="dropdown"
+          startMonth={startMonth}
+          endMonth={endMonth}
           selected={selected}
           defaultMonth={selected ?? earliest}
-          disabled={earliest ? { before: earliest } : undefined}
+          disabled={disabled || (earliest ? { before: earliest } : undefined)}
           onSelect={(date) => {
             // Preserve the selected calendar day without converting it to a UTC instant.
             onChange(
