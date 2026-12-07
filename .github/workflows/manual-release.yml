@@ -1,0 +1,17 @@
+name: Manual release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Check, build, and publish
+    permissions:
+      contents: write
+    uses: ./.github/workflows/publish.yml
+    with:
+      publish_release: true
+    secrets: inherit
