@@ -1,9 +1,10 @@
 import { app, BrowserWindow, dialog } from "electron/main";
 
-import { closeDatabase, initializeDatabase } from "@db/client";
+import { closeDatabase } from "@db/client";
 import { isMacOS } from "@shared/platform";
 
 import { initializeApplicationMenu } from "./core/application-menu.js";
+import { initializeDatabaseWithRestore } from "./core/backups.js";
 import { createMainWindow } from "./core/main-window.js";
 import { registerRendererProtocol, registerRendererScheme } from "./core/renderer-protocol.js";
 import { configureSmokeTest, isSmokeTest, smokeTestWindow } from "./core/smoke-test.js";
@@ -13,8 +14,8 @@ import { registerIpcHandlers } from "./modules/index.js";
 configureSmokeTest();
 registerRendererScheme();
 
-// Only one installed app may own the update download/install process.
-const primaryInstance = isSmokeTest || !app.isPackaged || app.requestSingleInstanceLock();
+// One app instance owns the database, restores, and update installation, including during development.
+const primaryInstance = isSmokeTest || app.requestSingleInstanceLock();
 if (!primaryInstance) app.quit();
 
 app.on("second-instance", () => {
@@ -30,7 +31,7 @@ app
   .then(async () => {
     if (!primaryInstance) return;
     try {
-      initializeDatabase();
+      await initializeDatabaseWithRestore();
     } catch (error) {
       if (!isSmokeTest) {
         dialog.showErrorBox("TenderLayer couldn’t start", "The local database couldn’t be opened or prepared.");

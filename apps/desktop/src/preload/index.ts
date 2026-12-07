@@ -2,6 +2,7 @@ import { contextBridge } from "electron/renderer";
 
 import type { ElectronApi, ElectronPlatform } from "@shared/electron-api";
 
+import { backupsApi } from "./backups.js";
 import { contractsApi } from "./contracts.js";
 import { departmentsApi } from "./departments.js";
 import { employeesApi } from "./employees.js";
@@ -11,6 +12,7 @@ import { updatesApi } from "./updates.js";
 import { windowStateApi } from "./window-state.js";
 
 const electronApi = {
+  backups: backupsApi,
   platform: process.platform as ElectronPlatform,
   versions: {
     chrome: process.versions.chrome,

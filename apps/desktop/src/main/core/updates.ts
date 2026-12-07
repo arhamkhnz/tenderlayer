@@ -7,6 +7,7 @@ import { app, BrowserWindow, ipcMain, powerMonitor } from "electron/main";
 
 import { updateIpcChannels, type UpdateChannel, type UpdateState } from "@shared/contracts/updates";
 
+import { isBackupBusy } from "./backups.js";
 import { assertTrustedSender } from "./ipc-security.js";
 
 export function initializeUpdates(disabled = false) {
@@ -20,6 +21,15 @@ export function initializeUpdates(disabled = false) {
     (process.platform === "darwin" || process.platform === "win32") &&
     (!prerelease || prerelease === "alpha" || prerelease === "beta") &&
     existsSync(path.join(process.resourcesPath, "app-update.yml"));
+  let unavailableMessage: string | null = null;
+  if (!enabled) {
+    unavailableMessage =
+      "Update checks are unavailable in this build. Install the latest version from TenderLayer’s GitHub Releases.";
+    if (!app.isPackaged) {
+      unavailableMessage =
+        "Update checks are available in the installed TenderLayer app. Development builds cannot download or install app updates.";
+    }
+  }
   let state: UpdateState = {
     revision: 0,
     status: enabled ? "idle" : "disabled",
@@ -27,7 +37,7 @@ export function initializeUpdates(disabled = false) {
     channel,
     version: null,
     percent: 0,
-    message: null,
+    message: unavailableMessage,
     remindAt: null,
     reminderId: 0,
     checkRequestId: 0,
@@ -152,6 +162,12 @@ export function initializeUpdates(disabled = false) {
     return next;
   }
 
+  async function checkManually() {
+    if (!enabled) return state;
+    update({ checkRequestId: ++nextCheckRequestId });
+    return check();
+  }
+
   if (enabled) {
     autoUpdater.autoDownload = false;
     autoUpdater.autoInstallOnAppQuit = false;
@@ -204,7 +220,7 @@ export function initializeUpdates(disabled = false) {
   });
   ipcMain.handle(updateIpcChannels.check, (event) => {
     assertTrustedSender(event);
-    return check();
+    return checkManually();
   });
   ipcMain.handle(updateIpcChannels.acknowledgeCheck, (event, requestId: unknown) => {
     assertTrustedSender(event);
@@ -225,6 +241,10 @@ export function initializeUpdates(disabled = false) {
   ipcMain.handle(updateIpcChannels.install, (event) => {
     assertTrustedSender(event);
     if (state.status !== "downloaded" || operation) return state;
+    if (isBackupBusy()) {
+      update({ message: "Finish the backup or restore before installing an update." });
+      return state;
+    }
     if (recoverMissingDownload()) return state;
     // Restart is explicitly confirmed in the renderer's update dialog.
     update({ status: "installing", message: null, remindAt: null });
@@ -239,9 +259,7 @@ export function initializeUpdates(disabled = false) {
   return {
     enabled,
     checkFromMenu() {
-      if (!enabled) return;
-      update({ checkRequestId: ++nextCheckRequestId });
-      void check();
+      void checkManually();
     },
   };
 }

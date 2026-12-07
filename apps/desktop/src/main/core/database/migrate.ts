@@ -1,8 +1,8 @@
 import type Database from "better-sqlite3";
 import { readMigrationFiles } from "drizzle-orm/migrator";
 
-export function migrateDatabase(sqlite: Database.Database, migrationsFolder: string) {
-  const migrations = readMigrationFiles({ migrationsFolder });
+export function migrateDatabase(sqlite: Database.Database, migrationsFolder: string, migrationCount?: number) {
+  const migrations = readMigrationFiles({ migrationsFolder }).slice(0, migrationCount);
   sqlite.exec(`CREATE TABLE IF NOT EXISTS __drizzle_migrations (
     id SERIAL PRIMARY KEY,
     hash text NOT NULL,

@@ -130,6 +130,12 @@ function startElectron(rendererUrl) {
       return;
     }
 
+    // Backup restore requests a fresh Electron process while keeping Vite and its watchers alive.
+    if (code === 75 && !signal) {
+      startElectron(rendererUrl);
+      return;
+    }
+
     const reason = signal ? `signal ${signal}` : `code ${code ?? 0}`;
     console.log(`[electron] exited with ${reason}`);
     void shutdown(code ?? 0);
@@ -233,9 +239,7 @@ async function main() {
 
   await Promise.all([
     createBuildWatcher("main", mainConfig, () => restartElectron(rendererUrl)),
-    createBuildWatcher("preload", preloadConfig, () => {
-      rendererServer?.ws.send({ type: "full-reload" });
-    }),
+    createBuildWatcher("preload", preloadConfig, () => restartElectron(rendererUrl)),
   ]);
 
   startElectron(rendererUrl);

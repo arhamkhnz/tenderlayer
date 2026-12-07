@@ -7,6 +7,7 @@ import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@te
 import { Input } from "@tenderlayer/ui/components/input";
 import { Spinner } from "@tenderlayer/ui/components/spinner";
 
+import { BackupWelcomeButton } from "@/app/app-backups";
 import { UpdateIndicator } from "@/app/app-updates";
 import { createOrganizationSchema, type CreateOrganizationInput } from "@shared/schemas/organizations";
 
@@ -112,6 +113,7 @@ function WelcomePage() {
             </FieldGroup>
           </form>
 
+          <BackupWelcomeButton />
           <p className="text-center text-xs leading-5 text-muted-foreground">
             Your data is stored locally on this device.
           </p>

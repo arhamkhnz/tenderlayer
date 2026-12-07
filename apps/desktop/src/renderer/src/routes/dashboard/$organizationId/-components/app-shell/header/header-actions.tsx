@@ -1,5 +1,6 @@
 import { CircleQuestionIcon, UserIcon } from "@keyline-icons/react";
 
+import { Badge } from "@tenderlayer/ui/components/badge";
 import { Button } from "@tenderlayer/ui/components/button";
 import {
   DropdownMenu,
@@ -7,10 +8,12 @@ import {
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@tenderlayer/ui/components/dropdown-menu";
 
-import { UpdateIndicator } from "@/app/app-updates";
+import { BackupMenuItem } from "@/app/app-backups";
+import { CheckForUpdatesMenuItem, UpdateIndicator } from "@/app/app-updates";
 
 import { ThemeToggle } from "./theme-toggle";
 
@@ -33,14 +36,29 @@ export function HeaderActions() {
       <ThemeToggle />
       <DropdownMenu>
         <DropdownMenuTrigger
-          render={<Button variant="outline" size="icon" aria-label="Demo User profile — coming soon" />}
+          render={<Button variant="outline" size="icon" aria-label="User profile" title="User profile" />}
         >
           <UserIcon aria-hidden="true" />
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-44">
+        <DropdownMenuContent align="end" className="w-64">
           <DropdownMenuGroup>
-            <DropdownMenuLabel>Demo User</DropdownMenuLabel>
-            <DropdownMenuItem disabled>Profile — coming soon</DropdownMenuItem>
+            <DropdownMenuLabel>Profile</DropdownMenuLabel>
+            <DropdownMenuItem disabled className="gap-2 py-1.5">
+              <UserIcon aria-hidden="true" />
+              <span>My profile</span>
+              <Badge variant="outline" className="ml-auto rounded-md">
+                Soon
+              </Badge>
+            </DropdownMenuItem>
+          </DropdownMenuGroup>
+          <DropdownMenuSeparator />
+          <DropdownMenuGroup>
+            <DropdownMenuLabel>Data & backups</DropdownMenuLabel>
+            <BackupMenuItem />
+          </DropdownMenuGroup>
+          <DropdownMenuSeparator />
+          <DropdownMenuGroup>
+            <CheckForUpdatesMenuItem />
           </DropdownMenuGroup>
         </DropdownMenuContent>
       </DropdownMenu>

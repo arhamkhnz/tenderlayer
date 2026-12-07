@@ -1,3 +1,4 @@
+import type { BackupsApi } from "./contracts/backups.js";
 import type { ContractsApi } from "./contracts/contracts.js";
 import type { DepartmentsApi } from "./contracts/departments.js";
 import type { EmployeesApi } from "./contracts/employees.js";
@@ -9,6 +10,7 @@ import type { WindowStateApi } from "./contracts/window-state.js";
 export type ElectronPlatform = "darwin" | "linux" | "win32";
 
 export interface ElectronApi {
+  backups: Readonly<BackupsApi>;
   platform: ElectronPlatform;
   versions: Readonly<{
     chrome: string;

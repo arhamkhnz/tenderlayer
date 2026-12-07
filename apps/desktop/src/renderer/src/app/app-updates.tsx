@@ -1,6 +1,6 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
 
-import { ArrowDownIcon, RotateCwIcon } from "@keyline-icons/react";
+import { ArrowDownIcon, RefreshCwIcon, RotateCwIcon } from "@keyline-icons/react";
 
 import {
   AlertDialog,
@@ -10,13 +10,19 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from "@tenderlayer/ui/components/alert-dialog";
 import { Button } from "@tenderlayer/ui/components/button";
+import { DropdownMenuItem } from "@tenderlayer/ui/components/dropdown-menu";
 
 import type { UpdateState, UpdateStatus } from "@shared/contracts/updates";
 
-const UpdateStateContext = createContext<UpdateState | null>(null);
+const UpdateStateContext = createContext<{
+  state: UpdateState | null;
+  open: boolean;
+  dialogId: string;
+  show: () => void;
+  check: () => void;
+} | null>(null);
 
 const actionLabels: Record<UpdateStatus, string> = {
   disabled: "Check for updates",
@@ -48,6 +54,7 @@ function updateMessage(state: UpdateState) {
 }
 
 export function AppUpdatesProvider({ children }: { children: ReactNode }) {
+  const dialogId = useId();
   const [state, setState] = useState<UpdateState | null>(null);
   const [requestError, setRequestError] = useState(false);
   const [open, setOpen] = useState(false);
@@ -153,12 +160,23 @@ export function AppUpdatesProvider({ children }: { children: ReactNode }) {
     }
   }
 
+  function checkFromMenu() {
+    changeOpen(true);
+    void window.electronAPI.updates
+      .check()
+      .then(receive)
+      .catch(() => setRequestError(true));
+  }
+
   return (
-    <UpdateStateContext.Provider value={state}>
+    <UpdateStateContext.Provider value={{ state, open, dialogId, show: () => changeOpen(true), check: checkFromMenu }}>
+      {children}
       <AlertDialog open={open} onOpenChange={changeOpen}>
-        {children}
-        {state && status !== "disabled" && (
-          <AlertDialogContent className="w-[calc(100%-3rem)] bg-card text-card-foreground data-[size=default]:max-w-md data-[size=default]:sm:max-w-md">
+        {state && (
+          <AlertDialogContent
+            id={dialogId}
+            className="w-[calc(100%-3rem)] bg-card text-card-foreground data-[size=default]:max-w-md data-[size=default]:sm:max-w-md"
+          >
             <AlertDialogHeader className="flex flex-col items-start gap-1 text-left">
               <AlertDialogTitle>{status === "downloaded" ? "Install update?" : "App updates"}</AlertDialogTitle>
               <AlertDialogDescription>Installed version {state.currentVersion}</AlertDialogDescription>
@@ -181,9 +199,11 @@ export function AppUpdatesProvider({ children }: { children: ReactNode }) {
             </div>
             <AlertDialogFooter className="mx-0 mb-0 border-0 bg-transparent p-0">
               <AlertDialogCancel>{status === "downloaded" ? "Remind later" : "Close"}</AlertDialogCancel>
-              <Button disabled={busy} onClick={() => void act()}>
-                {actionLabels[status]}
-              </Button>
+              {status !== "disabled" && (
+                <Button disabled={busy} onClick={() => void act()}>
+                  {actionLabels[status]}
+                </Button>
+              )}
             </AlertDialogFooter>
           </AlertDialogContent>
         )}
@@ -192,9 +212,23 @@ export function AppUpdatesProvider({ children }: { children: ReactNode }) {
   );
 }
 
+export function CheckForUpdatesMenuItem() {
+  const updates = useContext(UpdateStateContext);
+  const state = updates?.state;
+  const disabled = !state || ["checking", "downloading", "installing"].includes(state.status);
+
+  return (
+    <DropdownMenuItem className="gap-2 py-1.5" disabled={disabled} onClick={() => updates?.check()}>
+      <RefreshCwIcon aria-hidden="true" />
+      Check for updates…
+    </DropdownMenuItem>
+  );
+}
+
 export function UpdateIndicator() {
-  const state = useContext(UpdateStateContext);
-  if (!state || !["available", "downloading", "downloaded"].includes(state.status)) return null;
+  const updates = useContext(UpdateStateContext);
+  const state = updates?.state;
+  if (!updates || !state || !["available", "downloading", "downloaded"].includes(state.status)) return null;
   const downloading = state.status === "downloading";
   const ready = state.status === "downloaded";
   let accessibleLabel = "Check for app updates";
@@ -214,8 +248,12 @@ export function UpdateIndicator() {
   }
 
   return (
-    <AlertDialogTrigger
-      render={<Button size="icon" />}
+    <Button
+      size="icon"
+      onClick={updates.show}
+      aria-haspopup="dialog"
+      aria-expanded={updates.open}
+      aria-controls={updates.open ? updates.dialogId : undefined}
       aria-label={accessibleLabel}
       title={accessibleLabel}
       className="border-blue-200 bg-blue-50 text-blue-700 tabular-nums hover:bg-blue-100 aria-expanded:bg-blue-100 focus-visible:border-blue-700 focus-visible:ring-blue-700/30 [app-region:no-drag] [-webkit-app-region:no-drag] [--update-track:var(--color-blue-200)] dark:border-blue-800 dark:bg-blue-950 dark:text-blue-300 dark:hover:bg-blue-900 dark:aria-expanded:bg-blue-900 dark:focus-visible:border-blue-300 dark:focus-visible:ring-blue-300/30 dark:[--update-track:var(--color-blue-800)]"
@@ -236,6 +274,6 @@ export function UpdateIndicator() {
       ) : (
         <ArrowDownIcon aria-hidden="true" />
       )}
-    </AlertDialogTrigger>
+    </Button>
   );
 }

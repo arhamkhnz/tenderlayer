@@ -36,6 +36,6 @@ export function setSidebarOpen(open: boolean) {
   getPreferencesStore().set("sidebarOpen", open);
 }
 
-export function setLastOpenedOrganizationId(organizationId: string) {
+export function setLastOpenedOrganizationId(organizationId: string | null) {
   getPreferencesStore().set("lastOpenedOrganizationId", organizationId);
 }

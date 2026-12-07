@@ -11,13 +11,27 @@ export type DatabaseClient = BetterSQLite3Database<typeof schema>;
 
 let sqliteClient: Database.Database | undefined;
 let databaseClient: DatabaseClient | undefined;
+let maintenance = false;
+
+export function getDatabasePath() {
+  return process.env.TENDERLAYER_DB_PATH ?? path.join(app.getPath("userData"), "tenderlayer.db");
+}
+
+export function setDatabaseMaintenance(value: boolean) {
+  maintenance = value;
+}
+
+export function getSqliteClient(): Database.Database {
+  if (!sqliteClient) throw new Error("Database has not been initialized");
+  return sqliteClient;
+}
 
 export function initializeDatabase(): DatabaseClient {
   if (databaseClient) {
     return databaseClient;
   }
 
-  const databasePath = process.env.TENDERLAYER_DB_PATH ?? path.join(app.getPath("userData"), "tenderlayer.db");
+  const databasePath = getDatabasePath();
   const sqlite = new Database(databasePath, { timeout: 5_000 });
 
   try {
@@ -40,6 +54,7 @@ export function initializeDatabase(): DatabaseClient {
 }
 
 export function getDatabase(): DatabaseClient {
+  if (maintenance) throw new Error("A restore is in progress. Please wait for TenderLayer to restart.");
   if (!databaseClient) {
     throw new Error("Database has not been initialized");
   }
