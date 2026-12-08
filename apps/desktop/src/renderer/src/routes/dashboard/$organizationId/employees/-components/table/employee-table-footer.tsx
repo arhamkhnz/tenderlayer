@@ -1,13 +1,7 @@
 import { ChevronLeftIcon, ChevronRightIcon } from "@keyline-icons/react";
 
-import {
-  Pagination,
-  PaginationContent,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-} from "@tenderlayer/ui/components/pagination";
+import { Button } from "@tenderlayer/ui/components/button";
+import { Pagination, PaginationContent, PaginationItem } from "@tenderlayer/ui/components/pagination";
 import {
   Select,
   SelectContent,
@@ -73,41 +67,42 @@ export function EmployeeTableFooter({
       <Pagination aria-label="Employee pages" className="mx-0 w-auto">
         <PaginationContent className="gap-1">
           <PaginationItem>
-            <PaginationPrevious
+            <Button
+              type="button"
               variant="outline"
               size="icon-sm"
-              text=""
               aria-label="Previous page"
               disabled={pageIndex === 0}
               onClick={() => onPageChange(pageIndex - 1)}
             >
               <ChevronLeftIcon />
-            </PaginationPrevious>
+            </Button>
           </PaginationItem>
           {pages.map((page) => (
             <PaginationItem key={page}>
-              <PaginationLink
+              <Button
+                type="button"
                 variant={page === pageIndex ? "secondary" : "ghost"}
                 size="icon-sm"
-                isActive={page === pageIndex}
+                aria-current={page === pageIndex ? "page" : undefined}
                 aria-label={`Page ${page + 1}`}
                 onClick={() => onPageChange(page)}
               >
                 {page + 1}
-              </PaginationLink>
+              </Button>
             </PaginationItem>
           ))}
           <PaginationItem>
-            <PaginationNext
+            <Button
+              type="button"
               variant="outline"
               size="icon-sm"
-              text=""
               aria-label="Next page"
               disabled={pageIndex >= pageCount - 1}
               onClick={() => onPageChange(pageIndex + 1)}
             >
               <ChevronRightIcon />
-            </PaginationNext>
+            </Button>
           </PaginationItem>
         </PaginationContent>
       </Pagination>

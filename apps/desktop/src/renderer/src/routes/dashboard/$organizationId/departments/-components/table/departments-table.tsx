@@ -3,15 +3,9 @@ import { useLayoutEffect, useRef } from "react";
 import { ChevronLeftIcon, ChevronRightIcon, SearchIcon, XIcon } from "@keyline-icons/react";
 import { useTable } from "@tanstack/react-table";
 
+import { Button } from "@tenderlayer/ui/components/button";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@tenderlayer/ui/components/input-group";
-import {
-  Pagination,
-  PaginationContent,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-} from "@tenderlayer/ui/components/pagination";
+import { Pagination, PaginationContent, PaginationItem } from "@tenderlayer/ui/components/pagination";
 import {
   Select,
   SelectContent,
@@ -194,41 +188,42 @@ export function DepartmentsTable({
         <Pagination aria-label="Department pages" className="mx-0 w-auto">
           <PaginationContent className="gap-1">
             <PaginationItem>
-              <PaginationPrevious
+              <Button
+                type="button"
                 variant="outline"
                 size="icon-sm"
-                text=""
                 aria-label="Previous page"
                 disabled={!table.getCanPreviousPage()}
                 onClick={() => table.previousPage()}
               >
                 <ChevronLeftIcon />
-              </PaginationPrevious>
+              </Button>
             </PaginationItem>
             {pages.map((page) => (
               <PaginationItem key={page}>
-                <PaginationLink
+                <Button
+                  type="button"
                   variant={page === pageIndex ? "secondary" : "ghost"}
                   size="icon-sm"
-                  isActive={page === pageIndex}
+                  aria-current={page === pageIndex ? "page" : undefined}
                   aria-label={`Page ${page + 1}`}
                   onClick={() => table.setPageIndex(page)}
                 >
                   {page + 1}
-                </PaginationLink>
+                </Button>
               </PaginationItem>
             ))}
             <PaginationItem>
-              <PaginationNext
+              <Button
+                type="button"
                 variant="outline"
                 size="icon-sm"
-                text=""
                 aria-label="Next page"
                 disabled={!table.getCanNextPage()}
                 onClick={() => table.nextPage()}
               >
                 <ChevronRightIcon />
-              </PaginationNext>
+              </Button>
             </PaginationItem>
           </PaginationContent>
         </Pagination>

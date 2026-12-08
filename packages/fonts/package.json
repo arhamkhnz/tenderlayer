@@ -8,7 +8,7 @@
     "./next": "./src/next.ts"
   },
   "peerDependencies": {
-    "next": "^16.5.0"
+    "next": "^16.5.1"
   },
   "peerDependenciesMeta": {
     "next": {
