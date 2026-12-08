@@ -36,7 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       style={{ colorScheme: "light" }}
-      className={`${fontSans.variable} ${fontSerif.variable} ${fontMono.variable} scrollbar-width:none [&::-webkit-scrollbar]:hidden`}
+      className={`${fontSans.variable} ${fontSerif.variable} ${fontMono.variable} overscroll-y-none scrollbar-width:none [&::-webkit-scrollbar]:hidden`}
     >
       <body className="antialiased">{children}</body>
     </html>
