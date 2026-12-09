@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { appVersion, getDownloads, releasesUrl } from "../_lib/downloads";
+import { appVersion, getDownloads, getReleaseDate, releasesUrl } from "../_lib/downloads";
 import PlatformDownloads from "./platform-downloads";
 
 const description =
@@ -14,8 +14,17 @@ export const metadata: Metadata = {
   twitter: { title: "Download TenderLayer", description },
 };
 
-export default function DownloadsPage() {
+export default async function DownloadsPage() {
   const downloads = getDownloads();
+  const releaseDate = await getReleaseDate();
+  const updatedDate = releaseDate
+    ? new Intl.DateTimeFormat("en-US", {
+        month: "long",
+        day: "numeric",
+        year: "numeric",
+        timeZone: "UTC",
+      }).format(new Date(releaseDate))
+    : null;
 
   return (
     <main id="main-content" className="mx-auto flex max-w-xl flex-col gap-8 px-6 py-14 sm:py-20 md:px-10 lg:py-24">
@@ -33,6 +42,11 @@ export default function DownloadsPage() {
         <header className="flex flex-col items-center gap-3 text-center">
           <h1 className="sr-only">Download TenderLayer</h1>
           <p className="font-mono text-3xl leading-tight font-light tracking-tight sm:text-4xl">{appVersion}</p>
+          {releaseDate && (
+            <p className="font-mono text-xs leading-5 text-muted-foreground">
+              Last updated <time dateTime={releaseDate}>{updatedDate}</time>
+            </p>
+          )}
         </header>
         <PlatformDownloads downloads={downloads} fallbackHref={releasesUrl} />
       </div>
