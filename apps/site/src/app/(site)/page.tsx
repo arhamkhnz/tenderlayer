@@ -1,3 +1,5 @@
+import HeroSection from "./_components/hero-section";
+
 export default function Page() {
   const structuredData = {
     "@context": "https://schema.org",
@@ -18,4 +20,3 @@ export default function Page() {
     </div>
   );
 }
-import HeroSection from "./_components/hero-section";

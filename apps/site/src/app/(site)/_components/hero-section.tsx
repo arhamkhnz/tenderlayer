@@ -9,6 +9,7 @@ import dashboard from "../../../../../../docs/assets/dashboard.png";
 import { getDownloads } from "../_lib/downloads";
 import HeroBirds from "./hero-birds";
 import HeroDownloads from "./hero-downloads";
+import ScreenshotFrame from "./screenshot-frame";
 
 async function Downloads({ initialPlatform }: { initialPlatform: DownloadPlatform }) {
   return <HeroDownloads downloads={await getDownloads()} initialPlatform={initialPlatform} />;
@@ -56,13 +57,15 @@ export default async function HeroSection() {
           className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,white_0%,white_6%,rgb(255_255_255/0.96)_13%,rgb(255_255_255/0.76)_22%,rgb(255_255_255/0.42)_31%,rgb(255_255_255/0.12)_42%,transparent_52%)]"
         />
         <HeroBirds />
-        <figure className="relative z-10 mx-auto max-w-5xl overflow-hidden rounded-xl border border-border bg-background p-1.5 shadow-lg sm:p-2">
-          <Image
-            src={dashboard}
-            alt="TenderLayer dashboard showing active contracts, employees, bids won, and financial summaries."
-            className="h-auto w-full rounded-md border border-border"
-            sizes="(min-width: 1104px) 1024px, (min-width: 768px) calc(100vw - 80px), calc(100vw - 48px)"
-          />
+        <figure className="relative z-10 mx-auto max-w-5xl">
+          <ScreenshotFrame>
+            <Image
+              src={dashboard}
+              alt="TenderLayer dashboard showing active contracts, employees, bids won, and financial summaries."
+              className="block h-auto w-full"
+              sizes="(min-width: 1104px) 1024px, (min-width: 768px) calc(100vw - 80px), calc(100vw - 48px)"
+            />
+          </ScreenshotFrame>
         </figure>
       </div>
     </section>
