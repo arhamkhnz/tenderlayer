@@ -5,11 +5,10 @@ import Image from "next/image";
 
 import { detectOperatingSystem, type DownloadPlatform } from "@/lib/platform";
 
-import dashboard from "../../../../../../docs/assets/dashboard.png";
+import DashboardWindow from "../../_components/dashboard-preview/dashboard-window";
 import { getDownloads } from "../_lib/downloads";
 import HeroBirds from "./hero-birds";
 import HeroDownloads from "./hero-downloads";
-import ScreenshotFrame from "./screenshot-frame";
 
 async function Downloads({ initialPlatform }: { initialPlatform: DownloadPlatform }) {
   return <HeroDownloads downloads={await getDownloads()} initialPlatform={initialPlatform} />;
@@ -53,15 +52,11 @@ export default async function HeroSection() {
           sizes="100vw"
         />
         <HeroBirds />
-        <figure className="relative z-10 mx-auto max-w-5xl">
-          <ScreenshotFrame>
-            <Image
-              src={dashboard}
-              alt="TenderLayer dashboard showing active contracts, employees, bids won, and financial summaries."
-              className="block h-auto w-full"
-              sizes="(min-width: 1104px) 1024px, (min-width: 768px) calc(100vw - 80px), calc(100vw - 48px)"
-            />
-          </ScreenshotFrame>
+        <figure
+          aria-label="TenderLayer dashboard preview"
+          className="relative z-10 mx-auto max-w-6xl overflow-x-auto min-[1232px]:overflow-visible"
+        >
+          <DashboardWindow />
         </figure>
       </div>
     </section>
