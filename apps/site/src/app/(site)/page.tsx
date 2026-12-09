@@ -12,7 +12,10 @@ export default function Page() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }}
       />
-      <main id="main-content" />
+      <main id="main-content">
+        <HeroSection />
+      </main>
     </div>
   );
 }
+import HeroSection from "./_components/hero-section";

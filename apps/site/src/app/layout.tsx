@@ -6,6 +6,8 @@ import { seoDescription as description, seoTitle as title } from "./_lib/product
 
 import "@tenderlayer/ui/globals.css";
 
+import "./site.css";
+
 export const metadata: Metadata = {
   metadataBase: new URL("https://tenderlayer.com"),
   title,

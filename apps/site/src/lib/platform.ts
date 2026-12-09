@@ -17,9 +17,15 @@ type UserAgentData = {
 
 type PlatformNavigator = Navigator & { userAgentData?: UserAgentData };
 
-function detectOperatingSystem(browser: PlatformNavigator): OperatingSystem {
-  const { userAgent, maxTouchPoints, userAgentData } = browser;
-
+export function detectOperatingSystem({
+  userAgent,
+  maxTouchPoints = 0,
+  userAgentData,
+}: {
+  userAgent: string;
+  maxTouchPoints?: number;
+  userAgentData?: Pick<UserAgentData, "platform" | "mobile">;
+}): OperatingSystem {
   // Mobile checks must precede Mac and Linux checks, including desktop-mode iPads.
   if (/Android/i.test(userAgent) || userAgentData?.platform === "Android") return "android";
   if (/iPhone|iPad|iPod/i.test(userAgent) || userAgentData?.platform === "iOS") return "ios";

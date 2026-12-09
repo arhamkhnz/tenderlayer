@@ -1,9 +1,13 @@
-import { ArrowUpRight, ChevronDown, CodeXml, Menu } from "@keyline-icons/react";
+import { ArrowUpRight, ChevronDown, Menu } from "@keyline-icons/react";
 import { cn } from "cn";
 import Link from "next/link";
 
 import tenderlayerIcon from "@tenderlayer/ui/assets/icon.svg";
 import { buttonVariants } from "@tenderlayer/ui/components/button";
+
+import GitHubStarCount from "./github-star-count";
+import HeaderSurface from "./header-surface";
+import ReleaseVersion from "./release-version";
 
 const repositoryUrl = "https://github.com/arhamkhnz/tenderlayer";
 const navigation = [
@@ -19,14 +23,14 @@ const resources = [
 
 export default function SiteHeader() {
   return (
-    <header className="sticky top-0 z-50 w-full bg-background text-foreground [--site-accent:var(--color-blue-600)] [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-(--site-accent) [&_a:focus-visible]:outline-offset-4 [&_summary:focus-visible]:outline-2 [&_summary:focus-visible]:outline-(--site-accent) [&_summary:focus-visible]:outline-offset-4">
-      <div className="mx-auto flex min-h-20 max-w-360 items-center justify-between gap-6 px-6 md:px-10 xl:grid xl:grid-cols-[minmax(0,1fr)_38rem_minmax(0,1fr)] xl:gap-0">
+    <HeaderSurface className="sticky top-0 z-50 w-full bg-background text-foreground [--site-accent:var(--color-blue-600)] [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-(--site-accent) [&_a:focus-visible]:outline-offset-4 [&_summary:focus-visible]:outline-2 [&_summary:focus-visible]:outline-(--site-accent) [&_summary:focus-visible]:outline-offset-4">
+      <div className="mx-auto flex min-h-18 max-w-360 items-center justify-between gap-6 px-6 md:px-10 xl:grid xl:grid-cols-[minmax(0,1fr)_38rem_minmax(0,1fr)] xl:gap-0">
         <Link href="/" aria-label="TenderLayer home" className="flex w-fit shrink-0 items-center gap-2">
-          <img className="size-5 shrink-0" src={tenderlayerIcon.src} alt="" width={20} height={20} />
+          <img className="size-5 shrink-0" src={tenderlayerIcon.src} alt="" width={20} height={20} loading="eager" />
           <span className="brand-wordmark text-2xl leading-none">TenderLayer</span>
         </Link>
 
-        <nav aria-label="Primary" className="hidden px-3 xl:block">
+        <nav aria-label="Primary" className="hidden px-3 xl:-ml-6 xl:block">
           <ul className="flex items-center font-sans text-sm font-medium text-neutral-700 [&>li]:flex [&>li]:items-center">
             {navigation.map(({ label, href }) => (
               <li key={href}>
@@ -63,6 +67,9 @@ export default function SiteHeader() {
         </nav>
 
         <div className="flex items-center justify-self-end gap-3">
+          <Suspense fallback={null}>
+            <ReleaseVersion />
+          </Suspense>
           <a
             href={repositoryUrl}
             className={cn(
@@ -72,8 +79,10 @@ export default function SiteHeader() {
               }),
             )}
           >
-            <CodeXml data-icon="inline-start" aria-hidden="true" />
             View source
+            <Suspense fallback={null}>
+              <GitHubStarCount compact />
+            </Suspense>
           </a>
           <a
             href={`${repositoryUrl}/releases/latest`}
@@ -88,7 +97,7 @@ export default function SiteHeader() {
             </summary>
             <nav
               aria-label="Mobile"
-              className="absolute inset-x-0 top-full max-h-[calc(100dvh-5rem)] overflow-y-auto border-b border-border bg-background px-6 py-6 shadow-sm"
+              className="absolute inset-x-0 top-full max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-b border-border bg-background px-6 py-6 shadow-sm"
             >
               <ul className="divide-y divide-border font-sans text-base font-medium">
                 {[...navigation, ...resources, { label: "View source", href: repositoryUrl }].map(({ label, href }) => (
@@ -103,6 +112,7 @@ export default function SiteHeader() {
           </details>
         </div>
       </div>
-    </header>
+    </HeaderSurface>
   );
 }
+import { Suspense } from "react";

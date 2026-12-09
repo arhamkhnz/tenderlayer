@@ -1,0 +1,26 @@
+@keyframes hero-bird-flight {
+  0% {
+    transform: translate3d(-64px, 0, 0);
+    opacity: 0;
+  }
+  3% {
+    opacity: 1;
+  }
+  45% {
+    transform: translate3d(45vw, var(--flight-lift, -8px), 0);
+    opacity: 1;
+  }
+  97% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(calc(100vw + 64px), var(--flight-lift, -8px), 0);
+    opacity: 0;
+  }
+}
+
+@keyframes hero-bird-wings {
+  to {
+    mask-position: -900px 0;
+  }
+}
