@@ -1,17 +1,14 @@
 import { ArrowUpRight } from "@keyline-icons/react";
 
-import { getLatestRelease } from "../_lib/downloads";
+import { releasesUrl, releaseTag } from "../_lib/downloads";
 
-export default async function ReleaseVersion() {
-  const release = await getLatestRelease();
-  if (!release) return null;
-
+export default function ReleaseVersion() {
   return (
     <a
-      href={release.html_url}
+      href={releasesUrl}
       className="hidden h-8 shrink-0 items-center gap-1 font-mono text-[12px] leading-5 whitespace-nowrap text-muted-foreground hover:text-(--site-accent) xl:inline-flex"
     >
-      {release.tag_name}
+      {releaseTag}
       <ArrowUpRight className="size-3.25" aria-hidden="true" />
     </a>
   );

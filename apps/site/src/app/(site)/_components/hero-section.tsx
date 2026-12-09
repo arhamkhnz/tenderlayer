@@ -11,7 +11,7 @@ import HeroBirds from "./hero-birds";
 import HeroDownloads from "./hero-downloads";
 
 async function Downloads({ initialPlatform }: { initialPlatform: DownloadPlatform }) {
-  return <HeroDownloads downloads={await getDownloads()} initialPlatform={initialPlatform} />;
+  return <HeroDownloads downloads={getDownloads()} initialPlatform={initialPlatform} />;
 }
 
 export default async function HeroSection() {

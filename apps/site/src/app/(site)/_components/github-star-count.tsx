@@ -1,20 +1,25 @@
 import { Star } from "@keyline-icons/react";
 import { Star as StarFilled } from "@keyline-icons/react/fill";
 
-import { getStargazerCount } from "../_lib/github";
+const fallbackStarCount = 4;
 
-export default async function GitHubStarCount({ compact = false }: { compact?: boolean }) {
-  const starCount = await getStargazerCount();
-  if (starCount === null) return null;
-
-  const formattedCount = starCount.toLocaleString("en");
+export default function GitHubStarCount({
+  compact = false,
+  starCount,
+}: {
+  compact?: boolean;
+  starCount: number | null;
+}) {
+  const count = starCount ?? fallbackStarCount;
+  const formattedCount = count.toLocaleString("en");
+  const accessibleCount = `${formattedCount} ${count === 1 ? "star" : "stars"}`;
 
   if (compact) {
     const compactCount = new Intl.NumberFormat("en", {
       notation: "compact",
       maximumFractionDigits: 1,
     })
-      .format(starCount)
+      .format(count)
       .toLowerCase();
 
     return (
@@ -23,7 +28,7 @@ export default async function GitHubStarCount({ compact = false }: { compact?: b
         <span className="normal-case tabular-nums" aria-hidden="true">
           {compactCount}
         </span>
-        <span className="sr-only">{`${formattedCount} ${starCount === 1 ? "star" : "stars"}`}</span>
+        <span className="sr-only">{accessibleCount}</span>
       </>
     );
   }
@@ -36,7 +41,7 @@ export default async function GitHubStarCount({ compact = false }: { compact?: b
       <span className="inline-flex items-center gap-1 text-muted-foreground text-sm tabular-nums transition-colors group-hover:text-foreground">
         <Star className="size-3.5 shrink-0" aria-hidden="true" />
         <span aria-hidden="true">{formattedCount}</span>
-        <span className="sr-only">{`${formattedCount} ${starCount === 1 ? "star" : "stars"}`}</span>
+        <span className="sr-only">{accessibleCount}</span>
       </span>
     </>
   );

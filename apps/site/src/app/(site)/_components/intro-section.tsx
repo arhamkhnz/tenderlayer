@@ -1,13 +1,14 @@
-import { Suspense } from "react";
-
 import { CircleProgressQuarter } from "@keyline-icons/react";
 
 import tenderlayerIcon from "@tenderlayer/ui/assets/icon.svg";
 
 import { productTagline } from "../../_lib/product-metadata";
+import { getStargazerCount } from "../_lib/github";
 import GitHubStarCount from "./github-star-count";
 
-export default function IntroSection({ repositoryUrl }: { repositoryUrl: string }) {
+export default async function IntroSection({ repositoryUrl }: { repositoryUrl: string }) {
+  const starCount = await getStargazerCount();
+
   return (
     <section className="flex flex-col gap-4" aria-label="About TenderLayer">
       <header className="flex items-start justify-between gap-4">
@@ -33,9 +34,7 @@ export default function IntroSection({ repositoryUrl }: { repositoryUrl: string 
             width={24}
             height={24}
           />
-          <Suspense fallback={null}>
-            <GitHubStarCount />
-          </Suspense>
+          <GitHubStarCount starCount={starCount} />
         </a>
       </header>
       <p className="text-pretty font-normal text-muted-foreground leading-6">{productTagline}</p>

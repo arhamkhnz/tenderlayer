@@ -1,10 +1,12 @@
+import Link from "next/link";
+
 import { ArrowUpRight, ChevronDown, Menu } from "@keyline-icons/react";
 import { cn } from "cn";
-import Link from "next/link";
 
 import tenderlayerIcon from "@tenderlayer/ui/assets/icon.svg";
 import { buttonVariants } from "@tenderlayer/ui/components/button";
 
+import { getStargazerCount } from "../_lib/github";
 import GitHubStarCount from "./github-star-count";
 import HeaderSurface from "./header-surface";
 import ReleaseVersion from "./release-version";
@@ -21,7 +23,9 @@ const resources = [
   { label: "Feedback", href: `${repositoryUrl}/issues` },
 ];
 
-export default function SiteHeader() {
+export default async function SiteHeader() {
+  const starCount = await getStargazerCount();
+
   return (
     <HeaderSurface className="sticky top-0 z-50 w-full bg-background text-foreground [--site-accent:var(--color-blue-600)] [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-(--site-accent) [&_a:focus-visible]:outline-offset-4 [&_summary:focus-visible]:outline-2 [&_summary:focus-visible]:outline-(--site-accent) [&_summary:focus-visible]:outline-offset-4">
       <div className="mx-auto flex min-h-18 max-w-360 items-center justify-between gap-6 px-6 md:px-10 xl:grid xl:grid-cols-[auto_minmax(0,1fr)_auto] xl:gap-8">
@@ -38,7 +42,7 @@ export default function SiteHeader() {
         </Link>
 
         <nav aria-label="Primary" className="hidden xl:block xl:justify-self-center">
-          <ul className="flex items-center gap-6 font-sans text-sm leading-5 font-medium text-neutral-700 [&>li]:flex [&>li]:items-center">
+          <ul className="flex items-center gap-6 font-sans text-sm leading-5 font-normal text-neutral-700 [&>li]:flex [&>li]:items-center">
             {navigation.map(({ label, href }) => (
               <li key={href}>
                 <Link
@@ -74,9 +78,7 @@ export default function SiteHeader() {
         </nav>
 
         <div className="flex items-center justify-self-end gap-4">
-          <Suspense fallback={null}>
-            <ReleaseVersion />
-          </Suspense>
+          <ReleaseVersion />
           <a
             href={repositoryUrl}
             className={cn(
@@ -87,16 +89,11 @@ export default function SiteHeader() {
             )}
           >
             View source
-            <Suspense fallback={null}>
-              <GitHubStarCount compact />
-            </Suspense>
+            <GitHubStarCount compact starCount={starCount} />
           </a>
-          <a
-            href={`${repositoryUrl}/releases/latest`}
-            className={cn(buttonVariants({ className: "rounded-sm px-4 font-mono uppercase" }))}
-          >
+          <Link href="/downloads" className={cn(buttonVariants({ className: "rounded-sm px-4 font-mono uppercase" }))}>
             Download
-          </a>
+          </Link>
           <details className="group xl:hidden">
             <summary className="flex size-10 cursor-pointer list-none items-center justify-center rounded-sm border border-border hover:bg-muted [&::-webkit-details-marker]:hidden">
               <Menu className="size-5" aria-hidden="true" />
@@ -125,4 +122,3 @@ export default function SiteHeader() {
     </HeaderSurface>
   );
 }
-import { Suspense } from "react";

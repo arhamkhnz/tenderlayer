@@ -1,4 +1,8 @@
-export const releasesUrl = "https://github.com/arhamkhnz/tenderlayer/releases/latest";
+import { version } from "@desktop/package.json";
+
+export const appVersion = version;
+export const releaseTag = `v${appVersion}`;
+export const releasesUrl = `https://github.com/arhamkhnz/tenderlayer/releases/tag/${releaseTag}`;
 
 export type Download = {
   label: string;
@@ -13,37 +17,11 @@ const builds = [
   { label: "Windows · x64", os: "windows", architecture: "x64", suffix: "-windows-x64-setup.exe" },
 ] as const;
 
-type GitHubRelease = {
-  tag_name: string;
-  html_url: string;
-  assets?: { name: string; browser_download_url: string }[];
-};
-
-export async function getLatestRelease(): Promise<GitHubRelease | null> {
-  try {
-    const response = await fetch("https://api.github.com/repos/arhamkhnz/tenderlayer/releases/latest", {
-      headers: { Accept: "application/vnd.github+json" },
-      next: { revalidate: 3600 },
-      signal: AbortSignal.timeout(5000),
-    });
-    if (!response.ok) return null;
-    const release = (await response.json()) as GitHubRelease;
-    if (!release.tag_name || !release.html_url?.startsWith("https://github.com/arhamkhnz/tenderlayer/releases/tag/")) {
-      return null;
-    }
-    return release;
-  } catch {
-    return null;
-  }
-}
-
-export async function getDownloads(): Promise<Download[]> {
-  const release = await getLatestRelease();
-  return builds.flatMap(({ label, os, architecture, suffix }) => {
-    const asset = release?.assets?.find(({ name }) => name.endsWith(suffix));
-    if (!asset?.browser_download_url.startsWith("https://github.com/arhamkhnz/tenderlayer/releases/download/")) {
-      return [];
-    }
-    return [{ label, os, architecture, href: asset.browser_download_url }];
-  });
+export function getDownloads(): Download[] {
+  return builds.map(({ label, os, architecture, suffix }) => ({
+    label,
+    os,
+    architecture,
+    href: `https://github.com/arhamkhnz/tenderlayer/releases/download/${releaseTag}/TenderLayer-${appVersion}${suffix}`,
+  }));
 }

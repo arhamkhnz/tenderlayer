@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 
+import { version } from "@desktop/package.json";
 import { getAvatarColors } from "@tenderlayer/ui/lib/avatar-colors";
 
-import { version } from "../../../../../desktop/package.json";
 import { AppLayout } from "../../_components/dashboard-preview/app-layout";
 import DashboardPreview from "../../_components/dashboard-preview/dashboard-preview";
 import { ParentScrollBridge } from "../../_components/dashboard-preview/parent-scroll-bridge";

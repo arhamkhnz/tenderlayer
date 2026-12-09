@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 
+import Link from "next/link";
+
 import { Download as DownloadIcon } from "@keyline-icons/react";
 import { cn } from "cn";
 
@@ -9,7 +11,7 @@ import { buttonVariants } from "@tenderlayer/ui/components/button";
 
 import { detectDownloadPlatform, type DownloadPlatform } from "@/lib/platform";
 
-import { releasesUrl, type Download } from "../_lib/downloads";
+import type { Download } from "../_lib/downloads";
 
 const downloadLabels: Partial<Record<DownloadPlatform["os"], string>> = {
   macos: "Download for Mac",
@@ -61,19 +63,19 @@ export default function HeroDownloads({
 
   return (
     <div className="flex flex-col items-center gap-2">
-      <a
-        href={suggested?.href ?? releasesUrl}
+      <Link
+        href={suggested?.href ?? "/downloads"}
         className={cn(buttonVariants({ size: "lg", className: downloadButtonClassName }))}
       >
         {platformIcon}
         {label}
-      </a>
-      <a
-        href={releasesUrl}
+      </Link>
+      <Link
+        href="/downloads"
         className="text-[13px] leading-5 text-muted-foreground underline underline-offset-4 transition-colors hover:text-blue-600"
       >
         All downloads (macOS and Windows)
-      </a>
+      </Link>
     </div>
   );
 }
