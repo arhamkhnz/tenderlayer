@@ -49,12 +49,8 @@ export default async function HeroSection() {
           loading="eager"
           alt=""
           fill
-          className="pointer-events-none -z-10 object-cover object-center"
+          className="pointer-events-none -z-10 object-cover object-center mask-[linear-gradient(to_bottom,transparent_0%,transparent_6%,rgb(0_0_0/0.04)_13%,rgb(0_0_0/0.24)_22%,rgb(0_0_0/0.58)_31%,rgb(0_0_0/0.88)_42%,black_52%)]"
           sizes="100vw"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,white_0%,white_6%,rgb(255_255_255/0.96)_13%,rgb(255_255_255/0.76)_22%,rgb(255_255_255/0.42)_31%,rgb(255_255_255/0.12)_42%,transparent_52%)]"
         />
         <HeroBirds />
         <figure className="relative z-10 mx-auto max-w-5xl">
