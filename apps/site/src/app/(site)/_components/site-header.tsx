@@ -24,19 +24,26 @@ const resources = [
 export default function SiteHeader() {
   return (
     <HeaderSurface className="sticky top-0 z-50 w-full bg-background text-foreground [--site-accent:var(--color-blue-600)] [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-(--site-accent) [&_a:focus-visible]:outline-offset-4 [&_summary:focus-visible]:outline-2 [&_summary:focus-visible]:outline-(--site-accent) [&_summary:focus-visible]:outline-offset-4">
-      <div className="mx-auto flex min-h-18 max-w-360 items-center justify-between gap-6 px-6 md:px-10 xl:grid xl:grid-cols-[minmax(0,1fr)_38rem_minmax(0,1fr)] xl:gap-0">
+      <div className="mx-auto flex min-h-18 max-w-360 items-center justify-between gap-6 px-6 md:px-10 xl:grid xl:grid-cols-[auto_minmax(0,1fr)_auto] xl:gap-8">
         <Link href="/" aria-label="TenderLayer home" className="flex w-fit shrink-0 items-center gap-2">
-          <img className="size-5 shrink-0" src={tenderlayerIcon.src} alt="" width={20} height={20} loading="eager" />
-          <span className="brand-wordmark text-2xl leading-none">TenderLayer</span>
+          <img
+            className="size-5 shrink-0 -translate-y-0.5"
+            src={tenderlayerIcon.src}
+            alt=""
+            width={20}
+            height={20}
+            loading="eager"
+          />
+          <span className="brand-wordmark -translate-y-0.5 text-2xl leading-none">TenderLayer</span>
         </Link>
 
-        <nav aria-label="Primary" className="hidden px-3 xl:-ml-6 xl:block">
-          <ul className="flex items-center font-sans text-sm font-medium text-neutral-700 [&>li]:flex [&>li]:items-center">
+        <nav aria-label="Primary" className="hidden xl:block xl:justify-self-center">
+          <ul className="flex items-center gap-6 font-sans text-sm leading-5 font-medium text-neutral-700 [&>li]:flex [&>li]:items-center">
             {navigation.map(({ label, href }) => (
               <li key={href}>
                 <Link
                   href={href}
-                  className="inline-flex h-8 items-center rounded-lg px-3 hover:bg-muted hover:text-foreground"
+                  className="inline-flex h-8 items-center decoration-1 underline-offset-4 hover:text-foreground hover:underline"
                 >
                   {label}
                 </Link>
@@ -44,20 +51,20 @@ export default function SiteHeader() {
             ))}
             <li>
               <details className="group relative">
-                <summary className="flex h-8 cursor-pointer list-none items-center gap-1.5 rounded-lg px-3 hover:bg-muted hover:text-foreground group-open:bg-muted group-open:text-foreground [&::-webkit-details-marker]:hidden">
+                <summary className="flex h-8 cursor-pointer list-none items-center gap-1.5 decoration-1 underline-offset-4 hover:text-foreground hover:underline group-open:text-foreground group-open:underline [&::-webkit-details-marker]:hidden">
                   Resources
                   <ChevronDown className="size-2.5" aria-hidden="true" />
                 </summary>
                 <ul className="absolute top-full left-0 mt-3 min-w-60 rounded-xl border border-border bg-background p-2 shadow-md">
                   {resources.map(({ label, href }) => (
                     <li key={href}>
-                      <a
+                      <Link
                         href={href}
-                        className="flex items-center justify-between gap-6 rounded-lg px-3 py-2.5 hover:bg-muted hover:text-foreground"
+                        className="flex items-center justify-between gap-6 px-3 py-2.5 decoration-1 underline-offset-4 hover:text-foreground hover:underline"
                       >
                         {label}
                         <ArrowUpRight className="size-3.5 text-(--site-accent)" aria-hidden="true" />
-                      </a>
+                      </Link>
                     </li>
                   ))}
                 </ul>
@@ -66,7 +73,7 @@ export default function SiteHeader() {
           </ul>
         </nav>
 
-        <div className="flex items-center justify-self-end gap-3">
+        <div className="flex items-center justify-self-end gap-4">
           <Suspense fallback={null}>
             <ReleaseVersion />
           </Suspense>
@@ -102,9 +109,12 @@ export default function SiteHeader() {
               <ul className="divide-y divide-border font-sans text-base font-medium">
                 {[...navigation, ...resources, { label: "View source", href: repositoryUrl }].map(({ label, href }) => (
                   <li key={href}>
-                    <a href={href} className="block py-4 hover:text-(--site-accent)">
+                    <Link
+                      href={href}
+                      className="block py-4 decoration-1 underline-offset-4 hover:text-(--site-accent) hover:underline"
+                    >
                       {label}
-                    </a>
+                    </Link>
                   </li>
                 ))}
               </ul>
