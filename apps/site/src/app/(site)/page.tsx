@@ -1,10 +1,4 @@
-import IntroSection from "./_components/intro-section";
-import OriginStorySection from "./_components/origin-story-section";
-import ProductOverviewSection from "./_components/product-overview-section";
-import RoadmapSection from "./_components/roadmap-section";
-import SiteFooter from "./_components/site-footer";
-
-const repositoryUrl = "https://github.com/arhamkhnz/tenderlayer";
+import HeroSection from "./_components/hero-section";
 
 export default function Page() {
   const structuredData = {
@@ -20,13 +14,9 @@ export default function Page() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }}
       />
-      <main className="flex flex-col gap-8" id="main-content">
-        <IntroSection repositoryUrl={repositoryUrl} />
-        <ProductOverviewSection />
-        <OriginStorySection />
-        <RoadmapSection />
+      <main id="main-content">
+        <HeroSection />
       </main>
-      <SiteFooter repositoryUrl={repositoryUrl} />
     </div>
   );
 }

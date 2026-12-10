@@ -6,6 +6,8 @@ import { seoDescription as description, seoTitle as title } from "./_lib/product
 
 import "@tenderlayer/ui/globals.css";
 
+import "./site.css";
+
 export const metadata: Metadata = {
   metadataBase: new URL("https://tenderlayer.com"),
   title,
@@ -36,7 +38,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       style={{ colorScheme: "light" }}
-      className={`${fontSans.variable} ${fontSerif.variable} ${fontMono.variable} scrollbar-width:none [&::-webkit-scrollbar]:hidden`}
+      className={`${fontSans.variable} ${fontSerif.variable} ${fontMono.variable} overscroll-y-none scrollbar-width:none [&::-webkit-scrollbar]:hidden`}
     >
       <body className="antialiased">{children}</body>
     </html>
