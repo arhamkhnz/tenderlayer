@@ -72,7 +72,7 @@ export default function HeroDownloads({
       </Link>
       <Link
         href="/downloads"
-        className="text-[13px] leading-5 text-muted-foreground underline underline-offset-4 transition-colors hover:text-blue-600"
+        className="animated-link animated-underline text-[13px] leading-5 text-muted-foreground hover:text-blue-600"
       >
         All downloads (macOS and Windows)
       </Link>

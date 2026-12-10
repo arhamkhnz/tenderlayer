@@ -1,3 +1,69 @@
+@reference "@tenderlayer/ui/globals.css";
+
+@layer components {
+  .mobile-navigation-popover {
+    @apply fixed inset-x-0 top-18 bottom-auto m-0 h-[calc(100dvh-4.5rem)] max-h-none w-full max-w-none flex-col overflow-y-auto overscroll-contain border-0 bg-background p-0 text-foreground opacity-0 outline-none;
+    transform: translateY(-8px);
+    transition-property: opacity, transform, display, overlay;
+    transition-duration: 200ms;
+    transition-timing-function: ease, cubic-bezier(0.22, 1, 0.36, 1), ease, ease;
+    transition-behavior: allow-discrete;
+
+    &:popover-open {
+      @apply flex opacity-100;
+      transform: translateY(0);
+    }
+
+    @starting-style {
+      &:popover-open {
+        opacity: 0;
+        transform: translateY(-8px);
+      }
+    }
+
+    &::backdrop {
+      background: transparent;
+      pointer-events: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  html:has(.mobile-navigation-popover[data-presented]),
+  body:has(.mobile-navigation-popover[data-presented]) {
+    @apply overflow-hidden;
+  }
+
+  .animated-link {
+    @apply no-underline transition-colors duration-380 ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none;
+
+    &:is(:hover, :focus-visible, [data-popup-open]) {
+      @apply no-underline;
+    }
+  }
+
+  .animated-underline {
+    @apply relative inline-block;
+
+    &::after {
+      content: "";
+      @apply pointer-events-none absolute inset-x-0 bottom-0 h-px origin-left scale-x-0 bg-current transition-transform duration-380 ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none;
+    }
+
+    &:is(:hover, :focus-visible)::after,
+    .animated-link:is(:hover, :focus-visible, [data-popup-open]) &::after {
+      @apply scale-x-100;
+    }
+
+    &:focus-visible::after,
+    .animated-link:focus-visible &::after {
+      @apply h-0.5;
+    }
+  }
+}
+
 @keyframes hero-bird-flight {
   0% {
     transform: translate3d(-64px, 0, 0);
