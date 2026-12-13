@@ -1,4 +1,5 @@
 import HeroSection from "./_components/hero-section";
+import WhySection from "./_components/why-section";
 
 export default function Page() {
   const structuredData = {
@@ -16,6 +17,7 @@ export default function Page() {
       />
       <main id="main-content">
         <HeroSection />
+        <WhySection />
       </main>
     </div>
   );
