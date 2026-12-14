@@ -41,14 +41,17 @@ export default function OpenSourceSection() {
           </a>
         </div>
       </div>
-      <div className="isolate overflow-hidden rounded-sm bg-blue-700/[0.04]">
+      <div className="relative isolate overflow-hidden rounded-sm bg-primary brightness-[0.98]">
+        {/* The screened artwork reveals these ink colours through its darkest marks. */}
+        <span aria-hidden="true" className="absolute top-[10%] left-[66%] h-[18%] w-[15%] bg-blue-700" />
+        <span aria-hidden="true" className="absolute top-[44.5%] left-[40%] h-[20%] w-[23%] -rotate-11 bg-blue-700" />
         <Image
           src="/images/open-source/open-code.webp"
           alt="Two hands passing a floppy disk marked with a code symbol"
           width={1448}
           height={1086}
           sizes="(min-width: 1440px) 648px, (min-width: 768px) 46vw, calc(100vw - 48px)"
-          className="h-auto w-full mix-blend-multiply"
+          className="relative h-auto w-full mix-blend-screen filter-[grayscale(1)_contrast(1.7)]"
         />
       </div>
     </section>

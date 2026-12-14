@@ -28,7 +28,7 @@ export default function PhilosophySection() {
         alt="Retro desktop with TenderLayer selected beside folder, save, and document icons"
         width={640}
         height={480}
-        className="mx-auto mt-6 h-auto w-[85%] max-w-[34rem]"
+        className="mx-auto mt-6 h-auto w-[85%] max-w-[34rem] filter-[grayscale(1)_contrast(0.94)]"
       />
     </section>
   );

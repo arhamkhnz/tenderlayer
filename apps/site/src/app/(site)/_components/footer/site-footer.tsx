@@ -17,21 +17,21 @@ const groups = [
     ],
   },
   {
-    title: "Support",
+    title: "Resources",
     links: [
-      ["FAQs", "/#faq"],
       ["Documentation", "/docs"],
-      ["Browse issues", `${repositoryUrl}/issues`],
+      ["Backup and restore", "/docs#backups"],
+      ["FAQs", "/#faq"],
       ["Report a bug", `${repositoryUrl}/issues/new`],
     ],
   },
   {
-    title: "Developers",
+    title: "Project",
     links: [
+      ["About TenderLayer", "/about"],
       ["Source code", repositoryUrl],
-      ["Local setup", `${repositoryUrl}#development`],
       ["Contributing", `${repositoryUrl}#contributing`],
-      ["Pull requests", `${repositoryUrl}/pulls`],
+      ["Privacy policy", "/privacy"],
     ],
   },
 ] as const;
@@ -107,14 +107,6 @@ export default function SiteFooter() {
         </div>
         <div className="flex flex-wrap items-center justify-between gap-4 py-5 text-sm text-neutral-400">
           <small className="text-xs sm:text-sm">© {new Date().getFullYear()} TenderLayer</small>
-          <div className="flex gap-5">
-            <Link href="/about" className={linkClass}>
-              <span className="animated-underline">About</span>
-            </Link>
-            <Link href="/privacy" className={linkClass}>
-              <span className="animated-underline">Privacy policy</span>
-            </Link>
-          </div>
           <a href="#top" className={linkClass}>
             <span className="animated-underline">Back to top</span>
             <svg aria-hidden="true" viewBox="0 0 7 7" className="size-3 fill-current" shapeRendering="crispEdges">
