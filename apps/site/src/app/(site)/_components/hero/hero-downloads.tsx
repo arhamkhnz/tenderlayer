@@ -11,7 +11,7 @@ import { buttonVariants } from "@tenderlayer/ui/components/button";
 
 import { detectDownloadPlatform, type DownloadPlatform } from "@/lib/platform";
 
-import type { Download } from "../_lib/downloads";
+import type { Download } from "../../_lib/downloads";
 
 const downloadLabels: Partial<Record<DownloadPlatform["os"], string>> = {
   macos: "Download for Mac",
@@ -72,7 +72,7 @@ export default function HeroDownloads({
       </Link>
       <Link
         href="/downloads"
-        className="animated-link animated-underline text-[13px] leading-5 text-muted-foreground hover:text-blue-600"
+        className="animated-link animated-underline text-[13px] leading-5 text-muted-foreground hover:text-blue-700"
       >
         All downloads (macOS and Windows)
       </Link>

@@ -1,4 +1,4 @@
-import ScreenshotFrame from "../../(site)/_components/screenshot-frame";
+import ScreenshotFrame from "./screenshot-frame";
 
 export default function DashboardWindow() {
   return (

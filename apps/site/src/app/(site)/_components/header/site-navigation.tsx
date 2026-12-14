@@ -15,6 +15,8 @@ import {
 
 type NavigationLink = { label: string; href: string };
 
+const navigationLinkClass = "animated-link hover:text-blue-700 focus-visible:text-blue-700";
+
 export default function SiteNavigation({
   navigation,
   resources,
@@ -23,17 +25,22 @@ export default function SiteNavigation({
   resources: NavigationLink[];
 }) {
   return (
-    <NavigationMenu aria-label="Primary" delay={50} closeDelay={50} className="hidden xl:flex xl:justify-self-center">
+    <NavigationMenu
+      aria-label="Primary"
+      delay={50}
+      closeDelay={50}
+      className="hidden xl:col-span-4 xl:col-start-4 xl:flex xl:justify-self-start"
+    >
       <NavigationMenuList>
         {navigation.map(({ label, href }) => (
           <NavigationMenuItem key={href}>
-            <NavigationMenuLink render={<Link href={href} />} closeOnClick className="animated-link">
+            <NavigationMenuLink render={<Link href={href} />} closeOnClick className={navigationLinkClass}>
               <span className="animated-underline">{label}</span>
             </NavigationMenuLink>
           </NavigationMenuItem>
         ))}
         <NavigationMenuItem value="resources">
-          <NavigationMenuTrigger className="animated-link">
+          <NavigationMenuTrigger className={`${navigationLinkClass} data-popup-open:text-blue-700`}>
             <span className="animated-underline">Resources</span>
           </NavigationMenuTrigger>
           <NavigationMenuContent className="w-60">
@@ -44,7 +51,7 @@ export default function SiteNavigation({
                     variant="menu"
                     render={<Link href={href} />}
                     closeOnClick
-                    className="animated-link"
+                    className={navigationLinkClass}
                   >
                     <span className="animated-underline">{label}</span>
                     {href.startsWith("https:") && <ArrowUpRight aria-hidden="true" />}

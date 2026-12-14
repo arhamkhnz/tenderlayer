@@ -1,5 +1,7 @@
 import { cache } from "react";
 
+export const repositoryUrl = "https://github.com/arhamkhnz/tenderlayer";
+
 export const getStargazerCount = cache(async (): Promise<number | null> => {
   try {
     const response = await fetch("https://api.github.com/repos/arhamkhnz/tenderlayer", {

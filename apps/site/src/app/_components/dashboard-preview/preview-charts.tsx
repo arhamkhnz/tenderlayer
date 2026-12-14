@@ -25,7 +25,7 @@ export function BidsChart() {
       })}
       {bars.map((bar, index) =>
         "path" in bar ? (
-          <path key={index} d={bar.path} fill="var(--chart-1)" />
+          <path key={index} d={bar.path} fill="var(--color-blue-700)" />
         ) : (
           <rect key={index} x={bar.x} y={bar.y} width={bar.width} height={bar.height} fill="var(--destructive)" />
         ),
@@ -97,8 +97,8 @@ export function RevenueChart() {
     >
       <defs>
         <linearGradient id="preview-revenue-fill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="var(--chart-1)" stopOpacity="0.16" />
-          <stop offset="100%" stopColor="var(--chart-1)" stopOpacity="0.01" />
+          <stop offset="0%" stopColor="var(--color-blue-700)" stopOpacity="0.16" />
+          <stop offset="100%" stopColor="var(--color-blue-700)" stopOpacity="0.01" />
         </linearGradient>
       </defs>
       {ticks.map(({ y, label }) => (
@@ -110,7 +110,7 @@ export function RevenueChart() {
         </g>
       ))}
       <path d={areaPath} fill="url(#preview-revenue-fill)" />
-      <path d={linePath} fill="none" stroke="var(--chart-1)" strokeWidth="2" />
+      <path d={linePath} fill="none" stroke="var(--color-blue-700)" strokeWidth="2" />
       {months.map(({ label, x }) => (
         <text
           key={label}

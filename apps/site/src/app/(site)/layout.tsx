@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
-import SiteHeader from "./_components/site-header";
+import SiteFooter from "./_components/footer/site-footer";
+import SiteHeader from "./_components/header/site-header";
 
 export default function SiteLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
@@ -8,9 +9,10 @@ export default function SiteLayout({ children }: Readonly<{ children: ReactNode 
       <SiteHeader />
       <div
         data-site-content
-        className="min-h-[calc(100dvh-4.5rem)] [&_a:focus-visible]:outline [&_a:focus-visible]:outline-foreground [&_a:focus-visible]:outline-offset-4"
+        className="flex min-h-[calc(100dvh-4.5rem)] flex-col [&_a:focus-visible]:outline [&_a:focus-visible]:outline-foreground [&_a:focus-visible]:outline-offset-4 [&>main]:w-full [&>main]:grow"
       >
         {children}
+        <SiteFooter />
       </div>
     </>
   );

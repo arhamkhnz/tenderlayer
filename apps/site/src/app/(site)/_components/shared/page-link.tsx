@@ -1,0 +1,22 @@
+import Link from "next/link";
+
+import { ArrowUpRight } from "@keyline-icons/react";
+
+type PageLinkProps = {
+  href: string;
+  children: string;
+  "aria-label"?: string;
+};
+
+export default function PageLink({ href, children, ...props }: PageLinkProps) {
+  return (
+    <Link
+      {...props}
+      href={href}
+      className="animated-link inline-flex max-w-full items-center gap-1 align-baseline text-foreground hover:text-blue-700"
+    >
+      <span className="animated-underline">{children}</span>
+      {href.startsWith("https:") && <ArrowUpRight aria-hidden="true" className="size-3.5 shrink-0" />}
+    </Link>
+  );
+}

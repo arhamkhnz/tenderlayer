@@ -5,22 +5,22 @@ import { cn } from "cn";
 import tenderlayerIcon from "@tenderlayer/ui/assets/icon.svg";
 import { buttonVariants } from "@tenderlayer/ui/components/button";
 
-import { getStargazerCount } from "../_lib/github";
-import GitHubStarCount from "./github-star-count";
+import { getStargazerCount, repositoryUrl } from "../../_lib/github";
+import GitHubStarCount from "../shared/github-star-count";
 import HeaderSurface from "./header-surface";
 import MobileNavigation from "./mobile-navigation";
 import ReleaseVersion from "./release-version";
 import SiteNavigation from "./site-navigation";
 
-const repositoryUrl = "https://github.com/arhamkhnz/tenderlayer";
 const navigation = [
-  { label: "Product", href: "/#workspace-title" },
-  { label: "Roadmap", href: "/#roadmap" },
-  { label: "Changelog", href: `${repositoryUrl}/releases` },
+  { label: "Product", href: "/#product" },
+  { label: "Roadmap", href: "/roadmap" },
+  { label: "Changelog", href: "/changelog" },
 ];
 const resources = [
-  { label: "Documentation", href: `${repositoryUrl}#readme` },
-  { label: "About", href: "/#why-title" },
+  { label: "Documentation", href: "/docs" },
+  { label: "About", href: "/about" },
+  { label: "FAQs", href: "/#faq" },
   { label: "Feedback", href: `${repositoryUrl}/issues` },
 ];
 
@@ -28,9 +28,9 @@ export default async function SiteHeader() {
   const starCount = await getStargazerCount();
 
   return (
-    <HeaderSurface className="sticky top-0 z-50 w-full bg-background text-foreground [--site-accent:var(--color-blue-600)] [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-(--site-accent) [&_a:focus-visible]:outline-offset-4">
-      <div className="mx-auto flex min-h-18 max-w-360 items-center justify-between gap-6 px-6 md:px-10 xl:grid xl:grid-cols-[auto_minmax(0,1fr)_auto] xl:gap-8">
-        <Link href="/" aria-label="TenderLayer home" className="flex w-fit shrink-0 items-center gap-2">
+    <HeaderSurface className="sticky top-0 z-50 w-full bg-background text-foreground [--site-accent:var(--color-blue-700)] [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-(--site-accent) [&_a:focus-visible]:outline-offset-4">
+      <div className="mx-auto flex min-h-18 max-w-360 items-center justify-between gap-6 px-6 md:px-10 xl:grid xl:grid-cols-12 xl:gap-x-3">
+        <Link href="/" aria-label="TenderLayer home" className="flex w-fit shrink-0 items-center gap-2 xl:col-span-3">
           <img
             className="size-5 shrink-0 -translate-y-0.5"
             src={tenderlayerIcon.src}
@@ -44,7 +44,7 @@ export default async function SiteHeader() {
 
         <SiteNavigation navigation={navigation} resources={resources} />
 
-        <div className="flex items-center justify-self-end gap-4">
+        <div className="flex items-center justify-self-end gap-4 xl:col-span-5">
           <ReleaseVersion />
           <a
             href={repositoryUrl}

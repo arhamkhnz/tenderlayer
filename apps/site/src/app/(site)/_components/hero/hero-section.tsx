@@ -5,8 +5,8 @@ import Image from "next/image";
 
 import { detectOperatingSystem, type DownloadPlatform } from "@/lib/platform";
 
-import DashboardWindow from "../../_components/dashboard-preview/dashboard-window";
-import { getDownloads } from "../_lib/downloads";
+import DashboardWindow from "../../../_components/dashboard-preview/dashboard-window";
+import { getDownloads } from "../../_lib/downloads";
 import HeroBirds from "./hero-birds";
 import HeroDownloads from "./hero-downloads";
 
@@ -25,7 +25,7 @@ export default async function HeroSection() {
     <section
       id="workspace-title"
       aria-labelledby="hero-title"
-      className="mx-auto flex max-w-308 scroll-mt-24 flex-col items-center px-6 pt-16 pb-16 text-center sm:pt-20 sm:pb-20 md:px-10"
+      className="mx-auto flex max-w-308 scroll-mt-24 flex-col items-center px-6 pt-16 text-center sm:pt-20 md:px-10"
     >
       <h1
         id="hero-title"

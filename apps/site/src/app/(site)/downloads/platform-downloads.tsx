@@ -60,7 +60,7 @@ export default function PlatformDownloads({
                 On an Intel Mac?{" "}
                 <a
                   href={intelDownload?.href ?? fallbackHref}
-                  className="animated-link animated-underline hover:text-blue-600"
+                  className="animated-link animated-underline hover:text-blue-700"
                 >
                   {intelDownload ? "Download the Intel build." : "View Intel releases."}
                 </a>

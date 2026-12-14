@@ -2,9 +2,9 @@ import { CircleProgressQuarter } from "@keyline-icons/react";
 
 import tenderlayerIcon from "@tenderlayer/ui/assets/icon.svg";
 
-import { productTagline } from "../../_lib/product-metadata";
-import { getStargazerCount } from "../_lib/github";
-import GitHubStarCount from "./github-star-count";
+import { productTagline } from "../../../_lib/product-metadata";
+import { getStargazerCount } from "../../_lib/github";
+import GitHubStarCount from "../shared/github-star-count";
 
 export default async function IntroSection({ repositoryUrl }: { repositoryUrl: string }) {
   const starCount = await getStargazerCount();

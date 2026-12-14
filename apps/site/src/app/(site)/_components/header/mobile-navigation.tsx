@@ -8,7 +8,7 @@ import { ArrowUpRight, ChevronDown, MenuIcon, XIcon } from "@keyline-icons/react
 
 import { Button } from "@tenderlayer/ui/components/button";
 
-import GitHubStarCount from "./github-star-count";
+import GitHubStarCount from "../shared/github-star-count";
 import ReleaseVersion from "./release-version";
 
 type NavigationLink = { label: string; href: string };
@@ -105,7 +105,7 @@ export default function MobileNavigation({
                 <Link
                   href={href}
                   onClick={closeMenu}
-                  className="animated-link block py-5 hover:text-blue-600 focus-visible:text-blue-600"
+                  className="animated-link block py-5 hover:text-blue-700 focus-visible:text-blue-700"
                 >
                   <span className="animated-underline">{label}</span>
                 </Link>
@@ -117,7 +117,7 @@ export default function MobileNavigation({
                 aria-expanded={resourcesExpanded}
                 aria-controls={resourcesId}
                 onClick={() => setResourcesExpanded((expanded) => !expanded)}
-                className="animated-link flex w-full items-center justify-between gap-4 text-left hover:text-blue-600 focus-visible:text-blue-600"
+                className="animated-link flex w-full items-center justify-between gap-4 text-left hover:text-blue-700 focus-visible:text-blue-700"
               >
                 <span className="animated-underline">Resources</span>
                 <ChevronDown
@@ -131,7 +131,7 @@ export default function MobileNavigation({
                     <Link
                       href={href}
                       onClick={closeMenu}
-                      className="animated-link flex min-h-11 w-fit items-center gap-2 hover:text-blue-600 focus-visible:text-blue-600"
+                      className="animated-link flex min-h-11 w-fit items-center gap-2 hover:text-blue-700 focus-visible:text-blue-700"
                     >
                       <span className="animated-underline">{label}</span>
                       {href.startsWith("https:") && <ArrowUpRight className="size-4" aria-hidden="true" />}
