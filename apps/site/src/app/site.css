@@ -1,6 +1,13 @@
 @reference "@tenderlayer/ui/globals.css";
 
 @layer components {
+  .home-heading {
+    @apply text-balance font-light tracking-tight;
+    font-feature-settings: "ss02", "ss03";
+    font-size: clamp(2.25rem, 4.3vw, 3.5rem);
+    line-height: 1.04;
+  }
+
   .mobile-navigation-popover {
     @apply fixed inset-x-0 top-18 bottom-auto m-0 h-[calc(100dvh-4.5rem)] max-h-none w-full max-w-none flex-col overflow-y-auto overscroll-contain border-0 bg-background p-0 text-foreground opacity-0 outline-none;
     transform: translateY(-8px);

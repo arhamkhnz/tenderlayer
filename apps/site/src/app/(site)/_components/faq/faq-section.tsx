@@ -48,10 +48,7 @@ export default function FaqSection() {
     >
       <div className="lg:col-span-5">
         <SectionLabel icon={<path d="M1 1h1V0h3v1h1v2H5v1H4v1H3V3h2V1H2v1H1zM3 6h1v1H3z" />}>FAQ</SectionLabel>
-        <h2
-          id="faq-title"
-          className="mt-6 text-[clamp(2.5rem,4.5vw,4rem)] leading-[1.08] font-light tracking-[-0.045em] font-features-['ss02','ss03']"
-        >
+        <h2 id="faq-title" className="home-heading mt-5">
           Frequently asked <span className="lg:block">questions.</span>
         </h2>
         <a
@@ -65,7 +62,7 @@ export default function FaqSection() {
       <div className="divide-y border-y lg:col-span-7">
         {questions.map(({ question, answer, link }) => (
           <details key={question} name="tenderlayer-faq" className="group">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-lg leading-snug tracking-tight transition-colors hover:text-blue-700 focus-visible:outline-blue-700 md:py-6 md:text-xl [&::-webkit-details-marker]:hidden">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-lg leading-snug tracking-tight transition-colors hover:text-blue-700 focus-visible:outline-blue-700 md:py-5 md:text-xl [&::-webkit-details-marker]:hidden">
               {question}
               <svg aria-hidden="true" viewBox="0 0 20 20" className="size-5 shrink-0 stroke-current" strokeWidth="1.5">
                 <path d="M2 10h16" />

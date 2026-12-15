@@ -17,13 +17,10 @@ export default function OpenSourceSection() {
     >
       <div>
         <SectionLabel icon={<path d="M0 0h3v2H2v1h3V2H4V0h3v2H6v2H2v1h1v2H0V5h1V2H0z" />}>Open source</SectionLabel>
-        <h2
-          id="open-source-title"
-          className="mt-6 text-[clamp(2.5rem,4.5vw,4rem)] leading-[1.08] font-light tracking-[-0.045em] font-features-['ss02','ss03']"
-        >
+        <h2 id="open-source-title" className="home-heading mt-5">
           Help shape <span className="block">TenderLayer.</span>
         </h2>
-        <p className="mt-5 max-w-[45ch] text-pretty text-base leading-relaxed font-[350] text-neutral-700">
+        <p className="mt-4 max-w-[45ch] text-pretty text-base leading-relaxed font-[350] text-neutral-700">
           We built TenderLayer to manage contracts in our family business. Tell us what your team still tracks by hand,
           or explore the code and contribute a fix.
         </p>

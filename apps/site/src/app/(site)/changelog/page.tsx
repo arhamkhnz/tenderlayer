@@ -25,7 +25,7 @@ export default async function ChangelogPage() {
         {releases.map(({ tag, date, title, description }) => {
           const url = `${archiveUrl}/tag/${encodeURIComponent(tag)}`;
           return (
-            <li key={tag} className={sectionRow}>
+            <li key={tag} id={tag} className={`${sectionRow} scroll-mt-28`}>
               <div className="flex flex-wrap items-center gap-3 font-mono text-xs leading-5 text-foreground">
                 <span className="flex items-center gap-2">
                   <span aria-hidden="true" className="size-2 bg-blue-700" />

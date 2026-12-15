@@ -1,132 +1,110 @@
+"use client";
+
+import { useState } from "react";
+
 import Image from "next/image";
 
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@tenderlayer/ui/components/tabs";
+import { cn } from "cn";
 
-import SectionLabel from "../shared/section-label";
+import ScreenshotFrame from "../../../_components/dashboard-preview/screenshot-frame";
+import { ContractPreview, InvoicePreview, PayrollPreview } from "./record-previews";
 
-const features = [
+const areas = [
   {
-    title: "Departments & Contracts",
-    headline: ["Every contract,", "from start to finish."],
-    intro:
+    name: "Departments & Contracts",
+    headline: "Every contract, from start to finish.",
+    description:
       "Manage awarded work across departments, keep track of contractual obligations and maintain a complete record of every contract.",
-    cards: [
-      {
-        image: "/images/product/department-building.webp",
-        title: "Organize work by department",
-        description: "Keep contracts, locations and awarded work organized by department.",
-      },
-      {
-        image: "/images/product/contract-signing.webp",
-        title: "Keep a contract history",
-        description: "Track agreements, amendments, contract values and important deadlines.",
-      },
-    ],
+    artwork: "/images/product/departments-contracts.webp",
+    position: "object-left",
+    Preview: ContractPreview,
   },
   {
-    title: "People & Payroll",
-    headline: ["Take care of the people", "behind the work."],
-    intro:
+    name: "People & Payroll",
+    headline: "Take care of the people behind the work.",
+    description:
       "Manage your workforce across contracts and locations, from employee records and assignments to salaries and payroll.",
-    cards: [
-      {
-        image: "/images/product/workforce-team.webp",
-        title: "Manage your workforce",
-        description: "Keep employee records, contract assignments and work locations together.",
-      },
-      {
-        image: "/images/product/payroll-calendar.webp",
-        title: "Simplify your payroll",
-        description: "Manage salaries, deductions and payslips in one place.",
-      },
-    ],
+    artwork: "/images/product/people-payroll.webp",
+    position: "object-top-right",
+    Preview: PayrollPreview,
   },
   {
-    title: "Billing & Finance",
-    headline: ["Know where", "every penny goes."],
-    intro: "Keep track of what comes in, what goes out and everything your business needs to account for.",
-    cards: [
-      {
-        image: "/images/product/invoice-payment.webp",
-        title: "Stay on top of billing",
-        description: "Create invoices and keep track of outstanding payments.",
-      },
-      {
-        image: "/images/product/expense-receipt.webp",
-        title: "Keep your expenses in order",
-        description: "Manage purchases and financial records across contracts.",
-      },
-    ],
+    name: "Billing & Finance",
+    headline: "Know where every penny goes.",
+    description: "Keep track of what comes in, what goes out and everything your business needs to account for.",
+    artwork: "/images/product/billing-finance.webp",
+    position: "object-bottom-right",
+    Preview: InvoicePreview,
   },
 ];
 
-export default function ProductSection() {
+export default function ProductSection({ payrollEnd }: { payrollEnd: Date }) {
+  const [selected, setSelected] = useState(0);
+
   return (
     <section id="product" aria-labelledby="product-title" className="scroll-mt-28 md:scroll-mt-36">
-      <Tabs
-        orientation="vertical"
-        defaultValue={features[0].title}
-        className="grid grid-cols-1 items-start gap-x-3 gap-y-8 lg:grid-cols-12"
-      >
-        <div className="lg:sticky lg:top-24 lg:col-span-2 lg:min-w-52">
-          <h2 id="product-title" className="mb-6 lg:mb-9 lg:pr-7 lg:[&>span]:w-full">
-            <SectionLabel icon={<path d="M0 0h3v3H0zM4 0h3v3H4zM0 4h3v3H0zM4 4h3v3H4z" />}>Product</SectionLabel>
-          </h2>
-          <TabsList aria-label="Product areas" variant="line" className="flex w-full gap-0 p-0 lg:gap-1.5">
-            {features.map(({ title }) => (
-              <TabsTrigger
-                key={title}
-                value={title}
-                className="group/topic h-auto min-h-11 flex-none cursor-pointer rounded-none border-0 border-b border-border px-0 py-1 text-left font-normal leading-[1.2] tracking-[0.01em] whitespace-normal text-neutral-500 transition-colors duration-200 hover:text-foreground focus-visible:outline-offset-2 after:hidden data-active:text-blue-700 data-active:hover:text-blue-700 motion-reduce:transition-none lg:min-h-0"
+      <h2 id="product-title" className="home-heading">
+        Everything after the tender.
+        <span className="block text-neutral-500">Contracts, people and finances.</span>
+      </h2>
+      <div className="mt-10 grid gap-8 md:mt-16 lg:grid-cols-3 lg:gap-12">
+        <div className="flex flex-col justify-between gap-8">
+          <div role="group" aria-label="Product areas" className="flex flex-col items-start">
+            {areas.map(({ name }, index) => (
+              <button
+                key={name}
+                type="button"
+                aria-pressed={selected === index}
+                onClick={() => setSelected(index)}
+                className="min-h-11 cursor-pointer text-left text-2xl tracking-tight text-neutral-500 transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700 aria-pressed:text-foreground xl:text-3xl"
               >
-                {title}
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 -bottom-px h-px origin-left scale-x-0 bg-blue-700 transition-transform duration-300 ease-out group-hover/topic:scale-x-100 group-focus-visible/topic:scale-x-100 group-data-active/topic:scale-x-100 motion-reduce:transition-none"
-                />
-              </TabsTrigger>
+                {name}
+              </button>
             ))}
-          </TabsList>
-        </div>
-        <div className="min-w-0 lg:col-span-9 lg:col-start-4">
-          {features.map((feature) => (
-            <TabsContent
-              key={feature.title}
-              value={feature.title}
-              className="grid grid-cols-1 gap-x-3 lg:grid-cols-9 [&[hidden]]:hidden"
-            >
-              <h3 className="col-span-full bg-[linear-gradient(to_top,var(--border)_1px,transparent_1px)] bg-size-[100%_1lh] text-[2rem] leading-[2.4375rem] font-normal tracking-[-0.01em] font-features-['ss02','ss03'] min-[801px]:text-[3.5rem] min-[801px]:leading-[3.875rem] min-[801px]:tracking-[-0.02em]">
-                {feature.headline.map((line) => (
-                  <span key={line} className="block">
-                    {line}
-                  </span>
-                ))}
-              </h3>
-              <p className="mt-6 text-base leading-[1.4] font-[350] tracking-[0.01em] text-neutral-700 lg:col-span-4 lg:mt-8">
-                {feature.intro}
-              </p>
-              <div className="col-span-full mt-8 grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:mt-10">
-                {feature.cards.map(({ image, title, description }) => (
-                  <article key={title}>
-                    <Image
-                      src={image}
-                      alt=""
-                      width={1448}
-                      height={1086}
-                      sizes="(min-width: 1440px) 498px, (min-width: 1024px) 37vw, (min-width: 640px) 50vw, 100vw"
-                      className="h-auto w-full rounded-sm"
-                    />
-                    <h4 className="mt-4 text-pretty text-2xl leading-tight font-normal tracking-[-0.01em]">{title}</h4>
-                    <p className="mt-2 text-pretty text-base leading-[1.4] font-[350] tracking-[0.01em] text-neutral-600">
-                      {description}
-                    </p>
-                  </article>
-                ))}
+          </div>
+          <div
+            aria-live="polite"
+            aria-atomic="true"
+            className="grid max-w-md text-xl leading-snug tracking-tight xl:text-[1.375rem]"
+          >
+            {areas.map(({ name, headline, description }, index) => (
+              <div key={name} className={cn("col-start-1 row-start-1 lg:self-end", selected !== index && "invisible")}>
+                <h3 className="text-balance">{headline}</h3>
+                <p className="mt-2 text-pretty text-neutral-500">{description}</p>
               </div>
-            </TabsContent>
+            ))}
+          </div>
+        </div>
+        <div className="grid min-w-0 overflow-hidden rounded-sm bg-neutral-800 lg:col-span-2">
+          {areas.map(({ name, artwork, position, Preview }, index) => (
+            <div
+              key={name}
+              role="img"
+              aria-label={`${name} desktop preview with sample data`}
+              inert={selected !== index}
+              className={cn(
+                "relative isolate col-start-1 row-start-1 grid min-w-0 place-items-center px-3 py-10 motion-safe:transition-opacity motion-safe:duration-300 sm:px-[6%] sm:py-16 xl:min-h-144",
+                selected !== index && "pointer-events-none opacity-0",
+              )}
+            >
+              <Image
+                src={artwork}
+                alt=""
+                fill
+                sizes="(min-width: 1440px) 864px, (min-width: 1024px) 64vw, 100vw"
+                className={cn("-z-10 object-cover opacity-80", position)}
+              />
+              <div inert className="@container w-full min-w-0 select-none">
+                <ScreenshotFrame>
+                  <div className="bg-background font-sans text-sm text-foreground">
+                    <Preview payrollEnd={payrollEnd} />
+                  </div>
+                </ScreenshotFrame>
+              </div>
+            </div>
           ))}
         </div>
-      </Tabs>
+      </div>
     </section>
   );
 }

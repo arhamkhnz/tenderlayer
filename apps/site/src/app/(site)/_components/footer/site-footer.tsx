@@ -6,6 +6,8 @@ import tenderlayerIcon from "@tenderlayer/ui/assets/icon.svg";
 
 import { repositoryUrl } from "../../_lib/github";
 
+const copyrightYear = new Date().getFullYear();
+
 const groups = [
   {
     title: "Product",
@@ -106,7 +108,7 @@ export default function SiteFooter() {
           </svg>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-4 py-5 text-sm text-neutral-400">
-          <small className="text-xs sm:text-sm">© {new Date().getFullYear()} TenderLayer</small>
+          <small className="text-xs sm:text-sm">© {copyrightYear} TenderLayer</small>
           <a href="#top" className={linkClass}>
             <span className="animated-underline">Back to top</span>
             <svg aria-hidden="true" viewBox="0 0 7 7" className="size-3 fill-current" shapeRendering="crispEdges">

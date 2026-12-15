@@ -25,7 +25,7 @@ export default function RoadmapSection() {
   return (
     <ol className={sectionList}>
       {stages.map(({ stage, title, description }, i) => (
-        <li key={stage} className={sectionRow}>
+        <li key={stage} id={stage.toLowerCase()} className={`${sectionRow} scroll-mt-28`}>
           <div className="flex items-center gap-3 font-mono text-xs leading-5 tracking-wider text-foreground uppercase">
             <span aria-hidden="true" className="flex gap-1">
               {stages.map((step, j) => (

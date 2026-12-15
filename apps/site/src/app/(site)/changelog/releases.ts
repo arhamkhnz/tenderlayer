@@ -80,7 +80,11 @@ export async function getReleases() {
           description: summary?.description ?? (note || "See the release on GitHub for details and installers."),
         };
       });
-    return releases.length ? releases : highlights;
+    // Keep featured release links available as new versions enter the feed.
+    const published = new Set(releases.map(({ tag }) => tag));
+    return [...releases, ...highlights.filter(({ tag }) => !published.has(tag))].sort((a, b) =>
+      b.date.localeCompare(a.date),
+    );
   } catch {
     return highlights;
   }

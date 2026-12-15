@@ -11,13 +11,10 @@ export default function PhilosophySection() {
             Local by design
           </SectionLabel>
         </div>
-        <h2
-          id="philosophy-title"
-          className="mt-6 text-[clamp(2.5rem,5vw,4.5rem)] leading-[1.04] font-light tracking-[-0.045em] font-features-['ss02','ss03']"
-        >
+        <h2 id="philosophy-title" className="home-heading mt-5">
           Your business. <span className="block">Your data.</span>
         </h2>
-        <p className="mt-5 max-w-[70ch] text-balance text-base leading-[1.5] font-[350] text-neutral-700">
+        <p className="mt-4 max-w-[70ch] text-balance text-base leading-[1.5] font-[350] text-neutral-700">
           Business software shouldn&apos;t come at the cost of owning your data.
           <br />
           Everything stays on your computer, accessible even when you&apos;re offline.

@@ -1,0 +1,340 @@
+import {
+  ArrowLeftIcon,
+  CalendarIcon,
+  CopyIcon,
+  DownloadIcon,
+  HashIcon,
+  IndianRupeeIcon,
+  PenLineIcon,
+  ReceiptIcon,
+  TagIcon,
+  UserIcon,
+} from "@keyline-icons/react";
+
+import { Badge } from "@tenderlayer/ui/components/badge";
+import { Button } from "@tenderlayer/ui/components/button";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@tenderlayer/ui/components/table";
+import { Tabs, TabsList, TabsTrigger } from "@tenderlayer/ui/components/tabs";
+import { getAvatarColors } from "@tenderlayer/ui/lib/avatar-colors";
+import { getInitials } from "@tenderlayer/ui/lib/utils";
+
+// Read-only excerpts of the desktop contract, payroll and invoice screens.
+const contractFields = [
+  ["Department", "Indian Railways"],
+  ["GeM reference", "GEM/2026/B/4412081"],
+  ["Work location", "Delhi"],
+  ["Contract value", "₹48,60,000"],
+  ["Work order received", "12 Dec 2025"],
+  ["Start date", "19 Dec 2025"],
+  ["Scheduled end date", "18 Dec 2026"],
+];
+
+export function ContractPreview() {
+  return (
+    <>
+      <div className="flex flex-wrap items-center justify-between gap-4 p-4">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
+          <div className="text-3xl leading-tight tracking-tighter">Railway signaling maintenance</div>
+          <Badge variant="secondary" className="rounded-md bg-emerald-100 px-1.5 font-450 text-emerald-800">
+            Active
+          </Badge>
+        </div>
+        <div className="hidden items-center gap-2 @min-[43rem]:flex">
+          <Button size="sm">
+            <PenLineIcon data-icon="inline-start" />
+            Edit contract
+          </Button>
+          <Button variant="outline" size="sm">
+            <ArrowLeftIcon data-icon="inline-start" />
+            Back
+          </Button>
+        </div>
+      </div>
+      <Tabs defaultValue="overview" className="overflow-hidden border-b border-border/60 ps-0.75 pe-4 pb-0.5">
+        <TabsList variant="line" aria-label="Contract sections" className="h-10! px-0 *:data-[slot=tabs-trigger]:px-3">
+          <TabsTrigger value="overview">Overview</TabsTrigger>
+          <TabsTrigger value="employees">Employees</TabsTrigger>
+          <TabsTrigger value="invoices" className="hidden @xs:inline-flex">
+            Invoices
+          </TabsTrigger>
+          <TabsTrigger value="purchases" className="hidden @md:inline-flex">
+            Purchases
+          </TabsTrigger>
+          <TabsTrigger value="payroll" className="hidden @lg:inline-flex">
+            Payroll
+          </TabsTrigger>
+        </TabsList>
+      </Tabs>
+      <dl className="max-w-2xl px-4 pt-1 pb-4">
+        {contractFields.map(([label, value]) => (
+          <div
+            key={label}
+            className="grid items-baseline gap-x-5 gap-y-0.5 py-1.5 @min-[26rem]:grid-cols-[10rem_minmax(0,1fr)]"
+          >
+            <dt className="text-muted-foreground">{label}</dt>
+            <dd className="flex min-w-0 flex-wrap items-baseline gap-x-2">
+              {label === "GeM reference" ? (
+                <span className="inline-flex items-center gap-1">
+                  <code className="font-mono">{value}</code>
+                  <Button
+                    variant="ghost"
+                    size="icon-xs"
+                    className="text-muted-foreground"
+                    aria-label="Copy GeM reference"
+                  >
+                    <CopyIcon />
+                  </Button>
+                </span>
+              ) : (
+                value
+              )}
+              {label === "Contract value" && <span className="text-xs text-muted-foreground">Tax included</span>}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </>
+  );
+}
+
+const statusColors = {
+  Ready: "bg-blue-100 text-blue-800",
+  Review: "bg-amber-100 text-amber-800",
+  Draft: "bg-slate-100 text-slate-700",
+  Overdue: "bg-red-100 text-red-800",
+  Sent: "bg-blue-100 text-blue-800",
+  Paid: "bg-emerald-100 text-emerald-800",
+};
+
+function FinanceStatus({ status }: { status: keyof typeof statusColors }) {
+  return (
+    <Badge variant="secondary" className={`rounded-md px-1.5 font-450 ${statusColors[status]}`}>
+      {status}
+    </Badge>
+  );
+}
+
+const payroll = [
+  {
+    employee: "Maya Chen",
+    gross: 48000,
+    deductions: 4200,
+    status: "Ready",
+  },
+  {
+    employee: "Luca Rossi",
+    gross: 36000,
+    deductions: 3100,
+    status: "Ready",
+  },
+  {
+    employee: "Nora Williams",
+    gross: 42000,
+    deductions: 3600,
+    status: "Review",
+  },
+  {
+    employee: "Sana Khan",
+    gross: 39000,
+    deductions: 3300,
+    status: "Ready",
+  },
+] as const;
+
+const rupees = new Intl.NumberFormat("en-IN", {
+  style: "currency",
+  currency: "INR",
+  maximumFractionDigits: 0,
+});
+
+const totalGross = payroll.reduce((sum, row) => sum + row.gross, 0);
+const totalDeductions = payroll.reduce((sum, row) => sum + row.deductions, 0);
+
+const employeeLayout = "grid items-center gap-x-2.5 @xs:grid-cols-[1.125rem_1fr]";
+
+function EmployeeAvatar({ name }: { name: string }) {
+  const { background, foreground, outline } = getAvatarColors(name).light;
+
+  return (
+    <span
+      aria-hidden="true"
+      className="hidden size-4.5 place-items-center rounded-sm font-mono text-xs @xs:grid"
+      style={{ backgroundColor: background, color: foreground, boxShadow: `inset 0 0 0 1px ${outline}` }}
+    >
+      {getInitials(name, 1)}
+    </span>
+  );
+}
+
+export function PayrollPreview({ payrollEnd }: { payrollEnd: Date }) {
+  const period = payrollEnd.toLocaleDateString("en-IN", { month: "long", year: "numeric", timeZone: "UTC" });
+
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex items-end justify-between gap-4 p-4">
+        <div className="flex flex-col gap-1">
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <span className="text-3xl leading-none tracking-tighter">Payroll</span>
+            <span className="font-mono text-xl leading-none text-muted-foreground">{period}</span>
+          </div>
+          <p className="text-sm text-muted-foreground">
+            Pay date {payrollEnd.getUTCDate()} {period}
+          </p>
+        </div>
+        <Button size="sm" className="hidden @lg:inline-flex">
+          <DownloadIcon data-icon="inline-start" />
+          Export register
+        </Button>
+      </div>
+      <Table className="border-y border-border/60 [&_tr]:border-border/60">
+        <TableHeader>
+          <TableRow className="*:h-10 *:border-r *:border-border/50 *:font-normal *:text-muted-foreground *:last:border-r-0 @2xl:*:px-4.5">
+            <TableHead>
+              <span className={employeeLayout}>
+                <UserIcon className="hidden size-3.5 justify-self-center @xs:block" />
+                Employee
+              </span>
+            </TableHead>
+            <TableHead className="hidden text-right @lg:table-cell">Gross</TableHead>
+            <TableHead className="hidden text-right @lg:table-cell">Deductions</TableHead>
+            <TableHead>
+              <span className="flex items-center justify-end gap-2">
+                <IndianRupeeIcon className="size-3.5" />
+                Net pay
+              </span>
+            </TableHead>
+            <TableHead className="hidden @sm:table-cell">
+              <span className="flex items-center gap-2">
+                <TagIcon className="size-3.5" />
+                Status
+              </span>
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {payroll.map(({ employee, gross, deductions, status }) => (
+            <TableRow
+              key={employee}
+              className="*:h-14 *:border-r *:border-border/50 *:tabular-nums *:last:border-r-0 @lg:*:h-11 @2xl:*:px-4.5"
+            >
+              <TableCell>
+                <div className={employeeLayout}>
+                  <EmployeeAvatar name={employee} />
+                  <span className="font-450 whitespace-normal">{employee}</span>
+                  <div className="mt-0.5 text-xs whitespace-normal text-muted-foreground @xs:col-start-2 @lg:hidden">
+                    {rupees.format(gross)} − {rupees.format(deductions)}
+                  </div>
+                </div>
+              </TableCell>
+              <TableCell className="hidden text-right @lg:table-cell">{rupees.format(gross)}</TableCell>
+              <TableCell className="hidden text-right @lg:table-cell">{rupees.format(deductions)}</TableCell>
+              <TableCell className="text-right">
+                <div className="font-medium">{rupees.format(gross - deductions)}</div>
+                <span className="mt-1 block @sm:hidden">
+                  <FinanceStatus status={status} />
+                </span>
+              </TableCell>
+              <TableCell className="hidden @sm:table-cell">
+                <FinanceStatus status={status} />
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+        <TableFooter>
+          <TableRow className="*:h-11 *:tabular-nums @2xl:*:px-4.5">
+            <TableCell>
+              <div className="flex items-baseline gap-2">
+                Total <span className="font-mono text-muted-foreground">[{payroll.length}]</span>
+              </div>
+            </TableCell>
+            <TableCell className="hidden text-right @lg:table-cell">{rupees.format(totalGross)}</TableCell>
+            <TableCell className="hidden text-right @lg:table-cell">{rupees.format(totalDeductions)}</TableCell>
+            <TableCell className="text-right">{rupees.format(totalGross - totalDeductions)}</TableCell>
+            <TableCell className="hidden @sm:table-cell" />
+          </TableRow>
+        </TableFooter>
+      </Table>
+    </div>
+  );
+}
+
+const invoices = [
+  { invoice: "INV-2026-042", due: "10 Sep 2026", amount: "₹4,05,000", status: "Draft" },
+  { invoice: "INV-2026-041", due: "20 Aug 2026", amount: "₹2,60,000", status: "Overdue" },
+  { invoice: "INV-2026-040", due: "17 Aug 2026", amount: "₹1,56,250", status: "Sent" },
+  { invoice: "INV-2026-039", due: "10 Aug 2026", amount: "₹4,05,000", status: "Paid" },
+  { invoice: "INV-2026-038", due: "20 Jul 2026", amount: "₹2,60,000", status: "Paid" },
+] as const;
+
+export function InvoicePreview() {
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex items-end justify-between gap-4 p-4">
+        <div className="flex flex-col gap-1">
+          <div className="text-3xl leading-none tracking-tighter">
+            Invoices <span className="font-mono text-xl leading-none text-muted-foreground">[{invoices.length}]</span>
+          </div>
+          <p className="text-sm text-muted-foreground">Prepare and track invoices raised against awarded contracts.</p>
+        </div>
+        <Button size="sm" className="hidden @lg:inline-flex">
+          <ReceiptIcon data-icon="inline-start" />
+          New invoice
+        </Button>
+      </div>
+      <Table className="border-y border-border/60 [&_tr]:border-border/60">
+        <TableHeader>
+          <TableRow className="*:h-10 *:border-r *:border-border/50 *:font-normal *:text-muted-foreground *:last:border-r-0 @lg:*:px-4.5">
+            <TableHead>
+              <span className="flex items-center gap-2">
+                <HashIcon className="size-3.5" />
+                Invoice
+              </span>
+            </TableHead>
+            <TableHead className="hidden @lg:table-cell">
+              <span className="flex items-center gap-2">
+                <CalendarIcon className="size-3.5" />
+                Due
+              </span>
+            </TableHead>
+            <TableHead className="hidden @xs:table-cell">
+              <span className="flex items-center justify-end gap-2">
+                <IndianRupeeIcon className="size-3.5" />
+                Amount
+              </span>
+            </TableHead>
+            <TableHead>
+              <span className="flex items-center gap-2">
+                <TagIcon className="size-3.5" />
+                Status
+              </span>
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {invoices.map(({ invoice, due, amount, status }) => (
+            <TableRow key={invoice} className="*:h-12 *:border-r *:border-border/50 *:last:border-r-0 @lg:*:px-4.5">
+              <TableCell>
+                <span className="font-mono">{invoice}</span>
+                <span className="block text-xs text-muted-foreground @lg:hidden">Due {due}</span>
+                <span className="block text-xs tabular-nums @xs:hidden">{amount}</span>
+              </TableCell>
+              <TableCell className="hidden text-muted-foreground tabular-nums @lg:table-cell">{due}</TableCell>
+              <TableCell className="hidden text-right tabular-nums @xs:table-cell">{amount}</TableCell>
+              <TableCell>
+                <FinanceStatus status={status} />
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
+  );
+}
