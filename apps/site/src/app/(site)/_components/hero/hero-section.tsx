@@ -44,7 +44,7 @@ export default async function HeroSection() {
       </div>
       <div className="relative isolate mt-4 w-screen shrink-0 overflow-hidden px-6 pt-12 pb-6 sm:mt-6 sm:pt-16 sm:pb-10 md:px-10">
         <Image
-          src="/hero-sky.webp"
+          src="/hero-sky-halftone.webp"
           loading="eager"
           alt=""
           fill

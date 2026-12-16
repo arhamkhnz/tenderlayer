@@ -13,7 +13,7 @@ export default function DownloadSection() {
       className="relative isolate overflow-hidden px-6 py-24 text-center md:py-28 lg:py-32"
     >
       <Image
-        src="/hero-sky.webp"
+        src="/hero-sky-halftone.webp"
         alt=""
         fill
         sizes="100vw"

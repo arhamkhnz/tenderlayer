@@ -6,7 +6,6 @@ import { cn } from "cn";
 import { buttonVariants } from "@tenderlayer/ui/components/button";
 
 import { repositoryUrl } from "../../_lib/github";
-import SectionLabel from "../shared/section-label";
 
 export default function OpenSourceSection() {
   return (
@@ -16,13 +15,12 @@ export default function OpenSourceSection() {
       className="grid scroll-mt-28 grid-cols-1 items-center gap-8 md:scroll-mt-36 md:grid-cols-2 lg:gap-12 xl:gap-16"
     >
       <div>
-        <SectionLabel icon={<path d="M0 0h3v2H2v1h3V2H4V0h3v2H6v2H2v1h1v2H0V5h1V2H0z" />}>Open source</SectionLabel>
-        <h2 id="open-source-title" className="home-heading mt-5">
-          Help shape <span className="block">TenderLayer.</span>
+        <h2 id="open-source-title" className="home-heading">
+          Help shape <span className="block text-neutral-500">TenderLayer.</span>
         </h2>
-        <p className="mt-4 max-w-[45ch] text-pretty text-base leading-relaxed font-[350] text-neutral-700">
-          We built TenderLayer to manage contracts in our family business. Tell us what your team still tracks by hand,
-          or explore the code and contribute a fix.
+        <p className="mt-6 max-w-md text-xl leading-snug tracking-tight text-pretty text-neutral-700">
+          We built TenderLayer for our family business and made it open source. Tell us what your team still tracks by
+          hand, or contribute a fix on GitHub.
         </p>
         <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 lg:gap-x-6">
           <a href={repositoryUrl} className={cn(buttonVariants(), "h-10 gap-2 rounded-sm px-4")}>
@@ -38,7 +36,7 @@ export default function OpenSourceSection() {
           </a>
         </div>
       </div>
-      <div className="relative isolate overflow-hidden rounded-sm bg-primary brightness-[0.98]">
+      <div className="relative isolate overflow-hidden bg-neutral-800">
         {/* The screened artwork reveals these ink colours through its darkest marks. */}
         <span aria-hidden="true" className="absolute top-[10%] left-[66%] h-[18%] w-[15%] bg-blue-700" />
         <span aria-hidden="true" className="absolute top-[44.5%] left-[40%] h-[20%] w-[23%] -rotate-11 bg-blue-700" />

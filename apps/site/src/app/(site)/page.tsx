@@ -41,10 +41,12 @@ export default async function Page() {
           </div>
           <div className="grid grid-cols-1 gap-y-20 md:gap-y-28 xl:gap-y-36">
             <ProductSection payrollEnd={payrollEnd} />
-            <PhilosophySection />
-            <div className="grid gap-y-10 md:gap-y-14">
-              <OpenSourceSection />
-              <ProjectUpdates />
+            <div className="grid gap-y-20 md:gap-y-28">
+              <PhilosophySection />
+              <div className="grid gap-y-10 md:gap-y-14">
+                <OpenSourceSection />
+                <ProjectUpdates />
+              </div>
             </div>
             <FaqSection />
           </div>
