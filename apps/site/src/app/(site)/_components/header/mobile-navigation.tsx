@@ -150,7 +150,7 @@ export default function MobileNavigation({
             render={<Link href={repositoryUrl} onClick={closeMenu} />}
           >
             View source
-            <GitHubStarCount compact starCount={starCount} />
+            <GitHubStarCount starCount={starCount} />
           </Button>
           <ReleaseVersion className="inline-flex self-center" onClick={closeMenu} />
         </div>

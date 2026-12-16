@@ -56,7 +56,7 @@ export default async function SiteHeader() {
             )}
           >
             View source
-            <GitHubStarCount compact starCount={starCount} />
+            <GitHubStarCount starCount={starCount} />
           </a>
           <Link href="/downloads" className={cn(buttonVariants({ className: "rounded-sm px-4 font-mono uppercase" }))}>
             Download

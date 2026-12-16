@@ -35,7 +35,6 @@ export default function DownloadSection() {
       <div className="mt-7">
         <PlatformDownloads compact />
       </div>
-      <p className="mt-4 text-sm text-neutral-600">Early alpha. Use test records for now.</p>
     </section>
   );
 }

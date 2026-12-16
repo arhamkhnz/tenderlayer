@@ -49,7 +49,7 @@ export default async function OpenSourceSection() {
             )}
           >
             View source
-            <GitHubStarCount compact starCount={starCount} />
+            <GitHubStarCount starCount={starCount} />
           </a>
           <a
             href={`${repositoryUrl}/issues`}

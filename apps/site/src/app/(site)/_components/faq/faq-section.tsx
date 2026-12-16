@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { ArrowUpRight } from "@keyline-icons/react";
+import { ArrowUpRight, Minus, Plus } from "@keyline-icons/react";
 
 import { repositoryUrl } from "../../_lib/github";
 
@@ -83,18 +83,13 @@ export default function FaqSection() {
           <details key={question} open={index === 0} className="group">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-5 py-5 text-lg leading-snug tracking-tight transition-colors hover:text-blue-700 focus-visible:outline-blue-700 md:py-6 md:text-xl [&::-webkit-details-marker]:hidden">
               {question}
-              <svg
+              <span
                 aria-hidden="true"
-                viewBox="0 0 20 20"
-                className="size-5 shrink-0 stroke-current text-neutral-500 transition-colors group-open:text-blue-700 group-hover:text-blue-700"
-                strokeWidth="1.5"
+                className="grid size-5 shrink-0 text-neutral-500 transition-colors group-open:text-blue-700 group-hover:text-blue-700"
               >
-                <path d="M2 10h16" />
-                <path
-                  d="M10 2v16"
-                  className="origin-center transition-transform group-open:rotate-90 motion-reduce:transition-none"
-                />
-              </svg>
+                <Plus className="size-5 group-open:hidden" />
+                <Minus className="hidden size-5 group-open:block" />
+              </span>
             </summary>
             <div className="max-w-[66ch] pb-6 pr-4 leading-relaxed text-pretty text-neutral-600 md:pr-10">
               <p>

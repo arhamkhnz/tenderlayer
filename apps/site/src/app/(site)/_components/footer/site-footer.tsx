@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { ArrowUpRight } from "@keyline-icons/react";
+import { ArrowUp, ArrowUpRight } from "@keyline-icons/react";
 
 import tenderlayerIcon from "@tenderlayer/ui/assets/icon.svg";
 
@@ -39,7 +39,6 @@ const groups = [
 ] as const;
 
 const linkClass = "animated-link inline-flex items-center gap-1.5 text-neutral-300 hover:text-white";
-const creatorUrl = "https://github.com/arhamkhnz";
 const socialClass =
   "grid size-9 place-items-center rounded-sm opacity-75 transition-opacity hover:opacity-100 focus-visible:opacity-100";
 
@@ -56,7 +55,10 @@ export default function SiteFooter() {
               <div>
                 <p className="text-sm text-neutral-400">
                   Built by{" "}
-                  <a href={creatorUrl} className="animated-link animated-underline text-neutral-200 hover:text-white">
+                  <a
+                    href="https://arhamkhnz.com"
+                    className="animated-link animated-underline text-neutral-200 hover:text-white"
+                  >
                     @arhamkhnz
                   </a>
                 </p>
@@ -66,7 +68,7 @@ export default function SiteFooter() {
                       <path d="M18.9 2H22l-7.7 8.8L23.4 22h-6.8l-5.4-7.1L5 22H1.9l7.8-8.9L.9 2h7l5 6.6L18.9 2Zm-1.2 18h1.9L6.9 3.9h-2L17.7 20Z" />
                     </svg>
                   </a>
-                  <a href={creatorUrl} aria-label="Arham Khan on GitHub" className={socialClass}>
+                  <a href="https://github.com/arhamkhnz" aria-label="Arham Khan on GitHub" className={socialClass}>
                     <img src="/logo/gh.svg" alt="" width={18} height={18} className="invert" />
                   </a>
                 </div>
@@ -111,9 +113,7 @@ export default function SiteFooter() {
           <small className="text-xs sm:text-sm">© {copyrightYear} TenderLayer</small>
           <a href="#top" className={linkClass}>
             <span className="animated-underline">Back to top</span>
-            <svg aria-hidden="true" viewBox="0 0 7 7" className="size-3 fill-current" shapeRendering="crispEdges">
-              <path d="M3 0h1v1H3zM2 1h3v1H2zM1 2h1v1H1zM5 2h1v1H5zM0 3h1v1H0zM6 3h1v1H6zM3 2h1v5H3z" />
-            </svg>
+            <ArrowUp aria-hidden="true" className="size-3.5" />
           </a>
         </div>
       </div>
