@@ -5,50 +5,65 @@ import { cn } from "cn";
 
 import { buttonVariants } from "@tenderlayer/ui/components/button";
 
-import { repositoryUrl } from "../../_lib/github";
+import { getStargazerCount, repositoryUrl } from "../../_lib/github";
+import GitHubStarCount from "../shared/github-star-count";
 
-export default function OpenSourceSection() {
+const artwork = {
+  src: "/images/open-source/sharing-code.webp",
+  width: 1774,
+  height: 887,
+  sizes: "(min-width: 1680px) 1248px, (min-width: 768px) calc(100vw - 27rem), 100vw",
+  alt: "",
+};
+
+export default async function OpenSourceSection() {
+  const starCount = await getStargazerCount();
+
   return (
     <section
       id="open-source"
       aria-labelledby="open-source-title"
-      className="grid scroll-mt-28 grid-cols-1 items-center gap-8 md:scroll-mt-36 md:grid-cols-2 lg:gap-12 xl:gap-16"
+      className="relative left-1/2 grid w-screen -translate-x-1/2 scroll-mt-28 grid-cols-1 items-center gap-y-7 md:min-h-96 md:scroll-mt-36 md:grid-cols-[minmax(0,1fr)_27rem_minmax(0,1fr)]"
     >
-      <div>
+      {/* Frame the invitation with opposite halves of the same illustration on wider screens. */}
+      <Image
+        {...artwork}
+        className="h-auto w-full justify-self-start md:aspect-square md:max-w-[39rem] md:object-cover md:object-left"
+      />
+      <div className="mx-auto max-w-md px-6 text-center md:px-2">
         <h2 id="open-source-title" className="home-heading">
           Help shape <span className="block text-neutral-500">TenderLayer.</span>
         </h2>
-        <p className="mt-6 max-w-md text-xl leading-snug tracking-tight text-pretty text-neutral-700">
-          We built TenderLayer for our family business and made it open source. Tell us what your team still tracks by
-          hand, or contribute a fix on GitHub.
+        <p className="mt-5 text-lg leading-snug tracking-tight text-balance text-neutral-700 lg:text-xl">
+          We built TenderLayer for our family business. What would make it work better for yours? It’s open source, so
+          you can share an idea or contribute a fix on GitHub.
         </p>
-        <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 lg:gap-x-6">
-          <a href={repositoryUrl} className={cn(buttonVariants(), "h-10 gap-2 rounded-sm px-4")}>
-            <Image src="/logo/gh.svg" alt="" width={17} height={17} className="invert" />
-            View on GitHub
+        <div className="mt-7 flex flex-col items-center gap-3">
+          <a
+            href={repositoryUrl}
+            className={cn(
+              buttonVariants({
+                variant: "outline",
+                className: "rounded-sm border-foreground font-mono uppercase",
+              }),
+            )}
+          >
+            View source
+            <GitHubStarCount compact starCount={starCount} />
           </a>
           <a
-            href={`${repositoryUrl}/issues/new`}
-            className="animated-link inline-flex min-h-10 items-center gap-1.5 text-sm hover:text-blue-700"
+            href={`${repositoryUrl}/issues`}
+            className="animated-link inline-flex min-h-11 items-center gap-1.5 text-sm text-neutral-600 hover:text-blue-700 focus-visible:text-blue-700"
           >
-            <span className="animated-underline">Suggest a feature</span>
+            <span className="animated-underline">Share feedback</span>
             <ArrowUpRight aria-hidden="true" className="size-3.5" />
           </a>
         </div>
       </div>
-      <div className="relative isolate overflow-hidden bg-neutral-800">
-        {/* The screened artwork reveals these ink colours through its darkest marks. */}
-        <span aria-hidden="true" className="absolute top-[10%] left-[66%] h-[18%] w-[15%] bg-blue-700" />
-        <span aria-hidden="true" className="absolute top-[44.5%] left-[40%] h-[20%] w-[23%] -rotate-11 bg-blue-700" />
-        <Image
-          src="/images/open-source/open-code.webp"
-          alt="Two hands passing a floppy disk marked with a code symbol"
-          width={1448}
-          height={1086}
-          sizes="(min-width: 1440px) 648px, (min-width: 768px) 46vw, calc(100vw - 48px)"
-          className="relative h-auto w-full mix-blend-screen filter-[grayscale(1)_contrast(1.7)]"
-        />
-      </div>
+      <Image
+        {...artwork}
+        className="hidden aspect-square h-auto w-full max-w-[39rem] justify-self-end object-cover object-right md:block"
+      />
     </section>
   );
 }

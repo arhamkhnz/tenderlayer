@@ -6,7 +6,6 @@ import HeroSection from "./_components/hero/hero-section";
 import OpenSourceSection from "./_components/open-source/open-source-section";
 import PhilosophySection from "./_components/philosophy/philosophy-section";
 import ProductSection from "./_components/product/product-section";
-import ProjectUpdates from "./_components/project-updates/project-updates";
 import WhySection from "./_components/why/why-section";
 
 export default async function Page() {
@@ -41,12 +40,9 @@ export default async function Page() {
           </div>
           <div className="grid grid-cols-1 gap-y-20 md:gap-y-28 xl:gap-y-36">
             <ProductSection payrollEnd={payrollEnd} />
-            <div className="grid gap-y-20 md:gap-y-28">
+            <div className="grid grid-cols-1 gap-y-20 md:gap-y-28">
               <PhilosophySection />
-              <div className="grid gap-y-10 md:gap-y-14">
-                <OpenSourceSection />
-                <ProjectUpdates />
-              </div>
+              <OpenSourceSection />
             </div>
             <FaqSection />
           </div>
