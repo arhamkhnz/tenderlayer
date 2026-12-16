@@ -12,15 +12,15 @@ const highlights: Release[] = [
   {
     tag: "v0.1.0-alpha.17",
     date: "2026-12-08",
-    title: "Release maintenance",
-    description: "Updated project dependencies and added a manual workflow for publishing desktop builds.",
+    title: "Desktop build improvements",
+    description: "We updated dependencies and added a way to publish desktop builds manually.",
   },
   {
     tag: "v0.1.0-alpha.16",
     date: "2026-12-07",
-    title: "A second chance to save",
+    title: "A warning before you lose changes",
     description:
-      "TenderLayer now asks before discarding unsaved form changes. This release also improves date selection and the feedback you get when checking for updates.",
+      "TenderLayer now asks before discarding unsaved changes. We also improved the date picker and made update checks clearer.",
   },
   {
     tag: "v0.1.0-alpha.14",
@@ -32,13 +32,13 @@ const highlights: Release[] = [
   {
     tag: "v0.1.0-alpha.13",
     date: "2026-12-06",
-    title: "Desktop update dialog",
-    description: "Refined the dialog that shows when a new desktop version is available.",
+    title: "A clearer update prompt",
+    description: "We simplified the dialog you see when a new version of TenderLayer is available.",
   },
   {
     tag: "v0.1.0-alpha.11",
     date: "2026-12-06",
-    title: "Check for updates from the menu",
+    title: "Manual update checks",
     description: "You can now check for a new version directly from the application menu.",
   },
 ];

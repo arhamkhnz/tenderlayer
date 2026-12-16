@@ -13,8 +13,12 @@ export const metadata = pageMetadata(
 export default function RoadmapPage() {
   return (
     <SectionPage
-      title="What we’re building."
-      intro="We’re starting with awarded contracts. Feedback from teams using the alpha will help shape what comes next."
+      title={
+        <>
+          What we’re <span className="text-neutral-500">building.</span>
+        </>
+      }
+      intro="We’re starting with the work that follows a tender win. Your feedback on the alpha helps us decide what comes next."
       sidebar={<PageLink href={`${repositoryUrl}/issues/new`}>Suggest a feature</PageLink>}
     >
       <RoadmapSection />

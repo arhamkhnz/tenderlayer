@@ -1,5 +1,8 @@
+import { Tag } from "@keyline-icons/react";
+
 import PageLink from "../_components/shared/page-link";
-import SectionPage, { sectionHeading, sectionList, sectionRow } from "../_components/shared/section-page";
+import SectionPage, { sectionList } from "../_components/shared/section-page";
+import UpdateEntry from "../_components/shared/update-entry";
 import { releaseTag } from "../_lib/downloads";
 import { pageMetadata } from "../_lib/page-metadata";
 import { archiveUrl, getReleases } from "./releases";
@@ -17,38 +20,41 @@ export default async function ChangelogPage() {
 
   return (
     <SectionPage
-      title="What’s new in TenderLayer."
-      intro="Recent changes to the desktop app for macOS and Windows."
+      title={
+        <>
+          What’s new in <span className="text-neutral-500">TenderLayer.</span>
+        </>
+      }
+      intro="See what changed in each desktop release and download the latest build for macOS or Windows."
       sidebar={<PageLink href={archiveUrl}>All releases on GitHub</PageLink>}
     >
       <ol className={sectionList}>
-        {releases.map(({ tag, date, title, description }) => {
-          const url = `${archiveUrl}/tag/${encodeURIComponent(tag)}`;
-          return (
-            <li key={tag} id={tag} className={`${sectionRow} scroll-mt-28`}>
-              <div className="flex flex-wrap items-center gap-3 font-mono text-xs leading-5 text-foreground">
-                <span className="flex items-center gap-2">
-                  <span aria-hidden="true" className="size-2 bg-blue-700" />
-                  {tag}
-                </span>
-                <time dateTime={date} className="text-neutral-600">
-                  {dateFormat.format(new Date(date))}
-                </time>
-              </div>
-              <article className="min-w-0 wrap-anywhere">
-                <h2 className={sectionHeading}>{title}</h2>
-                <p className="mt-4 text-pretty">{description}</p>
-                <div className="mt-6 flex flex-wrap gap-6 text-sm">
-                  {tag === releaseTag && <PageLink href="/downloads">Download</PageLink>}
-                  {tag === "v0.1.0-alpha.14" && <PageLink href="/docs#backups">Backup guide</PageLink>}
-                  <PageLink href={url} aria-label={`Release notes and downloads for ${tag} on GitHub`}>
-                    Release on GitHub
-                  </PageLink>
-                </div>
-              </article>
-            </li>
-          );
-        })}
+        {releases.map(({ tag, date, title, description }) => (
+          <UpdateEntry
+            key={tag}
+            id={tag}
+            label={tag}
+            icon={<Tag aria-hidden="true" className="size-4 text-blue-700" />}
+            date={
+              <time dateTime={date} className="text-neutral-500">
+                {dateFormat.format(new Date(date))}
+              </time>
+            }
+            title={title}
+            description={description}
+          >
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+              {tag === releaseTag && <PageLink href="/downloads">Download</PageLink>}
+              {tag === "v0.1.0-alpha.14" && <PageLink href="/docs#backups">Backup guide</PageLink>}
+              <PageLink
+                href={`${archiveUrl}/tag/${encodeURIComponent(tag)}`}
+                aria-label={`Release notes for ${tag} on GitHub`}
+              >
+                Release notes
+              </PageLink>
+            </div>
+          </UpdateEntry>
+        ))}
       </ol>
     </SectionPage>
   );

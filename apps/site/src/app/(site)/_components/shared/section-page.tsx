@@ -5,7 +5,7 @@ export const sectionRow = "grid gap-4 py-9 first:pt-0 md:py-10";
 export const sectionHeading = "text-3xl font-normal tracking-tight text-foreground";
 
 type PageProps = {
-  title: string;
+  title: ReactNode;
   intro: ReactNode;
   children: ReactNode;
   sidebar: ReactNode;
@@ -13,7 +13,8 @@ type PageProps = {
 
 export default function SectionPage({ title, intro, children, sidebar }: PageProps) {
   // Compensate for the wider left side bearings of the display font.
-  const headingInset = title.startsWith("I") ? "xl:-ml-1.5" : title.startsWith("G") ? "xl:-ml-0.75" : "";
+  const initial = typeof title === "string" ? title[0] : "";
+  const headingInset = initial === "I" ? "xl:-ml-1.5" : initial === "G" ? "xl:-ml-0.75" : "";
 
   return (
     <main
