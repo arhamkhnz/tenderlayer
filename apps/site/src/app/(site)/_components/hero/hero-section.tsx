@@ -1,26 +1,10 @@
-import { Suspense } from "react";
-
-import { headers } from "next/headers";
 import Image from "next/image";
 
-import { detectOperatingSystem, type DownloadPlatform } from "@/lib/platform";
-
 import DashboardWindow from "../../../_components/dashboard-preview/dashboard-window";
-import { getDownloads } from "../../_lib/downloads";
+import PlatformDownloads from "../shared/platform-downloads";
 import HeroBirds from "./hero-birds";
-import HeroDownloads from "./hero-downloads";
 
-async function Downloads({ initialPlatform }: { initialPlatform: DownloadPlatform }) {
-  return <HeroDownloads downloads={getDownloads()} initialPlatform={initialPlatform} />;
-}
-
-export default async function HeroSection() {
-  const requestHeaders = await headers();
-  const initialPlatform: DownloadPlatform = {
-    os: detectOperatingSystem({ userAgent: requestHeaders.get("user-agent") ?? "" }),
-    architecture: "unknown",
-  };
-
+export default function HeroSection() {
   return (
     <section
       id="workspace-title"
@@ -38,9 +22,7 @@ export default async function HeroSection() {
         <span className="block">Built from real business needs, with your data in your hands.</span>
       </p>
       <div className="mt-8">
-        <Suspense fallback={<HeroDownloads downloads={[]} initialPlatform={initialPlatform} />}>
-          <Downloads initialPlatform={initialPlatform} />
-        </Suspense>
+        <PlatformDownloads />
       </div>
       <div className="relative isolate mt-4 w-screen shrink-0 overflow-hidden px-6 pt-12 pb-6 sm:mt-6 sm:pt-16 sm:pb-10 md:px-10">
         <Image

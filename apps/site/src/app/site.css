@@ -8,6 +8,23 @@
     line-height: 1.04;
   }
 
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (interpolate-size: allow-keywords) and selector(details::details-content) {
+      #faq details::details-content {
+        interpolate-size: allow-keywords;
+        block-size: 0;
+        overflow: clip;
+        transition:
+          block-size 220ms ease,
+          content-visibility 220ms allow-discrete;
+      }
+
+      #faq details[open]::details-content {
+        block-size: auto;
+      }
+    }
+  }
+
   .mobile-navigation-popover {
     @apply fixed inset-x-0 top-18 bottom-auto m-0 h-[calc(100dvh-4.5rem)] max-h-none w-full max-w-none flex-col overflow-y-auto overscroll-contain border-0 bg-background p-0 text-foreground opacity-0 outline-none;
     transform: translateY(-8px);

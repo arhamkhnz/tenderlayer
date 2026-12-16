@@ -3,39 +3,59 @@ import Link from "next/link";
 import { ArrowUpRight } from "@keyline-icons/react";
 
 import { repositoryUrl } from "../../_lib/github";
-import SectionLabel from "../shared/section-label";
 
 const questions = [
   {
     question: "Who is TenderLayer for?",
+    lead: "For teams managing work after a tender win.",
     answer:
-      "TenderLayer is for teams that manage work after winning a tender. It brings contract dates, staffing, payroll and billing together so you can follow the work from award to payment.",
+      "We built TenderLayer to help you see who’s assigned to each site, what they’re owed and which invoices are still unpaid.",
   },
   {
-    question: "Can I find or submit tenders here?",
+    question: "Is TenderLayer free and open source?",
+    lead: "The current alpha is free to download.",
     answer:
-      "The current version focuses on contracts you’ve already won. Tracking upcoming bids, checking eligibility and preparing submissions are on the roadmap.",
-    link: { href: "/roadmap", label: "Explore the roadmap" },
+      "The source code is public on GitHub, where you can see how the app works, suggest a change or contribute a fix.",
+    link: { href: repositoryUrl, label: "View source on GitHub" },
+  },
+  {
+    question: "Can I find and submit tenders?",
+    lead: "Not yet.",
+    answer:
+      "TenderLayer focuses on contracts you’ve already won. We plan to add tools for finding tenders, checking eligibility and tracking submission deadlines.",
+    link: { href: "/roadmap", label: "See the roadmap" },
+  },
+  {
+    question: "Where is my data stored?",
+    lead: "On your computer.",
+    answer:
+      "TenderLayer saves your records in a local SQLite database. You choose where to save any backups you export.",
+    link: { href: "/privacy", label: "Read our privacy policy" },
   },
   {
     question: "Can I work offline?",
+    lead: "Yes, even without an account.",
     answer:
-      "Yes. TenderLayer stores your records on your computer. You can look up a contract or check an employee’s details without an internet connection.",
+      "Once you install TenderLayer, you can look up contracts and employee records without an internet connection.",
   },
   {
-    question: "How do I back up my records?",
+    question: "How do I back up my data?",
+    lead: "Open Backup & restore in the desktop app.",
     answer:
-      "Open Backup & restore in the desktop app to save a copy of your data. You can restore it from the same menu or the welcome screen. Backup files are unencrypted, so keep them somewhere secure.",
+      "Save all your organizations in one unencrypted file and keep it somewhere secure. Restore it from the same menu or the welcome screen.",
+    link: { href: "/docs#backups", label: "Read the backup guide" },
   },
   {
-    question: "Which computers can run TenderLayer?",
-    answer: "TenderLayer runs on Macs with Apple silicon or Intel processors and on Windows PCs with x64 processors.",
-    link: { href: "/downloads", label: "See all downloads" },
+    question: "Is TenderLayer ready for production?",
+    lead: "Not yet.",
+    answer:
+      "TenderLayer is in early alpha. Some screens show sample data and some forms are previews. Try it with test records and keep using your current system for live contracts and payroll.",
   },
   {
-    question: "Is TenderLayer ready for everyday use?",
-    answer:
-      "TenderLayer is in early alpha. Some screens still show sample data, and some forms are previews. Try it with test records and keep your existing system in place for live work.",
+    question: "Which platforms are supported?",
+    lead: "TenderLayer runs on macOS and Windows.",
+    answer: "Choose the Apple silicon or Intel download for your Mac. On Windows, you’ll need an x64 processor.",
+    link: { href: "/downloads", label: "Find your download" },
   },
 ];
 
@@ -44,27 +64,31 @@ export default function FaqSection() {
     <section
       id="faq"
       aria-labelledby="faq-title"
-      className="grid scroll-mt-28 items-start gap-y-8 md:scroll-mt-36 lg:grid-cols-12 lg:gap-x-3"
+      className="grid scroll-mt-28 items-start gap-y-6 bg-white text-neutral-800 md:scroll-mt-36 lg:grid-cols-12 lg:gap-x-8"
     >
-      <div className="lg:col-span-5">
-        <SectionLabel icon={<path d="M1 1h1V0h3v1h1v2H5v1H4v1H3V3h2V1H2v1H1zM3 6h1v1H3z" />}>FAQ</SectionLabel>
-        <h2 id="faq-title" className="home-heading mt-5">
-          Frequently asked <span className="lg:block">questions.</span>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 lg:sticky lg:top-28 lg:col-span-5 lg:block">
+        <h2 id="faq-title" className="home-heading">
+          Questions <span className="text-neutral-500 lg:block">&amp; answers.</span>
         </h2>
         <a
           href={`${repositoryUrl}/issues/new`}
-          className="animated-link mt-5 inline-flex items-center gap-1.5 text-sm text-neutral-600 hover:text-blue-700"
+          className="animated-link inline-flex min-h-11 items-center gap-1.5 text-sm text-neutral-600 hover:text-blue-700 md:text-base lg:mt-4"
         >
-          <span className="animated-underline">Ask a question on GitHub</span>
-          <ArrowUpRight aria-hidden="true" className="size-3.5" />
+          <span className="animated-underline">Ask on GitHub</span>
+          <ArrowUpRight aria-hidden="true" className="size-4" />
         </a>
       </div>
-      <div className="divide-y border-y lg:col-span-7">
-        {questions.map(({ question, answer, link }) => (
-          <details key={question} name="tenderlayer-faq" className="group">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-lg leading-snug tracking-tight transition-colors hover:text-blue-700 focus-visible:outline-blue-700 md:py-5 md:text-xl [&::-webkit-details-marker]:hidden">
+      <div className="divide-y divide-neutral-200 border-b border-neutral-200 lg:col-span-7 lg:[&>details:first-child>summary]:pt-0.5">
+        {questions.map(({ question, lead, answer, link }, index) => (
+          <details key={question} open={index === 0} className="group">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-5 py-5 text-lg leading-snug tracking-tight transition-colors hover:text-blue-700 focus-visible:outline-blue-700 md:py-6 md:text-xl [&::-webkit-details-marker]:hidden">
               {question}
-              <svg aria-hidden="true" viewBox="0 0 20 20" className="size-5 shrink-0 stroke-current" strokeWidth="1.5">
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 20 20"
+                className="size-5 shrink-0 stroke-current text-neutral-500 transition-colors group-open:text-blue-700 group-hover:text-blue-700"
+                strokeWidth="1.5"
+              >
                 <path d="M2 10h16" />
                 <path
                   d="M10 2v16"
@@ -72,14 +96,17 @@ export default function FaqSection() {
                 />
               </svg>
             </summary>
-            <div className="max-w-[64ch] pb-6 pr-6 leading-relaxed text-neutral-600">
-              <p>{answer}</p>
+            <div className="max-w-[66ch] pb-6 pr-4 leading-relaxed text-pretty text-neutral-600 md:pr-10">
+              <p>
+                <span className="text-neutral-800">{lead}</span> {answer}
+              </p>
               {link && (
                 <Link
                   href={link.href}
-                  className="animated-link animated-underline mt-3 text-sm text-foreground hover:text-blue-700"
+                  className="animated-link mt-4 inline-flex items-center gap-1 text-sm text-neutral-800 hover:text-blue-700"
                 >
-                  {link.label}
+                  <span className="animated-underline">{link.label}</span>
+                  <ArrowUpRight aria-hidden="true" className="size-4" />
                 </Link>
               )}
             </div>

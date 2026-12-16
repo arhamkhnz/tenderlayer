@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 import Link from "next/link";
 
-import { Download as DownloadIcon } from "@keyline-icons/react";
+import { ArrowUpRight, Download as DownloadIcon } from "@keyline-icons/react";
 import { cn } from "cn";
 
 import { buttonVariants } from "@tenderlayer/ui/components/button";
@@ -23,9 +23,11 @@ const downloadButtonClassName = "h-11 gap-2 rounded-sm px-4 font-mono uppercase 
 export default function HeroDownloads({
   downloads,
   initialPlatform,
+  compact,
 }: {
   downloads: Download[];
   initialPlatform: DownloadPlatform;
+  compact?: boolean;
 }) {
   const [platform, setPlatform] = useState<DownloadPlatform>(initialPlatform);
 
@@ -72,9 +74,13 @@ export default function HeroDownloads({
       </Link>
       <Link
         href="/downloads"
-        className="animated-link animated-underline text-[13px] leading-5 text-muted-foreground hover:text-blue-700"
+        className={cn(
+          "animated-link inline-flex items-center gap-1 text-[13px] leading-5 text-muted-foreground hover:text-blue-700",
+          compact && "text-neutral-700",
+        )}
       >
-        All downloads (macOS and Windows)
+        <span className="animated-underline">{compact ? "All downloads" : "All downloads (macOS and Windows)"}</span>
+        {compact && <ArrowUpRight aria-hidden="true" className="size-3.5" />}
       </Link>
     </div>
   );
