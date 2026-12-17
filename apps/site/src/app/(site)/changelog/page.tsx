@@ -3,9 +3,10 @@ import { Tag } from "@keyline-icons/react";
 import PageLink from "../_components/shared/page-link";
 import SectionPage, { sectionList } from "../_components/shared/section-page";
 import UpdateEntry from "../_components/shared/update-entry";
-import { releaseTag } from "../_lib/downloads";
+import { getDesktopRelease } from "../_lib/downloads";
+import { archiveUrl } from "../_lib/github";
 import { pageMetadata } from "../_lib/page-metadata";
-import { archiveUrl, getReleases } from "./releases";
+import { getReleases } from "./releases";
 
 export const metadata = pageMetadata(
   "Changelog",
@@ -16,7 +17,7 @@ export const metadata = pageMetadata(
 const dateFormat = new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "UTC" });
 
 export default async function ChangelogPage() {
-  const releases = await getReleases();
+  const [releases, desktop] = await Promise.all([getReleases(), getDesktopRelease()]);
 
   return (
     <SectionPage
@@ -44,7 +45,7 @@ export default async function ChangelogPage() {
             description={description}
           >
             <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
-              {tag === releaseTag && <PageLink href="/downloads">Download</PageLink>}
+              {tag === desktop?.tag && desktop.downloads.length > 0 && <PageLink href="/downloads">Download</PageLink>}
               {tag === "v0.1.0-alpha.14" && <PageLink href="/docs#backups">Backup guide</PageLink>}
               <PageLink
                 href={`${archiveUrl}/tag/${encodeURIComponent(tag)}`}

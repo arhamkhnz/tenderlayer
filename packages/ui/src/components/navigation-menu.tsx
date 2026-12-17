@@ -111,7 +111,7 @@ function NavigationMenuPositioner({
         align={align}
         alignOffset={alignOffset}
         className={cn(
-          "isolate z-50 h-(--positioner-height) w-(--positioner-width) max-w-(--available-width)",
+          "isolate z-50 h-(--positioner-height) w-(--positioner-width) max-w-(--available-width) data-anchor-hidden:hidden",
           className
         )}
         {...props}

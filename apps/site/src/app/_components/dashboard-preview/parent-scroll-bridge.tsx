@@ -13,6 +13,7 @@ export function ParentScrollBridge() {
       return;
     }
 
+    const preview = window.frameElement?.closest("figure");
     const forwardScroll = (event: WheelEvent) => {
       if (event.ctrlKey || event.defaultPrevented) return;
       const target = event.target;
@@ -30,7 +31,11 @@ export function ParentScrollBridge() {
             : 1;
 
       event.preventDefault();
-      parent.scrollBy({ left: event.deltaX * unit, top: event.deltaY * unit, behavior: "instant" });
+      if (event.deltaX && preview) {
+        const width = event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? preview.clientWidth : unit;
+        preview.scrollBy({ left: event.deltaX * width, behavior: "instant" });
+      }
+      if (event.deltaY) parent.scrollBy({ top: event.deltaY * unit, behavior: "instant" });
     };
 
     window.addEventListener("wheel", forwardScroll, { passive: false });

@@ -41,10 +41,8 @@ export default function HeroDownloads({
     };
   }, []);
 
-  const preferredArchitecture =
-    platform.architecture !== "unknown" ? platform.architecture : platform.os === "macos" ? "arm64" : "x64";
   const suggested = downloads.find(
-    ({ os, architecture }) => os === platform.os && architecture === preferredArchitecture,
+    ({ os, architecture }) => os === platform.os && architecture === platform.architecture,
   );
   const label = downloadLabels[platform.os] ?? "Download TenderLayer";
   const platformIcon =
@@ -72,16 +70,18 @@ export default function HeroDownloads({
         {platformIcon}
         {label}
       </Link>
-      <Link
-        href="/downloads"
-        className={cn(
-          "animated-link inline-flex items-center gap-1 text-[13px] leading-5 text-muted-foreground hover:text-blue-700",
-          compact && "text-neutral-700",
-        )}
-      >
-        <span className="animated-underline">{compact ? "All downloads" : "All downloads (macOS and Windows)"}</span>
-        {compact && <ArrowUpRight aria-hidden="true" className="size-3.5" />}
-      </Link>
+      {suggested && (
+        <Link
+          href="/downloads"
+          className={cn(
+            "animated-link inline-flex items-center gap-1 text-[13px] leading-5 text-muted-foreground hover:text-blue-700",
+            compact && "text-neutral-700",
+          )}
+        >
+          <span className="animated-underline">{compact ? "All downloads" : "All downloads (macOS and Windows)"}</span>
+          {compact && <ArrowUpRight aria-hidden="true" className="size-3.5" />}
+        </Link>
+      )}
     </div>
   );
 }

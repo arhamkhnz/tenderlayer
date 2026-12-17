@@ -9,7 +9,7 @@ export function BidsChart() {
       width={width}
       height={height}
       role="img"
-      aria-label={`${count} bids won per week in 2026`}
+      aria-label={`${count} bids won in 2026, grouped by week`}
       className="block h-60 w-full text-xs text-muted-foreground"
     >
       {[0, 1, 2, 3].map((value) => {

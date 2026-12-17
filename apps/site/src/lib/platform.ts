@@ -67,9 +67,6 @@ export async function detectDownloadPlatform(): Promise<DownloadPlatform> {
     }
   }
 
-  // Mac user agents commonly say "Intel" on Apple Silicon too. Do not infer from them.
-  if (os === "macos") return result;
-  if (/aarch64|arm64/i.test(browser.userAgent)) return { os, architecture: "arm64" };
-  if (/x86_64|Win64|WOW64|amd64|\bx64\b/i.test(browser.userAgent)) return { os, architecture: "x64" };
+  // Reduced user agents can report x64 even on ARM or 32-bit devices.
   return result;
 }

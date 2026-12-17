@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 
 import { socialMetadata } from "../../_lib/product-metadata";
-import { appVersion, getDownloads, getReleaseDate, releasesUrl } from "../_lib/downloads";
+import { getDesktopRelease } from "../_lib/downloads";
+import { archiveUrl } from "../_lib/github";
 import PlatformDownloads from "./platform-downloads";
 
 const description =
@@ -15,8 +16,8 @@ export const metadata: Metadata = {
 };
 
 export default async function DownloadsPage() {
-  const downloads = getDownloads();
-  const releaseDate = await getReleaseDate();
+  const release = await getDesktopRelease();
+  const releaseDate = release?.date;
   const updatedDate = releaseDate
     ? new Intl.DateTimeFormat("en-US", {
         month: "long",
@@ -41,14 +42,16 @@ export default async function DownloadsPage() {
       <div className="flex min-w-0 flex-col gap-9">
         <header className="flex flex-col items-center gap-3 text-center">
           <h1 className="sr-only">Download TenderLayer</h1>
-          <p className="font-mono text-3xl leading-tight font-light tracking-tight sm:text-4xl">{appVersion}</p>
+          <p className="font-mono text-3xl leading-tight font-light tracking-tight sm:text-4xl">
+            {release?.version ?? "Downloads"}
+          </p>
           {releaseDate && (
             <p className="font-mono text-xs leading-5 text-muted-foreground">
               Last updated <time dateTime={releaseDate}>{updatedDate}</time>
             </p>
           )}
         </header>
-        <PlatformDownloads downloads={downloads} fallbackHref={releasesUrl} />
+        <PlatformDownloads downloads={release?.downloads ?? []} fallbackHref={archiveUrl} />
       </div>
     </main>
   );

@@ -27,7 +27,7 @@ const resources = [
 export default function SiteHeader() {
   return (
     <HeaderSurface className="sticky top-0 z-50 w-full bg-background text-foreground [--site-accent:var(--color-blue-700)] [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-(--site-accent) [&_a:focus-visible]:outline-offset-4">
-      <div className="mx-auto flex min-h-18 max-w-360 items-center justify-between gap-6 px-6 md:px-10 xl:grid xl:grid-cols-12 xl:gap-x-3">
+      <div className="mx-auto flex min-h-18 max-w-360 items-center justify-between gap-6 px-6 max-[360px]:gap-2 max-[360px]:px-3 md:px-10 xl:grid xl:grid-cols-12 xl:gap-x-3">
         <Link href="/" aria-label="TenderLayer home" className="flex w-fit shrink-0 items-center gap-2 xl:col-span-3">
           <img
             className="size-5 shrink-0 -translate-y-0.5"
@@ -42,7 +42,7 @@ export default function SiteHeader() {
 
         <SiteNavigation navigation={navigation} resources={resources} />
 
-        <div className="flex items-center justify-self-end gap-4 xl:col-span-5">
+        <div className="flex items-center justify-self-end gap-4 max-[360px]:gap-2 xl:col-span-5">
           <ReleaseVersion />
           <a
             href={repositoryUrl}
@@ -56,7 +56,10 @@ export default function SiteHeader() {
             View source
             <GitHubStarCount />
           </a>
-          <Link href="/downloads" className={cn(buttonVariants({ className: "rounded-sm px-4 font-mono uppercase" }))}>
+          <Link
+            href="/downloads"
+            className={cn(buttonVariants({ className: "rounded-sm px-4 font-mono uppercase max-[360px]:px-2" }))}
+          >
             Download
           </Link>
           <MobileNavigation
@@ -64,6 +67,7 @@ export default function SiteHeader() {
             resources={resources}
             repositoryUrl={repositoryUrl}
             starCount={<GitHubStarCount />}
+            releaseVersion={<ReleaseVersion className="inline-flex self-center" />}
           />
         </div>
       </div>

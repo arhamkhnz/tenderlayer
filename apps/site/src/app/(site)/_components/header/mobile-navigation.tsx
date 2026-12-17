@@ -9,7 +9,6 @@ import { ArrowUpRight, ChevronDown, MenuIcon, XIcon } from "@keyline-icons/react
 import { Button } from "@tenderlayer/ui/components/button";
 
 import NavigationLink from "./navigation-link";
-import ReleaseVersion from "./release-version";
 
 type NavigationItem = { label: string; href: string };
 
@@ -18,11 +17,13 @@ export default function MobileNavigation({
   resources,
   repositoryUrl,
   starCount,
+  releaseVersion,
 }: {
   navigation: NavigationItem[];
   resources: NavigationItem[];
   repositoryUrl: string;
   starCount: ReactNode;
+  releaseVersion: ReactNode;
 }) {
   const menuId = useId();
   const resourcesId = useId();
@@ -152,7 +153,7 @@ export default function MobileNavigation({
             View source
             {starCount}
           </Button>
-          <ReleaseVersion className="inline-flex self-center" onClick={closeMenu} />
+          {releaseVersion}
         </div>
       </nav>
     </>
