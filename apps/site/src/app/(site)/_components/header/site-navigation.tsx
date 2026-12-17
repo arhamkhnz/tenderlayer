@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useState } from "react";
+
 import { ArrowUpRight } from "@keyline-icons/react";
 
 import {
@@ -24,8 +26,21 @@ export default function SiteNavigation({
   navigation: NavigationItem[];
   resources: NavigationItem[];
 }) {
+  const [activeItem, setActiveItem] = useState<string | null>(null);
+
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 80rem)");
+    const closeOnMobile = () => {
+      if (!desktop.matches) setActiveItem(null);
+    };
+    desktop.addEventListener("change", closeOnMobile);
+    return () => desktop.removeEventListener("change", closeOnMobile);
+  }, []);
+
   return (
     <NavigationMenu
+      value={activeItem}
+      onValueChange={setActiveItem}
       aria-label="Primary"
       delay={50}
       closeDelay={50}
