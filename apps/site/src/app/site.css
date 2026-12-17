@@ -55,8 +55,8 @@
     }
   }
 
-  html:has(.mobile-navigation-popover[data-presented]),
-  body:has(.mobile-navigation-popover[data-presented]) {
+  /* Keep the sticky header anchored to the viewport while scrolling is locked. */
+  html:has(.mobile-navigation-popover[data-presented]) {
     @apply overflow-hidden;
   }
 

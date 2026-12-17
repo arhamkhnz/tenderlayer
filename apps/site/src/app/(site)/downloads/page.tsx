@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { socialMetadata } from "../../_lib/product-metadata";
 import { appVersion, getDownloads, getReleaseDate, releasesUrl } from "../_lib/downloads";
 import PlatformDownloads from "./platform-downloads";
 
@@ -10,8 +11,7 @@ export const metadata: Metadata = {
   title: "Download TenderLayer for macOS and Windows",
   description,
   alternates: { canonical: "/downloads" },
-  openGraph: { title: "Download TenderLayer", description, url: "/downloads" },
-  twitter: { title: "Download TenderLayer", description },
+  ...socialMetadata("Download TenderLayer", description, "/downloads"),
 };
 
 export default async function DownloadsPage() {

@@ -1,7 +1,5 @@
 "use client";
 
-import Link from "next/link";
-
 import { ArrowUpRight } from "@keyline-icons/react";
 
 import {
@@ -13,7 +11,9 @@ import {
   NavigationMenuTrigger,
 } from "@tenderlayer/ui/components/navigation-menu";
 
-type NavigationLink = { label: string; href: string };
+import NavigationLink from "./navigation-link";
+
+type NavigationItem = { label: string; href: string };
 
 const navigationLinkClass = "animated-link hover:text-blue-700 focus-visible:text-blue-700";
 
@@ -21,8 +21,8 @@ export default function SiteNavigation({
   navigation,
   resources,
 }: {
-  navigation: NavigationLink[];
-  resources: NavigationLink[];
+  navigation: NavigationItem[];
+  resources: NavigationItem[];
 }) {
   return (
     <NavigationMenu
@@ -34,7 +34,7 @@ export default function SiteNavigation({
       <NavigationMenuList>
         {navigation.map(({ label, href }) => (
           <NavigationMenuItem key={href}>
-            <NavigationMenuLink render={<Link href={href} />} closeOnClick className={navigationLinkClass}>
+            <NavigationMenuLink render={<NavigationLink href={href} />} closeOnClick className={navigationLinkClass}>
               <span className="animated-underline">{label}</span>
             </NavigationMenuLink>
           </NavigationMenuItem>
@@ -49,7 +49,7 @@ export default function SiteNavigation({
                 <li key={href}>
                   <NavigationMenuLink
                     variant="menu"
-                    render={<Link href={href} />}
+                    render={<NavigationLink href={href} />}
                     closeOnClick
                     className={navigationLinkClass}
                   >

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 import Link from "next/link";
 
@@ -8,10 +8,10 @@ import { ArrowUpRight, ChevronDown, MenuIcon, XIcon } from "@keyline-icons/react
 
 import { Button } from "@tenderlayer/ui/components/button";
 
-import GitHubStarCount from "../shared/github-star-count";
+import NavigationLink from "./navigation-link";
 import ReleaseVersion from "./release-version";
 
-type NavigationLink = { label: string; href: string };
+type NavigationItem = { label: string; href: string };
 
 export default function MobileNavigation({
   navigation,
@@ -19,10 +19,10 @@ export default function MobileNavigation({
   repositoryUrl,
   starCount,
 }: {
-  navigation: NavigationLink[];
-  resources: NavigationLink[];
+  navigation: NavigationItem[];
+  resources: NavigationItem[];
   repositoryUrl: string;
-  starCount: number | null;
+  starCount: ReactNode;
 }) {
   const menuId = useId();
   const resourcesId = useId();
@@ -102,13 +102,13 @@ export default function MobileNavigation({
           <ul className="flex flex-col divide-y divide-dashed divide-border font-sans text-2xl font-normal text-neutral-700">
             {navigation.map(({ label, href }) => (
               <li key={href}>
-                <Link
+                <NavigationLink
                   href={href}
                   onClick={closeMenu}
                   className="animated-link block py-5 hover:text-blue-700 focus-visible:text-blue-700"
                 >
                   <span className="animated-underline">{label}</span>
-                </Link>
+                </NavigationLink>
               </li>
             ))}
             <li className="py-5">
@@ -128,14 +128,14 @@ export default function MobileNavigation({
               <ul id={resourcesId} hidden={!resourcesExpanded} className="pt-5 text-base">
                 {resources.map(({ label, href }) => (
                   <li key={href}>
-                    <Link
+                    <NavigationLink
                       href={href}
                       onClick={closeMenu}
                       className="animated-link flex min-h-11 w-fit items-center gap-2 hover:text-blue-700 focus-visible:text-blue-700"
                     >
                       <span className="animated-underline">{label}</span>
                       {href.startsWith("https:") && <ArrowUpRight className="size-4" aria-hidden="true" />}
-                    </Link>
+                    </NavigationLink>
                   </li>
                 ))}
               </ul>
@@ -150,7 +150,7 @@ export default function MobileNavigation({
             render={<Link href={repositoryUrl} onClick={closeMenu} />}
           >
             View source
-            <GitHubStarCount starCount={starCount} />
+            {starCount}
           </Button>
           <ReleaseVersion className="inline-flex self-center" onClick={closeMenu} />
         </div>

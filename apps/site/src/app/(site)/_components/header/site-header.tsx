@@ -5,7 +5,7 @@ import { cn } from "cn";
 import tenderlayerIcon from "@tenderlayer/ui/assets/icon.svg";
 import { buttonVariants } from "@tenderlayer/ui/components/button";
 
-import { getStargazerCount, repositoryUrl } from "../../_lib/github";
+import { repositoryUrl } from "../../_lib/github";
 import GitHubStarCount from "../shared/github-star-count";
 import HeaderSurface from "./header-surface";
 import MobileNavigation from "./mobile-navigation";
@@ -24,9 +24,7 @@ const resources = [
   { label: "Feedback", href: `${repositoryUrl}/issues` },
 ];
 
-export default async function SiteHeader() {
-  const starCount = await getStargazerCount();
-
+export default function SiteHeader() {
   return (
     <HeaderSurface className="sticky top-0 z-50 w-full bg-background text-foreground [--site-accent:var(--color-blue-700)] [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-(--site-accent) [&_a:focus-visible]:outline-offset-4">
       <div className="mx-auto flex min-h-18 max-w-360 items-center justify-between gap-6 px-6 md:px-10 xl:grid xl:grid-cols-12 xl:gap-x-3">
@@ -56,7 +54,7 @@ export default async function SiteHeader() {
             )}
           >
             View source
-            <GitHubStarCount starCount={starCount} />
+            <GitHubStarCount />
           </a>
           <Link href="/downloads" className={cn(buttonVariants({ className: "rounded-sm px-4 font-mono uppercase" }))}>
             Download
@@ -65,7 +63,7 @@ export default async function SiteHeader() {
             navigation={navigation}
             resources={resources}
             repositoryUrl={repositoryUrl}
-            starCount={starCount}
+            starCount={<GitHubStarCount />}
           />
         </div>
       </div>

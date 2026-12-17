@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import { fontMono, fontSans, fontSerif } from "@tenderlayer/fonts/next";
 
-import { seoDescription as description, seoTitle as title } from "./_lib/product-metadata";
+import { seoDescription as description, seoTitle as title, socialMetadata } from "./_lib/product-metadata";
 
 import "@tenderlayer/ui/globals.css";
 
@@ -18,19 +18,7 @@ export const metadata: Metadata = {
       "max-image-preview": "large",
     },
   },
-  openGraph: {
-    title,
-    description,
-    url: "/",
-    siteName: "TenderLayer",
-    locale: "en_IN",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title,
-    description,
-  },
+  ...socialMetadata(title, description, "/"),
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

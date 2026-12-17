@@ -77,7 +77,10 @@ export default function SiteFooter() {
           </div>
           <nav aria-label="Footer" className="contents sm:grid sm:grid-cols-3 lg:col-span-8">
             {groups.map(({ title, links }) => (
-              <div key={title} className="border-l border-primary-foreground/15 pl-4 lg:pl-6">
+              <div
+                key={title}
+                className="border-l border-primary-foreground/15 pl-4 max-sm:even:border-l-0 max-sm:even:pl-0 lg:pl-6"
+              >
                 <h2 className="font-mono text-xs tracking-[0.06em] text-neutral-400 uppercase">{title}</h2>
                 <ul className="mt-4 space-y-2.5 text-sm">
                   {links.map(([label, href]) => (

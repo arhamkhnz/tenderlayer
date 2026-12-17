@@ -5,7 +5,7 @@ import { cn } from "cn";
 
 import { buttonVariants } from "@tenderlayer/ui/components/button";
 
-import { getStargazerCount, repositoryUrl } from "../../_lib/github";
+import { repositoryUrl } from "../../_lib/github";
 import GitHubStarCount from "../shared/github-star-count";
 
 const artwork = {
@@ -16,9 +16,7 @@ const artwork = {
   alt: "",
 };
 
-export default async function OpenSourceSection() {
-  const starCount = await getStargazerCount();
-
+export default function OpenSourceSection() {
   return (
     <section
       id="open-source"
@@ -49,7 +47,7 @@ export default async function OpenSourceSection() {
             )}
           >
             View source
-            <GitHubStarCount starCount={starCount} />
+            <GitHubStarCount />
           </a>
           <a
             href={`${repositoryUrl}/issues`}

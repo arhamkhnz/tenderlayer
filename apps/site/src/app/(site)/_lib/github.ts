@@ -5,6 +5,7 @@ export const repositoryUrl = "https://github.com/arhamkhnz/tenderlayer";
 export const getStargazerCount = cache(async (): Promise<number | null> => {
   try {
     const response = await fetch("https://api.github.com/repos/arhamkhnz/tenderlayer", {
+      headers: { "User-Agent": "TenderLayer-site" },
       cache: "force-cache",
       next: { revalidate: 21_600 },
       signal: AbortSignal.timeout(5_000),

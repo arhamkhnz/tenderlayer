@@ -7,6 +7,7 @@ export const releasesUrl = `https://github.com/arhamkhnz/tenderlayer/releases/ta
 export async function getReleaseDate(): Promise<string | null> {
   try {
     const response = await fetch(`https://api.github.com/repos/arhamkhnz/tenderlayer/releases/tags/${releaseTag}`, {
+      headers: { "User-Agent": "TenderLayer-site" },
       cache: "force-cache",
       next: { revalidate: 21_600 },
       signal: AbortSignal.timeout(5_000),
