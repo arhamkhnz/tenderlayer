@@ -1,5 +1,6 @@
 import { connection } from "next/server";
 
+import { seoDescription } from "../_lib/product-metadata";
 import DownloadSection from "./_components/download/download-section";
 import FaqSection from "./_components/faq/faq-section";
 import HeroSection from "./_components/hero/hero-section";
@@ -23,6 +24,7 @@ export default async function Page() {
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: "TenderLayer",
+    description: seoDescription,
     url: "https://tenderlayer.com",
   };
 

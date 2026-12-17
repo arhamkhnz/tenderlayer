@@ -2,7 +2,12 @@ import type { Metadata } from "next";
 
 import { fontMono, fontSans, fontSerif } from "@tenderlayer/fonts/next";
 
-import { seoDescription as description, seoTitle as title, socialMetadata } from "./_lib/product-metadata";
+import {
+  homepageHeadline,
+  seoDescription as description,
+  seoTitle as title,
+  socialMetadata,
+} from "./_lib/product-metadata";
 
 import "@tenderlayer/ui/globals.css";
 
@@ -18,7 +23,7 @@ export const metadata: Metadata = {
       "max-image-preview": "large",
     },
   },
-  ...socialMetadata(title, description, "/"),
+  ...socialMetadata(homepageHeadline, description, "/"),
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

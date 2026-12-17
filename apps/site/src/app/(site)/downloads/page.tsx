@@ -1,19 +1,13 @@
-import type { Metadata } from "next";
-
-import { socialMetadata } from "../../_lib/product-metadata";
 import { getDesktopRelease } from "../_lib/downloads";
 import { archiveUrl } from "../_lib/github";
+import { pageMetadata } from "../_lib/page-metadata";
 import PlatformDownloads from "./platform-downloads";
 
-const description =
-  "Download TenderLayer for macOS and Windows. Choose the build for your computer and keep your business data in your hands.";
-
-export const metadata: Metadata = {
-  title: "Download TenderLayer for macOS and Windows",
-  description,
-  alternates: { canonical: "/downloads" },
-  ...socialMetadata("Download TenderLayer", description, "/downloads"),
-};
+export const metadata = pageMetadata(
+  "Downloads",
+  "/downloads",
+  "Download TenderLayer for macOS and Windows. Choose the build for your computer and keep your business data in your hands.",
+);
 
 export default async function DownloadsPage() {
   const release = await getDesktopRelease();
