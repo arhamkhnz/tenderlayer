@@ -24,7 +24,7 @@ export default function ChangelogPage() {
     >
       <ol className="max-w-[66ch] divide-y border-b">
         {releases.map(({ tag, date, title, description, groups, compareUrl }, index) => (
-          <li key={tag} id={tag} className="min-w-0 scroll-mt-28 wrap-anywhere first:[&_summary]:pt-0">
+          <li key={tag} className="relative min-w-0 wrap-anywhere first:[&_summary]:pt-0">
             <details open={index === 0} className="group">
               <summary className="flex cursor-pointer list-none items-center gap-3 py-6 font-mono text-xs leading-5 text-foreground transition-colors hover:text-blue-700 focus-visible:outline-blue-700 [&::-webkit-details-marker]:hidden">
                 <Tag aria-hidden="true" className="size-4 shrink-0 text-blue-700" />
@@ -40,6 +40,8 @@ export default function ChangelogPage() {
                 </span>
               </summary>
               <div className="grid gap-4 pb-8">
+                {/* A fragment inside the disclosure opens it natively. Align it with the summary. */}
+                <span id={tag} aria-hidden="true" className="absolute top-0 scroll-mt-28" />
                 <div>
                   <h2 className="text-3xl font-normal tracking-tight text-foreground">
                     <a href={`#${encodeURIComponent(tag)}`} className="hover:text-blue-700">
