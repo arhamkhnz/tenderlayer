@@ -13,24 +13,55 @@ type GitHubRelease = {
   assets: { name: string; state: string; browser_download_url: string }[];
 };
 
-function fetchReleases(path: "/latest" | "?per_page=10") {
+const refreshSeconds = 3600;
+const latestKey = "https://tenderlayer.com/_cache/desktop-release";
+type ReleaseSnapshot = { release: GitHubRelease; fetchedAt: number };
+
+function fetchReleases(path: "/latest" | "?per_page=10", revalidate = refreshSeconds) {
   return fetch(`https://api.github.com/repos/arhamkhnz/tenderlayer/releases${path}`, {
     headers: { "User-Agent": "TenderLayer-site" },
-    next: { revalidate: 3600 },
+    next: { revalidate },
     signal: AbortSignal.timeout(5_000),
   });
 }
 
 export async function getLatestRelease(): Promise<GitHubRelease | null> {
+  // Workers can retain a regional fallback beyond the hourly refresh window.
+  const edge = await globalThis.caches?.open("desktop-release-v1").catch(() => undefined);
+  const previous: ReleaseSnapshot | undefined = await edge
+    ?.match(latestKey)
+    .then((response) => response?.json())
+    .catch(() => undefined);
+  if (previous && Date.now() - previous.fetchedAt < refreshSeconds * 1000) return previous.release;
+
   try {
-    const response = await fetchReleases("/latest");
-    if (!response.ok) return null;
+    const response = await fetchReleases("/latest", edge ? 0 : refreshSeconds);
+    if (response.status === 404) {
+      await edge?.delete(latestKey).catch(() => false);
+      return null;
+    }
+    if (!response.ok) return previous?.release ?? null;
 
     const release: GitHubRelease = await response.json();
-    if (release.draft || release.prerelease || !Number.isFinite(Date.parse(release.published_at))) return null;
+    if (release.draft || release.prerelease) return null;
+    if (
+      !/^v\d+\.\d+\.\d+/.test(release.tag_name) ||
+      !Number.isFinite(Date.parse(release.published_at)) ||
+      !Array.isArray(release.assets)
+    ) {
+      return previous?.release ?? null;
+    }
+
+    if (edge) {
+      const snapshot = Response.json(
+        { release, fetchedAt: Date.now() },
+        { headers: { "Cache-Control": "public, max-age=86400" } },
+      );
+      await edge.put(latestKey, snapshot).catch(() => undefined);
+    }
     return release;
   } catch {
-    return null;
+    return previous?.release ?? null;
   }
 }
 

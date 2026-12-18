@@ -17,7 +17,7 @@ const builds = [
 
 export const getDesktopRelease = cache(async () => {
   const release = await getLatestRelease();
-  if (!release || !/^v\d+\.\d+\.\d+/.test(release.tag_name)) return null;
+  if (!release) return null;
 
   const tag = release.tag_name;
   const version = tag.slice(1);

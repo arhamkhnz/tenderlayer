@@ -1,3 +1,5 @@
+import { connection } from "next/server";
+
 import { getDesktopRelease } from "../_lib/downloads";
 import { archiveUrl } from "../_lib/github";
 import { pageMetadata } from "../_lib/page-metadata";
@@ -10,6 +12,8 @@ export const metadata = pageMetadata(
 );
 
 export default async function DownloadsPage() {
+  // Avoid caching the archive fallback as a page when the first lookup fails.
+  await connection();
   const release = await getDesktopRelease();
   const releaseDate = release?.date;
   const updatedDate = releaseDate
