@@ -66,16 +66,21 @@ function desktop(release) {
   for (const [platform, suffix] of Object.entries(installers)) {
     const name = `TenderLayer-${version}-${suffix}`;
     const asset = release.assets.find((file) => file.name === name);
-    const href = asset?.browser_download_url;
-    if (
-      asset?.state !== "uploaded" ||
-      !(asset.size > 0) ||
-      !href ||
-      decodeURIComponent(href) !== `${archive}/download/${tag}/${name}`
-    ) {
+    if (asset?.state !== "uploaded" || !(asset.size > 0) || !asset.browser_download_url) {
       throw new Error(`Missing or invalid GitHub installer: ${name}`);
     }
-    urls[platform] = href;
+    const href = decodeURIComponent(asset.browser_download_url);
+    const expected = `${archive}/download/${tag}/${name}`;
+    // A draft can have a temporary untagged-* path until GitHub creates its tag.
+    // Stage only the final URL, which the deployment checks again after publication.
+    const normalized = release.draft ? href.replace(/\/download\/untagged-[a-f0-9]+\//, `/download/${tag}/`) : href;
+    if (normalized !== expected) {
+      throw new Error(`Unexpected GitHub download URL for ${name}`);
+    }
+    urls[platform] =
+      href === expected
+        ? asset.browser_download_url
+        : `${archive}/download/${encodeURIComponent(tag)}/${encodeURIComponent(name)}`;
   }
   return { tag, version, date: date.slice(0, 10), urls };
 }
