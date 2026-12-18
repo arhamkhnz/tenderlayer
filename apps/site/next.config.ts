@@ -3,7 +3,8 @@ import type { NextConfig } from "next";
 import { fileURLToPath } from "node:url";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  output: "export",
+  images: { unoptimized: true },
   reactCompiler: true,
   turbopack: {
     rules: {

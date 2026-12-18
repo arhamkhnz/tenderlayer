@@ -8,6 +8,8 @@ import birds from "../../public/bird-sprite.svg?raw";
 import sky from "./_lib/og-sky.json";
 import fontData from "./fonts/og-fonts.json";
 
+export const dynamic = "force-static";
+
 export const alt = "TenderLayer";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";

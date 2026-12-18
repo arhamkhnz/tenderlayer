@@ -7,7 +7,7 @@
     "dev": "next dev",
     "prebuild": "node scripts/generate-release-data.mjs",
     "build": "next build",
-    "start": "next start",
+    "start": "wrangler dev --local",
     "check-types": "next typegen && tsc --noEmit",
     "lint": "oxlint --config ../../oxlint.config.ts .",
     "lint:fix": "oxlint --config ../../oxlint.config.ts --fix .",
@@ -15,7 +15,6 @@
   },
   "dependencies": {
     "@keyline-icons/react": "^3.9.1",
-    "@opennextjs/cloudflare": "^1.21.1",
     "@tenderlayer/fonts": "^0.0.0",
     "@tenderlayer/ui": "^0.0.0",
     "next": "^16.5.3",

@@ -8,7 +8,7 @@
     "build": {
       "cache": false,
       "passThroughEnv": ["GH_TOKEN"],
-      "outputs": ["$TURBO_EXTENDS$", "next-env.d.ts", "tsconfig.tsbuildinfo"]
+      "outputs": ["$TURBO_EXTENDS$", "out/**", "next-env.d.ts", "tsconfig.tsbuildinfo"]
     },
     "check-types": {
       "outputs": [".next/types/**", "next-env.d.ts", "tsconfig.tsbuildinfo"]

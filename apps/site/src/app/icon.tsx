@@ -1,5 +1,7 @@
 import { createIconImage } from "./_lib/icon-image";
 
+export const dynamic = "force-static";
+
 export function generateImageMetadata() {
   return [16, 32, 48, 128, 192, 512].map((size) => ({
     id: String(size),
