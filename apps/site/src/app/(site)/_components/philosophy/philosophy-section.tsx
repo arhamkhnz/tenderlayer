@@ -14,7 +14,7 @@ export default function PhilosophySection() {
       <h2 id="philosophy-title" className="home-heading md:self-end lg:self-center">
         Your business. <span className="block text-neutral-500">Your data.</span>
       </h2>
-      <div className="relative isolate mx-auto w-full max-w-lg md:col-start-2 md:row-span-2 md:row-start-1 lg:row-span-1 lg:-translate-x-[5%]">
+      <div className="relative isolate mx-auto w-full max-w-lg md:col-start-2 md:row-span-2 md:row-start-1 lg:row-span-1 lg:translate-x-[-5%]">
         <div
           aria-hidden="true"
           className="absolute -inset-y-4 inset-x-0 -z-10 bg-[radial-gradient(var(--color-blue-700)_0.8px,transparent_1px)] bg-size-[5px_5px] mask-[radial-gradient(ellipse_closest-side,black_45%,transparent_100%)] opacity-25"
