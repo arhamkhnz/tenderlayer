@@ -48,4 +48,6 @@ jobs:
         run: npm run check-types
 
       - name: Build
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: npm run build

@@ -1,21 +1,9 @@
-import { Suspense } from "react";
-
 import { ArrowUpRight } from "@keyline-icons/react";
 import { cn } from "cn";
 
-import { getDesktopRelease } from "../../_lib/downloads";
+import { desktop as release } from "../../_lib/downloads";
 
 export default function ReleaseVersion({ className }: { className?: string }) {
-  return (
-    <Suspense fallback={null}>
-      <PublishedVersion className={className} />
-    </Suspense>
-  );
-}
-
-async function PublishedVersion({ className }: { className?: string }) {
-  const release = await getDesktopRelease();
-  if (!release) return null;
   return (
     <a
       href={release.url}

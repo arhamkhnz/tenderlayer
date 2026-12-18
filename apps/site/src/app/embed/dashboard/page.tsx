@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 
-import { version } from "@desktop/package.json";
 import { getAvatarColors } from "@tenderlayer/ui/lib/avatar-colors";
+
+import { release } from "@/release-data.json";
 
 import { AppLayout } from "../../_components/dashboard-preview/app-layout";
 import DashboardPreview from "../../_components/dashboard-preview/dashboard-preview";
@@ -19,7 +20,7 @@ export default async function EmbeddedDashboardPage() {
   return (
     <main className="h-250 w-[1600px] overflow-hidden text-left">
       <ParentScrollBridge />
-      <AppLayout version={version} avatarColors={getAvatarColors("Acme Inc").light}>
+      <AppLayout version={release.version} avatarColors={getAvatarColors("Acme Inc").light}>
         <DashboardPreview />
       </AppLayout>
     </main>

@@ -33,7 +33,7 @@ permissions:
 
 concurrency:
   group: release-${{ github.ref }}
-  cancel-in-progress: false
+  queue: max
 
 jobs:
   prepare:
@@ -255,15 +255,19 @@ jobs:
           retention-days: 14
           overwrite: true
 
-  release:
-    name: Publish release
+  draft:
+    name: Stage and verify release assets
+    outputs:
+      id: ${{ steps.stage.outputs.id }}
+      fingerprint: ${{ steps.stage.outputs.fingerprint }}
+      prerelease: ${{ steps.stage.outputs.prerelease }}
     if: needs.prepare.outputs.release == 'true'
     needs: [prepare, ci, build]
     concurrency:
       group: publish-${{ needs.prepare.outputs.tag }}
-      cancel-in-progress: false
+      queue: max
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     permissions:
       contents: write
     steps:
@@ -289,7 +293,8 @@ jobs:
       - name: Merge macOS update metadata
         run: node apps/desktop/scripts/merge-mac-update-info.mjs release
 
-      - name: Publish installers to GitHub Releases
+      - name: Upload and verify draft installers
+        id: stage
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ needs.prepare.outputs.tag }}
@@ -309,17 +314,59 @@ jobs:
               exit 1
             fi
           fi
-          if is_draft=$(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft); then
-            if [[ "$is_draft" != "true" ]]; then
-              echo "Release $RELEASE_TAG is already published; keeping existing assets"
+          find_release() {
+            gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" |
+              jq -rs --arg tag "$RELEASE_TAG" 'add | map(select(.tag_name == $tag)) | first // empty'
+          }
+          candidate=$(find_release)
+          if [[ -n "$candidate" ]]; then
+            if [[ $(jq -r .draft <<< "$candidate") != true ]]; then
+              echo "Already published. Use Deploy site to refresh the website."
               exit 0
             fi
+            jq -e --arg sha "$GITHUB_SHA" '.target_commitish == $sha' <<< "$candidate" >/dev/null
           else
             gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
-              --draft --prerelease="$prerelease" --target "$GITHUB_SHA" --title "TenderLayer $RELEASE_TAG" \
-              --generate-notes \
-              --notes "Downloads for macOS Apple Silicon, macOS Intel, and Windows."
+              --draft --prerelease="$prerelease" --target "$GITHUB_SHA" --generate-notes
           fi
           gh release upload "$RELEASE_TAG" release/* --repo "$GITHUB_REPOSITORY" --clobber
-          gh release edit "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
-            --target "$GITHUB_SHA" --draft=false --prerelease="$prerelease"
+          candidate=$(find_release)
+          id=$(jq -er --arg sha "$GITHUB_SHA" --argjson pre "$prerelease" \
+            'select(.draft and .target_commitish == $sha and .prerelease == $pre) | .id' <<< "$candidate")
+          version=${RELEASE_TAG#v}
+          channel=latest
+          case "$version_without_metadata" in
+            *-alpha|*-alpha.*) channel=alpha ;;
+            *-beta|*-beta.*) channel=beta ;;
+          esac
+          for suffix in macos-{arm64,x64}.{zip,dmg} windows-x64-setup.exe; do
+            test -s "release/TenderLayer-$version-$suffix"
+          done
+          test -s "release/$channel.yml"
+          test -s "release/$channel-mac.yml"
+          # Reject missing, stale, empty or corrupt uploads, including update manifests.
+          files=(release/*)
+          jq -e --argjson count "${#files[@]}" '.assets | length == $count' <<< "$candidate" >/dev/null
+          for file in "${files[@]}"; do
+            digest=$(sha256sum "$file" | cut -d' ' -f1)
+            jq -e --arg name "${file##*/}" --arg hash "sha256:$digest" \
+              'any(.assets[]; .name == $name and .state == "uploaded" and .size > 0 and .digest == $hash)' \
+              <<< "$candidate" >/dev/null || { echo "::error::Invalid upload $file"; exit 1; }
+          done
+          fingerprint=$(jq -cS '[.tag_name,.target_commitish,.prerelease,.name,.body,(.assets | sort_by(.id) | map([.id,.name,.state,.digest]))]' <<< "$candidate" | sha256sum | cut -d' ' -f1)
+          echo "fingerprint=$fingerprint" >> "$GITHUB_OUTPUT"
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+          echo "prerelease=$prerelease" >> "$GITHUB_OUTPUT"
+
+  release:
+    needs: [prepare, draft]
+    if: needs.draft.outputs.id != ''
+    permissions:
+      contents: write
+    uses: ./.github/workflows/deploy-site.yml
+    with:
+      draft_id: ${{ needs.draft.outputs.id }}
+      fingerprint: ${{ needs.draft.outputs.fingerprint }}
+      tag: ${{ needs.prepare.outputs.tag }}
+      prerelease: ${{ needs.draft.outputs.prerelease == 'true' }}
+    secrets: inherit

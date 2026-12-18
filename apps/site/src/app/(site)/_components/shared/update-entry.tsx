@@ -9,7 +9,7 @@ type UpdateEntryProps = {
   label: string;
   icon: ReactNode;
   title: string;
-  description: string;
+  description?: string;
   date?: ReactNode;
   children?: ReactNode;
 };
@@ -33,7 +33,7 @@ export default function UpdateEntry({ id, label, icon, title, description, date,
       </a>
       <div>
         <h2 className={sectionHeading}>{title}</h2>
-        <p className="mt-3 text-pretty text-neutral-600">{description}</p>
+        {description && <p className="mt-3 text-pretty text-neutral-600">{description}</p>}
       </div>
       {children}
     </li>

@@ -2,8 +2,12 @@
   "$schema": "https://turborepo.dev/schema.json",
   "extends": ["//"],
   "tasks": {
+    "dev": {
+      "passThroughEnv": ["GH_TOKEN", "CI"]
+    },
     "build": {
-      "inputs": ["$TURBO_EXTENDS$", "$TURBO_ROOT$/apps/desktop/package.json"],
+      "cache": false,
+      "passThroughEnv": ["GH_TOKEN"],
       "outputs": ["$TURBO_EXTENDS$", "next-env.d.ts", "tsconfig.tsbuildinfo"]
     },
     "check-types": {

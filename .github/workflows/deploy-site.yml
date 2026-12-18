@@ -1,0 +1,184 @@
+name: Deploy site
+
+on:
+  workflow_call:
+    inputs:
+      draft_id:
+        type: string
+        required: true
+      fingerprint:
+        type: string
+        required: true
+      tag:
+        type: string
+        required: true
+      prerelease:
+        type: boolean
+        required: true
+  workflow_dispatch:
+  schedule:
+    - cron: "17 3 * * *"
+  push:
+    branches: [main]
+    paths:
+      - "apps/site/**"
+      - "packages/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/deploy-site.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    if: github.repository == 'arhamkhnz/tenderlayer' && (github.ref == 'refs/heads/main' || inputs.draft_id != '')
+    runs-on: ubuntu-latest
+    outputs:
+      deploy: ${{ steps.trigger.outputs.deploy }}
+    steps:
+      - uses: actions/checkout@v7
+        if: github.event_name == 'push' && !inputs.draft_id
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: trigger
+        env:
+          BEFORE: ${{ github.event.before }}
+          DRAFT_ID: ${{ inputs.draft_id }}
+        run: |
+          # A desktop bump usually also changes the lockfile. Publish owns that deployment.
+          if [[ "$GITHUB_EVENT_NAME" == push && -z "$DRAFT_ID" && ! "$BEFORE" =~ ^0+$ ]]; then
+            file=apps/desktop/package.json
+            previous=$(git show "$BEFORE:$file" | jq -er .version)
+            if [[ "$previous" != "$(jq -er .version "$file")" ]]; then exit 0; fi
+          fi
+          echo "deploy=true" >> "$GITHUB_OUTPUT"
+        shell: bash
+
+  deploy:
+    needs: prepare
+    if: needs.prepare.outputs.deploy == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    concurrency:
+      group: tenderlayer-site-production
+      queue: max
+    defaults:
+      run:
+        shell: bash
+        working-directory: apps/site
+    env:
+      RELEASE_TAG: ${{ inputs.tag }}
+      DRAFT_ID: ${{ inputs.draft_id }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # A tag or queued refresh must never bring an old website back into production.
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+      - name: Install locked dependencies
+        working-directory: .
+        run: |
+          npm install --global npm@11.16.0
+          npm ci
+      - name: Build website with validated GitHub metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SITE_DRAFT_ID: ${{ inputs.draft_id }}
+          PRERELEASE: ${{ inputs.prerelease }}
+        run: |
+          npm exec -- opennextjs-cloudflare build
+          if [[ -n "$SITE_DRAFT_ID" ]]; then
+            jq -e --arg tag "$RELEASE_TAG" --argjson pre "$PRERELEASE" \
+              '.changelog[0].tag == $tag and ((.release.tag != $tag) == $pre)' src/release-data.json
+          fi
+          jq -er '.release.tag' src/release-data.json
+      - name: Stage Worker without switching traffic
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          WRANGLER_OUTPUT_FILE_PATH: ${{ runner.temp }}/worker-upload.jsonl
+        run: |
+          : "${CLOUDFLARE_ACCOUNT_ID:?Missing Cloudflare account ID}"
+          : "${CLOUDFLARE_API_TOKEN:?Missing Cloudflare API token}"
+          previous=$(npm exec -- wrangler deployments status --json |
+            jq -er '.versions | select(length == 1 and .[0].percentage == 100) | .[0].version_id')
+          npm exec -- opennextjs-cloudflare upload
+          version=$(jq -ser '[.[] | select(.type == "version-upload" and .worker_name == "tenderlayer-site")] |
+            select(length == 1) | .[0].version_id' "$WRANGLER_OUTPUT_FILE_PATH")
+          echo "PREVIOUS=$previous" >> "$GITHUB_ENV"
+          echo "STAGED=$version" >> "$GITHUB_ENV"
+      - name: Publish the verified draft
+        if: inputs.draft_id != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED: ${{ inputs.fingerprint }}
+          PRERELEASE: ${{ inputs.prerelease }}
+        run: |
+          endpoint="repos/$GITHUB_REPOSITORY/releases/$DRAFT_ID"
+          candidate=$(gh api "$endpoint")
+          actual=$(jq -cS '[.tag_name,.target_commitish,.prerelease,.name,.body,(.assets | sort_by(.id) | map([.id,.name,.state,.digest]))]' <<< "$candidate" | sha256sum | cut -d' ' -f1)
+          [[ "$actual" == "$EXPECTED" ]] || { echo "::error::Draft changed after verification"; exit 1; }
+          if [[ $(jq -r .draft <<< "$candidate") == true ]]; then
+            jq -e --arg today "$(date -u +%F)" '.changelog[0].date == $today' src/release-data.json ||
+              { echo "::error::UTC date changed during staging. Rerun this job."; exit 1; }
+            latest=true
+            if [[ "$PRERELEASE" == true ]]; then latest=false; fi
+            gh api -X PATCH "$endpoint" -F draft=false -f make_latest="$latest" --silent
+          fi
+      - name: Verify publicly available release before activation
+        run: |
+          base="https://api.github.com/repos/$GITHUB_REPOSITORY/releases"
+          public_release() {
+            curl -fsS --retry 3 --retry-all-errors --max-time 15 -H 'Accept: application/vnd.github+json' \
+              -H 'X-GitHub-Api-Version: 2026-03-10' -A TenderLayer-site "$base/$1"
+          }
+          for attempt in 1 2 3 4 5; do
+            if [[ -n "$DRAFT_ID" ]] && ! public_release "$DRAFT_ID" |
+              jq -e --arg tag "$RELEASE_TAG" --slurpfile data src/release-data.json '
+                .draft == false and .tag_name == $tag and .published_at[:10] == $data[0].changelog[0].date
+              ' >/dev/null; then
+              sleep 5
+              continue
+            fi
+            if public_release latest | jq -e --slurpfile data src/release-data.json '
+              $data[0].release as $r |
+              .draft == false and .prerelease == false and .tag_name == $r.tag and
+              .published_at[:10] == $r.date and
+              ([$r.urls[]] - [.assets[] | select(.state == "uploaded" and .size > 0) | .browser_download_url] == [])
+            ' >/dev/null; then exit 0; fi
+            sleep 5
+          done
+          echo "::error::Public release differs from staged site. Run Deploy site to refresh from GitHub."
+          exit 1
+      - name: Activate verified Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npm exec -- wrangler versions deploy "$STAGED@100%" --yes
+      - name: Check production pages
+        id: smoke
+        run: |
+          tag=$(jq -er '.release.tag' src/release-data.json)
+          for path in / /downloads /changelog /about /docs /privacy /roadmap; do
+            for attempt in 1 2 3 4 5; do
+              if curl -fsSL --max-time 15 "https://tenderlayer.com$path" -o "$RUNNER_TEMP/page.html" &&
+                grep -Fq "$tag" "$RUNNER_TEMP/page.html"; then break; fi
+              if [[ $attempt == 5 ]]; then echo "::error::Failed production check for $path"; exit 1; fi
+              sleep 5
+            done
+          done
+      - name: Restore previous website on failed production checks
+        if: failure() && steps.smoke.outcome == 'failure'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          npm exec -- wrangler deployments status --json |
+            jq -e --arg id "$STAGED" '.versions | length == 1 and .[0].version_id == $id'
+          npm exec -- wrangler versions deploy "$PREVIOUS@100%" --yes
