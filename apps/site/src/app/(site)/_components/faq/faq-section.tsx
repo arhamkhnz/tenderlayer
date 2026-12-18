@@ -48,8 +48,7 @@ const questions = [
   {
     question: "Is TenderLayer ready for production?",
     lead: "Not yet.",
-    answer:
-      "TenderLayer is in early alpha. Some screens show sample data and some forms are previews. Try it with test records and keep using your current system for live contracts and payroll.",
+    answer: "TenderLayer is in early alpha. Payroll and invoicing are still previews.",
   },
   {
     question: "Which platforms are supported?",
