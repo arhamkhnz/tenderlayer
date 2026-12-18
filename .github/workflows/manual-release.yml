@@ -2,6 +2,11 @@ name: Manual release
 
 on:
   workflow_dispatch:
+    inputs:
+      summary:
+        description: Optional introduction above the automatic release notes
+        type: string
+        required: false
 
 permissions:
   contents: read
@@ -14,4 +19,5 @@ jobs:
     uses: ./.github/workflows/publish.yml
     with:
       publish_release: true
+      summary: ${{ inputs.summary }}
     secrets: inherit
