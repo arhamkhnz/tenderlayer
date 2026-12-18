@@ -30,7 +30,7 @@ export default function ReadingPage({ label, sections, ...props }: ReadingPagePr
         {sections.map(({ id, title, content }) => (
           <section key={id} id={id} className="grid gap-4 py-9 first:pt-0 md:py-10 scroll-mt-28">
             <h2 className="text-3xl font-normal tracking-tight text-foreground">{title}</h2>
-            <div className="space-y-4 [&_a]:border-b [&_a]:border-neutral-300 [&_li]:pl-2 [&_ol]:list-decimal [&_ol]:space-y-2 [&_ol]:pl-5 [&_strong]:font-medium [&_strong]:text-foreground">
+            <div className="reading-content space-y-4 [&_li]:pl-2 [&_ol]:list-decimal [&_ol]:space-y-2 [&_ol]:pl-5 [&_strong]:font-medium [&_strong]:text-foreground">
               {content}
             </div>
           </section>

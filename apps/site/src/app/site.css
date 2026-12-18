@@ -88,6 +88,31 @@
   }
 }
 
+/* Keep prose links in the text flow so punctuation wraps with the last word. */
+.reading-content .animated-link {
+  @apply inline;
+
+  .animated-underline {
+    @apply inline underline decoration-neutral-300 underline-offset-4;
+
+    &::after {
+      content: none;
+    }
+  }
+
+  &:is(:hover, :focus-visible) .animated-underline {
+    @apply decoration-current;
+  }
+
+  &:has(svg) {
+    @apply relative pr-4.5;
+  }
+
+  svg {
+    @apply absolute right-0 bottom-0.5;
+  }
+}
+
 /* Keep the site's text-only navigation above the shared menu's state utilities. */
 .site-nav-link {
   @apply bg-transparent ring-0 transition-colors duration-380 motion-reduce:transition-none;
