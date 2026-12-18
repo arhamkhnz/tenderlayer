@@ -93,13 +93,17 @@ jobs:
           SITE_DRAFT_ID: ${{ inputs.draft_id }}
           PRERELEASE: ${{ inputs.prerelease }}
         run: |
-          npm exec -- opennextjs-cloudflare build
+          npm run build
+          for file in index.html {downloads,changelog,about,docs,privacy,roadmap,404}.html \
+            robots.txt sitemap.xml manifest.webmanifest favicon.ico apple-icon icon/{16,32,48,128,192,512} opengraph-image _headers; do
+            test -s "out/$file" || { echo "::error::Missing static export: $file"; exit 1; }
+          done
           if [[ -n "$SITE_DRAFT_ID" ]]; then
             jq -e --arg tag "$RELEASE_TAG" --argjson pre "$PRERELEASE" \
               '.changelog[0].tag == $tag and ((.release.tag != $tag) == $pre)' src/release-data.json
           fi
           jq -er '.release.tag' src/release-data.json
-      - name: Stage Worker without switching traffic
+      - name: Stage static assets without switching traffic
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           WRANGLER_OUTPUT_FILE_PATH: ${{ runner.temp }}/worker-upload.jsonl
@@ -108,7 +112,7 @@ jobs:
           : "${CLOUDFLARE_API_TOKEN:?Missing Cloudflare API token}"
           previous=$(npm exec -- wrangler deployments status --json |
             jq -er '.versions | select(length == 1 and .[0].percentage == 100) | .[0].version_id')
-          npm exec -- opennextjs-cloudflare upload
+          npm exec -- wrangler versions upload
           version=$(jq -ser '[.[] | select(.type == "version-upload" and .worker_name == "tenderlayer-site")] |
             select(length == 1) | .[0].version_id' "$WRANGLER_OUTPUT_FILE_PATH")
           echo "PREVIOUS=$previous" >> "$GITHUB_ENV"
