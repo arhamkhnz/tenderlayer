@@ -5,6 +5,8 @@ import { cn } from "cn";
 
 import { buttonVariants } from "@tenderlayer/ui/components/button";
 
+import { buildTime } from "@/lib/build-date";
+
 import { bidsPlot, financialPlot } from "./desktop-chart-geometry";
 import { KpiCards } from "./kpi-cards";
 import { BidsChart, DepartmentChart, DepartmentLegend, RevenueChart } from "./preview-charts";
@@ -51,8 +53,8 @@ export default function DashboardPreview() {
     day: "numeric",
     month: "long",
     year: "numeric",
-    timeZone: "Asia/Kolkata",
-  }).format(new Date());
+    timeZone: "UTC",
+  }).format(buildTime);
 
   return (
     <div className="flex min-w-0 flex-col gap-6 p-4">

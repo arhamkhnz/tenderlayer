@@ -4,9 +4,11 @@ import { ArrowUp, ArrowUpRight } from "@keyline-icons/react";
 
 import tenderlayerIcon from "@tenderlayer/ui/assets/icon.svg";
 
+import { buildTime } from "@/lib/build-date";
+
 import { repositoryUrl } from "../../_lib/github";
 
-const copyrightYear = new Date().getFullYear();
+const copyrightYear = buildTime.getUTCFullYear();
 
 const groups = [
   {

@@ -1,5 +1,3 @@
-import { connection } from "next/server";
-
 import { seoDescription } from "../_lib/product-metadata";
 import DownloadSection from "./_components/download/download-section";
 import FaqSection from "./_components/faq/faq-section";
@@ -9,17 +7,7 @@ import PhilosophySection from "./_components/philosophy/philosophy-section";
 import ProductSection from "./_components/product/product-section";
 import WhySection from "./_components/why/why-section";
 
-export default async function Page() {
-  await connection();
-  const today = new Intl.DateTimeFormat("en-IN", {
-    timeZone: "Asia/Kolkata",
-    month: "numeric",
-    year: "numeric",
-  }).formatToParts(new Date());
-  const year = Number(today.find((part) => part.type === "year")?.value);
-  const month = Number(today.find((part) => part.type === "month")?.value);
-  // Day zero of this month is the last day of the previous payroll period.
-  const payrollEnd = new Date(Date.UTC(year, month - 1, 0));
+export default function Page() {
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "WebSite",
@@ -41,7 +29,7 @@ export default async function Page() {
             <WhySection />
           </div>
           <div className="grid grid-cols-1 gap-y-20 md:gap-y-28 xl:gap-y-36">
-            <ProductSection payrollEnd={payrollEnd} />
+            <ProductSection />
             <div className="grid grid-cols-1 gap-y-20 md:gap-y-28">
               <PhilosophySection />
               <OpenSourceSection />

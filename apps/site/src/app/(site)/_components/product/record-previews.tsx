@@ -27,6 +27,8 @@ import { Tabs, TabsList, TabsTrigger } from "@tenderlayer/ui/components/tabs";
 import { getAvatarColors } from "@tenderlayer/ui/lib/avatar-colors";
 import { getInitials } from "@tenderlayer/ui/lib/utils";
 
+import { buildTime } from "@/lib/build-date";
+
 // Read-only excerpts of the desktop contract, payroll and invoice screens.
 const contractFields = [
   ["Department", "Indian Railways"],
@@ -176,7 +178,9 @@ function EmployeeAvatar({ name }: { name: string }) {
   );
 }
 
-export function PayrollPreview({ payrollEnd }: { payrollEnd: Date }) {
+export function PayrollPreview() {
+  // Day zero of the build month is the last day of the previous month.
+  const payrollEnd = new Date(Date.UTC(buildTime.getUTCFullYear(), buildTime.getUTCMonth(), 0));
   const period = payrollEnd.toLocaleDateString("en-IN", { month: "long", year: "numeric", timeZone: "UTC" });
 
   return (

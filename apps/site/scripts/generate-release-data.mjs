@@ -151,19 +151,19 @@ function previousSnapshot() {
 }
 
 async function generate() {
+  const buildDate = new Date().toISOString();
   let data;
   try {
     data = await snapshot();
   } catch (error) {
     if (!dev || process.env.CI || !(error instanceof GitHubUnavailable)) throw error;
-    const previous = previousSnapshot();
-    if (!previous) throw error;
-    console.warn(`${error.message}. Using cached release ${previous.release.tag} for local development.`);
-    return;
+    data = previousSnapshot();
+    if (!data) throw error;
+    console.warn(`${error.message}. Using cached release ${data.release.tag} for local development.`);
   }
   // A running dev server should never read a partially written snapshot.
   const temporary = new URL(`./release-data.${process.pid}.tmp`, output);
-  writeFileSync(temporary, JSON.stringify(data, null, 2) + "\n");
+  writeFileSync(temporary, JSON.stringify({ ...data, buildDate }, null, 2) + "\n");
   renameSync(temporary, output);
   console.log(`GitHub: ${data.release.tag}, ${data.changelog.length} entries, ${data.stars} stars`);
 }

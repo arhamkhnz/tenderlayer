@@ -19,11 +19,7 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZon
 export default function ChangelogPage() {
   return (
     <SectionPage
-      title={
-        <>
-          What’s new in <span className="text-neutral-500">TenderLayer.</span>
-        </>
-      }
+      title="What’s new in TenderLayer."
       intro="See what changed in each desktop release and download the latest build for macOS or Windows."
       sidebar={<PageLink href={archiveUrl}>All releases on GitHub</PageLink>}
     >

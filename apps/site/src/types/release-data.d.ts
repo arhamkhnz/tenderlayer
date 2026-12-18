@@ -1,5 +1,6 @@
 // Editors load the project before npm generates the release snapshot.
 declare module "@/release-data.json" {
+  export const buildDate: string;
   export const stars: number;
   export const release: {
     tag: string;
