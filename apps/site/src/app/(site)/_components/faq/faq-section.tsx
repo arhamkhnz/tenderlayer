@@ -79,7 +79,7 @@ export default function FaqSection() {
       </div>
       <div className="divide-y divide-neutral-200 border-b border-neutral-200 lg:col-span-7 lg:[&>details:first-child>summary]:pt-0.5">
         {questions.map(({ question, lead, answer, link }, index) => (
-          <details key={question} open={index === 0} className="group">
+          <details key={question} open={index === 0} className="group animated-details">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-5 py-5 text-lg leading-snug tracking-tight transition-colors hover:text-blue-700 focus-visible:outline-blue-700 md:py-6 md:text-xl [&::-webkit-details-marker]:hidden">
               {question}
               <span

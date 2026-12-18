@@ -26,7 +26,8 @@ export default function ChangelogPage() {
       <ol className="max-w-[66ch] divide-y border-b">
         {releases.map(({ tag, date, title, description, groups, compareUrl }, index) => (
           <li key={tag} className="relative min-w-0 wrap-anywhere first:[&_summary]:pt-0">
-            <details open={index === 0} className="group">
+            {/* A direct link can make the browser open this release before hydration. */}
+            <details open={index === 0} suppressHydrationWarning className="group animated-details">
               <summary className="flex cursor-pointer list-none items-center gap-3 py-6 font-mono text-xs leading-5 text-foreground transition-colors hover:text-blue-700 focus-visible:outline-blue-700 [&::-webkit-details-marker]:hidden">
                 <Tag aria-hidden="true" className="size-4 shrink-0 text-blue-700" />
                 <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
