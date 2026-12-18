@@ -4,7 +4,8 @@ import { setTimeout as delay } from "node:timers/promises";
 const repository = "arhamkhnz/tenderlayer";
 const archive = `https://github.com/${repository}/releases`;
 const limit = 10;
-const installers = {
+const installers = { apple: "arm64.dmg", intel: "x64.dmg", windows: "x64.exe" };
+const legacyInstallers = {
   apple: "macos-arm64.dmg",
   intel: "macos-x64.dmg",
   windows: "windows-x64-setup.exe",
@@ -62,8 +63,11 @@ function entry(release) {
 function desktop(release) {
   const { tag, date } = entry(release);
   const version = tag.slice(1);
+  // Existing releases keep their original filenames. New drafts must use the shorter names.
+  const legacy =
+    !release.draft && release.assets.some((file) => file.name === `TenderLayer-${version}-${legacyInstallers.apple}`);
   const urls = {};
-  for (const [platform, suffix] of Object.entries(installers)) {
+  for (const [platform, suffix] of Object.entries(legacy ? legacyInstallers : installers)) {
     const name = `TenderLayer-${version}-${suffix}`;
     const asset = release.assets.find((file) => file.name === name);
     if (asset?.state !== "uploaded" || !(asset.size > 0) || !asset.browser_download_url) {
@@ -135,8 +139,10 @@ function previousSnapshot() {
     const { tag, version, date, urls } = data.release;
     if (tag !== `v${version}`) return null;
     entry({ tag_name: tag, published_at: date });
-    for (const [platform, suffix] of Object.entries(installers)) {
-      const expected = `${archive}/download/${tag}/TenderLayer-${version}-${suffix}`;
+    const prefix = `${archive}/download/${tag}/TenderLayer-${version}-`;
+    const legacy = decodeURIComponent(urls.apple) === prefix + legacyInstallers.apple;
+    for (const [platform, suffix] of Object.entries(legacy ? legacyInstallers : installers)) {
+      const expected = prefix + suffix;
       if (decodeURIComponent(urls[platform]) !== expected) return null;
     }
     if (!Array.isArray(data.changelog) || !data.changelog.length || data.changelog.length > limit) return null;

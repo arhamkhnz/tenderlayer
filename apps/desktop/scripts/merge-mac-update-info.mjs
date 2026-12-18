@@ -12,14 +12,15 @@ const manifests = ["x64", "arm64"].map((arch) => {
   if (typeof metadata.version !== "string" || !Array.isArray(metadata.files) || !metadata.files.length) {
     throw new Error(`Invalid ${arch} update manifest`);
   }
-  if (!metadata.files.some((file) => file.url === `TenderLayer-${metadata.version}-macos-${arch}.zip`)) {
+  const base = `TenderLayer-${metadata.version}-${arch}`;
+  if (!metadata.files.some((file) => file.url === `${base}.zip`)) {
     throw new Error(`Missing ${arch} ZIP update payload`);
   }
   for (const file of metadata.files) {
     if (
       typeof file.url !== "string" ||
       path.basename(file.url) !== file.url ||
-      !file.url.includes(`-macos-${arch}.`) ||
+      (file.url !== `${base}.zip` && file.url !== `${base}.dmg`) ||
       typeof file.sha512 !== "string" ||
       typeof file.size !== "number" ||
       !existsSync(path.join(directory, file.url))

@@ -36,7 +36,7 @@ export default function OpenSourceSection() {
           We built TenderLayer for our family business. What would make it work better for yours? It’s open source, so
           you can share an idea or contribute a fix on GitHub.
         </p>
-        <div className="mt-7 flex flex-col items-center gap-3">
+        <div className="mt-7 flex flex-col items-center gap-2">
           <a
             href={repositoryUrl}
             className={cn(
@@ -51,7 +51,7 @@ export default function OpenSourceSection() {
           </a>
           <a
             href={`${repositoryUrl}/issues`}
-            className="animated-link inline-flex min-h-11 items-center gap-1.5 text-sm text-neutral-600 hover:text-blue-700 focus-visible:text-blue-700"
+            className="animated-link inline-flex items-center gap-1 text-sm leading-5 text-neutral-600 hover:text-blue-700 focus-visible:text-blue-700"
           >
             <span className="animated-underline">Share feedback</span>
             <ArrowUpRight aria-hidden="true" className="size-3.5" />

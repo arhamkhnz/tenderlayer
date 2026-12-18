@@ -44,7 +44,7 @@ const config: Configuration = {
   mac: {
     target: ["dmg", "zip"],
     icon: "assets/tenderlayer.icon",
-    artifactName: "TenderLayer-${version}-macos-${arch}.${ext}",
+    artifactName: "TenderLayer-${version}-${arch}.${ext}",
     category: "public.app-category.business",
     // Keep local builds ad hoc; release builds discover the imported Developer ID certificate.
     identity: macRelease ? undefined : "-",
@@ -60,7 +60,7 @@ const config: Configuration = {
     // Windows releases are unsigned for now; update downloads still verify their checksums.
     verifyUpdateCodeSignature: false,
     icon: "assets/tenderlayer.ico",
-    artifactName: "TenderLayer-${version}-windows-${arch}-setup.${ext}",
+    artifactName: "TenderLayer-${version}-${arch}.${ext}",
   },
   nsis: {
     oneClick: true,

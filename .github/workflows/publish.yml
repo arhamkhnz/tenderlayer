@@ -339,7 +339,7 @@ jobs:
             *-alpha|*-alpha.*) channel=alpha ;;
             *-beta|*-beta.*) channel=beta ;;
           esac
-          for suffix in macos-{arm64,x64}.{zip,dmg} windows-x64-setup.exe; do
+          for suffix in {arm64,x64}.{zip,dmg} x64.exe; do
             test -s "release/TenderLayer-$version-$suffix"
           done
           test -s "release/$channel.yml"

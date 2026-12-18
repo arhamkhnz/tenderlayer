@@ -13,25 +13,15 @@ import { detectDownloadPlatform, type DownloadPlatform } from "@/lib/platform";
 
 import type { Download } from "../../_lib/downloads";
 
-const downloadLabels: Partial<Record<DownloadPlatform["os"], string>> = {
-  macos: "Download for Mac",
-  windows: "Download for Windows",
-};
+let platformDetection: Promise<DownloadPlatform> | undefined;
 
-export default function HeroDownloads({
-  downloads,
-  initialPlatform,
-  compact,
-}: {
-  downloads: Download[];
-  initialPlatform: DownloadPlatform;
-  compact?: boolean;
-}) {
-  const [platform, setPlatform] = useState<DownloadPlatform>(initialPlatform);
+export default function HeroDownloads({ downloads, compact }: { downloads: Download[]; compact?: boolean }) {
+  const [platform, setPlatform] = useState<DownloadPlatform>();
 
   useEffect(() => {
     let active = true;
-    void detectDownloadPlatform().then((detected) => {
+    platformDetection ??= detectDownloadPlatform();
+    void platformDetection.then((detected) => {
       if (active) setPlatform(detected);
     });
     return () => {
@@ -40,24 +30,8 @@ export default function HeroDownloads({
   }, []);
 
   const suggested = downloads.find(
-    ({ os, architecture }) => os === platform.os && architecture === platform.architecture,
+    ({ os, architecture }) => platform && os === platform.os && architecture === platform.architecture,
   );
-  const label = downloadLabels[platform.os] ?? "Download TenderLayer";
-  const platformIcon =
-    platform.os === "macos" ? (
-      <img
-        src="/logo/apple.svg"
-        alt=""
-        width={13}
-        height={16}
-        className="translate-y-[-1.5px] shrink-0"
-        data-icon="inline-start"
-      />
-    ) : platform.os === "windows" ? (
-      <img src="/logo/windows.svg" alt="" width={16} height={16} className="shrink-0" data-icon="inline-start" />
-    ) : (
-      <DownloadIcon data-icon="inline-start" aria-hidden="true" />
-    );
 
   return (
     <div className="flex flex-col items-center gap-2">
@@ -70,8 +44,25 @@ export default function HeroDownloads({
           }),
         )}
       >
-        {platformIcon}
-        {label}
+        <span className="hidden items-center gap-2 in-data-[platform=macos]:inline-flex">
+          <img
+            src="/logo/apple.svg"
+            alt=""
+            width={13}
+            height={16}
+            className="translate-y-[-1.5px]"
+            data-icon="inline-start"
+          />
+          Download for Mac
+        </span>
+        <span className="hidden items-center gap-2 in-data-[platform=windows]:inline-flex">
+          <img src="/logo/windows.svg" alt="" width={16} height={16} data-icon="inline-start" />
+          Download for Windows
+        </span>
+        <span className="inline-flex items-center gap-2 in-data-[platform=macos]:hidden in-data-[platform=windows]:hidden">
+          <DownloadIcon data-icon="inline-start" aria-hidden="true" />
+          Download TenderLayer
+        </span>
       </Link>
       <Link
         href="/downloads"

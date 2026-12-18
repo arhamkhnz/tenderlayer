@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 
 import { fontMono, fontSans, fontSerif } from "@tenderlayer/fonts/next";
 
+import { detectOperatingSystem } from "@/lib/platform";
+
 import {
   homepageHeadline,
   seoDescription as description,
@@ -30,9 +32,19 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       style={{ colorScheme: "light" }}
       className={`${fontSans.variable} ${fontSerif.variable} ${fontMono.variable} overscroll-y-none scrollbar-width:none [&::-webkit-scrollbar]:hidden`}
     >
+      <head>
+        {/* Set the platform before the browser parses either download button. */}
+        <script
+          id="detect-platform"
+          dangerouslySetInnerHTML={{
+            __html: `document.documentElement.dataset.platform = (${detectOperatingSystem.toString()})(navigator);`,
+          }}
+        />
+      </head>
       <body className="antialiased">{children}</body>
     </html>
   );

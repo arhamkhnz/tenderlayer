@@ -17,6 +17,7 @@ type UserAgentData = {
 
 type PlatformNavigator = Navigator & { userAgentData?: UserAgentData };
 
+// Keep this self-contained. The root layout inlines it before first paint.
 export function detectOperatingSystem({
   userAgent,
   maxTouchPoints = 0,
