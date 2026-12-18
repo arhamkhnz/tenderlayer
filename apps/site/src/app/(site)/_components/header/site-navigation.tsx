@@ -13,7 +13,7 @@ import {
   NavigationMenuTrigger,
 } from "@tenderlayer/ui/components/navigation-menu";
 
-import NavigationLink from "./navigation-link";
+import NavigationLink from "../shared/navigation-link";
 
 type NavigationItem = { label: string; href: string };
 

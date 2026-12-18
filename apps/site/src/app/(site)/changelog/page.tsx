@@ -1,5 +1,6 @@
 import { Minus, Plus, Tag } from "@keyline-icons/react";
 
+import NavigationLink from "../_components/shared/navigation-link";
 import PageLink from "../_components/shared/page-link";
 import SectionPage from "../_components/shared/section-page";
 import { desktop } from "../_lib/downloads";
@@ -44,9 +45,9 @@ export default function ChangelogPage() {
                 <span id={tag} aria-hidden="true" className="absolute top-0 scroll-mt-28" />
                 <div>
                   <h2 className="text-3xl font-normal tracking-tight text-foreground">
-                    <a href={`#${encodeURIComponent(tag)}`} className="hover:text-blue-700">
+                    <NavigationLink href={`#${encodeURIComponent(tag)}`} className="hover:text-blue-700">
                       {title}
-                    </a>
+                    </NavigationLink>
                   </h2>
                   {description && <p className="mt-3 text-pretty text-neutral-600">{description}</p>}
                 </div>

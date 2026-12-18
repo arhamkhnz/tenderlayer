@@ -7,6 +7,7 @@ import tenderlayerIcon from "@tenderlayer/ui/assets/icon.svg";
 import { buildTime } from "@/lib/build-date";
 
 import { repositoryUrl } from "../../_lib/github";
+import NavigationLink from "../shared/navigation-link";
 
 const copyrightYear = buildTime.getUTCFullYear();
 
@@ -91,7 +92,7 @@ export default function SiteFooter() {
                 <ul className="mt-4 space-y-2.5 text-sm">
                   {links.map(([label, href]) => (
                     <li key={href}>
-                      <Link
+                      <NavigationLink
                         href={href}
                         className="animated-link inline-flex items-center gap-1.5 text-neutral-300 hover:text-white"
                       >
@@ -99,7 +100,7 @@ export default function SiteFooter() {
                         {href.startsWith("https:") && (
                           <ArrowUpRight aria-hidden="true" className="size-3.5 text-neutral-400" />
                         )}
-                      </Link>
+                      </NavigationLink>
                     </li>
                   ))}
                 </ul>
@@ -123,10 +124,13 @@ export default function SiteFooter() {
         </div>
         <div className="flex flex-wrap items-center justify-between gap-4 py-5 text-sm text-neutral-400">
           <small className="text-xs sm:text-sm">© {copyrightYear} TenderLayer</small>
-          <a href="#top" className="animated-link inline-flex items-center gap-1.5 text-neutral-300 hover:text-white">
+          <NavigationLink
+            href="#top"
+            className="animated-link inline-flex items-center gap-1.5 text-neutral-300 hover:text-white"
+          >
             <span className="animated-underline">Back to top</span>
             <ArrowUp aria-hidden="true" className="size-3.5" />
-          </a>
+          </NavigationLink>
         </div>
       </div>
     </footer>

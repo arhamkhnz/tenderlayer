@@ -8,7 +8,7 @@ import { ArrowUpRight, ChevronDown, MenuIcon, XIcon } from "@keyline-icons/react
 
 import { Button } from "@tenderlayer/ui/components/button";
 
-import NavigationLink from "./navigation-link";
+import NavigationLink from "../shared/navigation-link";
 
 type NavigationItem = { label: string; href: string };
 

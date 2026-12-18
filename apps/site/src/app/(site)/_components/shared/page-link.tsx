@@ -1,6 +1,6 @@
-import Link from "next/link";
-
 import { ArrowUpRight } from "@keyline-icons/react";
+
+import NavigationLink from "./navigation-link";
 
 type PageLinkProps = {
   href: string;
@@ -11,7 +11,7 @@ type PageLinkProps = {
 
 export default function PageLink({ href, children, showExternalIcon = true, ...props }: PageLinkProps) {
   return (
-    <Link
+    <NavigationLink
       {...props}
       href={href}
       className="animated-link inline-flex max-w-full items-center gap-1 align-baseline text-foreground hover:text-blue-700"
@@ -20,6 +20,6 @@ export default function PageLink({ href, children, showExternalIcon = true, ...p
       {showExternalIcon && href.startsWith("https:") && (
         <ArrowUpRight aria-hidden="true" className="size-3.5 shrink-0" />
       )}
-    </Link>
+    </NavigationLink>
   );
 }
