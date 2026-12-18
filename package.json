@@ -33,9 +33,9 @@
   "devDependencies": {
     "husky": "^9.1.7",
     "lint-staged": "^17.7.0",
-    "oxfmt": "^0.82.0",
-    "oxlint": "^1.97.0",
-    "turbo": "^2.11.14",
+    "oxfmt": "^0.83.0",
+    "oxlint": "^1.98.0",
+    "turbo": "^2.11.17",
     "typescript": "^6.0.3"
   },
   "engines": {

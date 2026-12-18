@@ -88,6 +88,36 @@
   }
 }
 
+/* Keep the site's text-only navigation above the shared menu's state utilities. */
+.site-nav-link {
+  @apply bg-transparent ring-0 transition-colors duration-380 motion-reduce:transition-none;
+
+  &:is(:hover, :focus-visible, [data-popup-open]) {
+    @apply text-blue-700;
+  }
+
+  &:focus-visible {
+    @apply outline-2 outline-offset-4 outline-blue-700;
+  }
+}
+
+.site-nav-resources .site-nav-link {
+  @apply rounded-none -outline-offset-2;
+}
+
+/* Base UI portals the popup outside the header, with an 8px default offset. */
+nav[data-side]:has(.site-nav-resources) {
+  @apply overflow-hidden rounded-sm border border-foreground bg-background text-foreground shadow-none ring-0;
+
+  &[data-side="bottom"] {
+    @apply translate-y-1;
+  }
+
+  &[data-side="top"] {
+    @apply -translate-y-1;
+  }
+}
+
 @keyframes hero-bird-flight {
   0% {
     transform: translate3d(-64px, 0, 0);

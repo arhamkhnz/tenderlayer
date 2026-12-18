@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 
 import { ArrowUpRight } from "@keyline-icons/react";
+import { cn } from "cn";
 
 import {
   NavigationMenu,
@@ -17,7 +18,7 @@ import NavigationLink from "./navigation-link";
 
 type NavigationItem = { label: string; href: string };
 
-const navigationLinkClass = "animated-link hover:text-blue-700 focus-visible:text-blue-700";
+const navigationLinkClass = "site-nav-link animated-link inline-flex h-8 cursor-pointer rounded-sm p-0 font-normal";
 
 export default function SiteNavigation({
   navigation,
@@ -46,7 +47,7 @@ export default function SiteNavigation({
       closeDelay={50}
       className="hidden xl:col-span-4 xl:col-start-4 xl:flex xl:justify-self-start"
     >
-      <NavigationMenuList>
+      <NavigationMenuList className="gap-6 font-sans text-sm leading-5 font-normal text-neutral-700">
         {navigation.map(({ label, href }) => (
           <NavigationMenuItem key={href}>
             <NavigationMenuLink render={<NavigationLink href={href} />} closeOnClick className={navigationLinkClass}>
@@ -55,21 +56,22 @@ export default function SiteNavigation({
           </NavigationMenuItem>
         ))}
         <NavigationMenuItem value="resources">
-          <NavigationMenuTrigger className={`${navigationLinkClass} data-popup-open:text-blue-700`}>
+          <NavigationMenuTrigger
+            className={cn(navigationLinkClass, "gap-1.5 [&>svg]:top-0 [&>svg]:ml-0 [&>svg]:size-2.5")}
+          >
             <span className="animated-underline">Resources</span>
           </NavigationMenuTrigger>
-          <NavigationMenuContent className="w-60">
+          <NavigationMenuContent className="site-nav-resources w-60 p-0">
             <ul className="flex flex-col divide-y divide-foreground/10">
               {resources.map(({ label, href }) => (
                 <li key={href}>
                   <NavigationMenuLink
-                    variant="menu"
                     render={<NavigationLink href={href} />}
                     closeOnClick
-                    className={navigationLinkClass}
+                    className="site-nav-link animated-link min-h-11 w-full justify-between gap-6 px-4 py-3 font-normal text-neutral-700"
                   >
                     <span className="animated-underline">{label}</span>
-                    {href.startsWith("https:") && <ArrowUpRight aria-hidden="true" />}
+                    {href.startsWith("https:") && <ArrowUpRight className="size-3.5" aria-hidden="true" />}
                   </NavigationMenuLink>
                 </li>
               ))}
