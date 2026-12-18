@@ -1,9 +1,19 @@
 import type { ReactNode } from "react";
 
+import SiteFooter from "./_components/footer/site-footer";
+import SiteHeader from "./_components/header/site-header";
+
 export default function SiteLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <div className="mx-auto min-h-dvh max-w-152 px-6 pt-30 pb-20 [&_a:focus-visible]:outline [&_a:focus-visible]:outline-foreground [&_a:focus-visible]:outline-offset-4">
-      {children}
-    </div>
+    <>
+      <SiteHeader />
+      <div
+        data-site-content
+        className="flex min-h-[calc(100dvh-4.5rem)] flex-col [&_a:focus-visible]:outline [&_a:focus-visible]:outline-foreground [&_a:focus-visible]:outline-offset-4 [&>main]:w-full [&>main]:grow"
+      >
+        {children}
+        <SiteFooter />
+      </div>
+    </>
   );
 }

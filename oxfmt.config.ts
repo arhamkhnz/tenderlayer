@@ -26,11 +26,13 @@ export default defineConfig({
   sortImports: {
     customGroups: [
       { groupName: "react", elementNamePattern: ["react", "react/**", "react-dom", "react-dom/**"] },
-      { groupName: "workspace", elementNamePattern: ["@tenderlayer/**"] },
+      { groupName: "next", elementNamePattern: ["next", "next/**"] },
+      { groupName: "workspace", elementNamePattern: ["@tenderlayer/**", "@desktop/**"] },
     ],
     internalPattern: ["~/", "@/", "@core/", "@db/", "@shared/", "#"],
     groups: [
       "react",
+      "next",
       "builtin",
       "external",
       "workspace",

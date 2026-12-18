@@ -1,32 +1,56 @@
-import IntroSection from "./_components/intro-section";
-import OriginStorySection from "./_components/origin-story-section";
-import ProductOverviewSection from "./_components/product-overview-section";
-import RoadmapSection from "./_components/roadmap-section";
-import SiteFooter from "./_components/site-footer";
+import { connection } from "next/server";
 
-const repositoryUrl = "https://github.com/arhamkhnz/tenderlayer";
+import { seoDescription } from "../_lib/product-metadata";
+import DownloadSection from "./_components/download/download-section";
+import FaqSection from "./_components/faq/faq-section";
+import HeroSection from "./_components/hero/hero-section";
+import OpenSourceSection from "./_components/open-source/open-source-section";
+import PhilosophySection from "./_components/philosophy/philosophy-section";
+import ProductSection from "./_components/product/product-section";
+import WhySection from "./_components/why/why-section";
 
-export default function Page() {
+export default async function Page() {
+  await connection();
+  const today = new Intl.DateTimeFormat("en-IN", {
+    timeZone: "Asia/Kolkata",
+    month: "numeric",
+    year: "numeric",
+  }).formatToParts(new Date());
+  const year = Number(today.find((part) => part.type === "year")?.value);
+  const month = Number(today.find((part) => part.type === "month")?.value);
+  // Day zero of this month is the last day of the previous payroll period.
+  const payrollEnd = new Date(Date.UTC(year, month - 1, 0));
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: "TenderLayer",
+    description: seoDescription,
     url: "https://tenderlayer.com",
   };
 
   return (
-    <div className="flex flex-col gap-8">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }}
       />
-      <main className="flex flex-col gap-8" id="main-content">
-        <IntroSection repositoryUrl={repositoryUrl} />
-        <ProductOverviewSection />
-        <OriginStorySection />
-        <RoadmapSection />
+      <main id="main-content">
+        <HeroSection />
+        <div className="mx-auto max-w-360 px-6 font-sans md:px-10">
+          <div className="py-20 md:py-26 xl:py-32">
+            <WhySection />
+          </div>
+          <div className="grid grid-cols-1 gap-y-20 md:gap-y-28 xl:gap-y-36">
+            <ProductSection payrollEnd={payrollEnd} />
+            <div className="grid grid-cols-1 gap-y-20 md:gap-y-28">
+              <PhilosophySection />
+              <OpenSourceSection />
+            </div>
+            <FaqSection />
+          </div>
+        </div>
+        <DownloadSection />
       </main>
-      <SiteFooter repositoryUrl={repositoryUrl} />
-    </div>
+    </>
   );
 }
