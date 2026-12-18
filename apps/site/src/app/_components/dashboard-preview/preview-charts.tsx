@@ -10,7 +10,7 @@ export function BidsChart() {
       height={height}
       role="img"
       aria-label={`${count} bids won in 2026, grouped by week`}
-      className="block h-60 w-full text-xs text-muted-foreground"
+      className="block h-60 w-full overflow-visible text-xs text-muted-foreground"
     >
       {[0, 1, 2, 3].map((value) => {
         const y = bottom - (value / 3) * (bottom - top);
@@ -25,7 +25,7 @@ export function BidsChart() {
       })}
       {bars.map((bar, index) =>
         "path" in bar ? (
-          <path key={index} d={bar.path} fill="var(--color-blue-700)" />
+          <path key={index} d={bar.path} fill="var(--chart-1)" />
         ) : (
           <rect key={index} x={bar.x} y={bar.y} width={bar.width} height={bar.height} fill="var(--destructive)" />
         ),
@@ -75,7 +75,7 @@ export function DepartmentLegend() {
     <ul className="grid w-full grid-cols-2 gap-x-3 gap-y-2" aria-label="Departments">
       {departmentPlot.departments.map(({ name, color }) => (
         <li key={name} className="flex min-w-0 items-center gap-1.5 text-[11px] text-muted-foreground">
-          <span aria-hidden="true" className="size-2 shrink-0 rounded-full" style={{ backgroundColor: color }} />
+          <span aria-hidden="true" className="size-2 shrink-0 rounded-sm" style={{ backgroundColor: color }} />
           <span className="truncate">{name}</span>
         </li>
       ))}
@@ -97,8 +97,8 @@ export function RevenueChart() {
     >
       <defs>
         <linearGradient id="preview-revenue-fill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="var(--color-blue-700)" stopOpacity="0.16" />
-          <stop offset="100%" stopColor="var(--color-blue-700)" stopOpacity="0.01" />
+          <stop offset="0%" stopColor="var(--chart-1)" stopOpacity="0.16" />
+          <stop offset="100%" stopColor="var(--chart-1)" stopOpacity="0.01" />
         </linearGradient>
       </defs>
       {ticks.map(({ y, label }) => (
@@ -110,7 +110,7 @@ export function RevenueChart() {
         </g>
       ))}
       <path d={areaPath} fill="url(#preview-revenue-fill)" />
-      <path d={linePath} fill="none" stroke="var(--color-blue-700)" strokeWidth="2" />
+      <path d={linePath} fill="none" stroke="var(--chart-1)" strokeWidth="2" />
       {months.map(({ label, x }) => (
         <text
           key={label}

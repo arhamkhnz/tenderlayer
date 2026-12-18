@@ -1,6 +1,5 @@
 import { Circle, CircleDashed, CircleProgressHalf } from "@keyline-icons/react";
 
-import { sectionList } from "../_components/shared/section-page";
 import UpdateEntry from "../_components/shared/update-entry";
 
 const stages = [
@@ -29,7 +28,7 @@ const stages = [
 
 export default function RoadmapSection() {
   return (
-    <ol className={sectionList}>
+    <ol className="max-w-[66ch] divide-y border-b">
       {stages.map(({ stage, icon: Icon, title, description }) => (
         <UpdateEntry
           key={stage}

@@ -1,7 +1,7 @@
 import Image from "next/image";
 
 import PageLink from "../_components/shared/page-link";
-import SectionPage, { sectionHeading } from "../_components/shared/section-page";
+import SectionPage from "../_components/shared/section-page";
 import { repositoryUrl } from "../_lib/github";
 import { pageMetadata } from "../_lib/page-metadata";
 
@@ -20,7 +20,7 @@ export default function AboutPage() {
     >
       <div className="flex max-w-xl flex-col gap-8 md:gap-10">
         <div className="space-y-5">
-          <h2 className={sectionHeading}>One contract, many spreadsheets.</h2>
+          <h2 className="text-3xl font-normal tracking-tight text-foreground">One contract, many spreadsheets.</h2>
           <p>
             A simple question like “Who worked at this site last month, and have we been paid?” meant looking through
             employee records, payroll sheets and invoices. As we took on more work, it got harder to piece the answers
@@ -40,7 +40,7 @@ export default function AboutPage() {
           className="h-auto w-full rounded-sm"
         />
         <div className="space-y-5">
-          <h2 className={sectionHeading}>Building in the open.</h2>
+          <h2 className="text-3xl font-normal tracking-tight text-foreground">Building in the open.</h2>
           <p>
             Our way of running contracts is only one example. If your team handles a handover or a pay run differently,
             I’d love to hear how it works. Those details help shape what we build next.

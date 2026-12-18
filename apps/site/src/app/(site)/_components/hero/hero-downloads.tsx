@@ -18,8 +18,6 @@ const downloadLabels: Partial<Record<DownloadPlatform["os"], string>> = {
   windows: "Download for Windows",
 };
 
-const downloadButtonClassName = "h-11 gap-2 rounded-sm px-4 font-mono uppercase has-data-[icon=inline-start]:pl-3";
-
 export default function HeroDownloads({
   downloads,
   initialPlatform,
@@ -65,23 +63,26 @@ export default function HeroDownloads({
     <div className="flex flex-col items-center gap-2">
       <Link
         href={suggested?.href ?? "/downloads"}
-        className={cn(buttonVariants({ size: "lg", className: downloadButtonClassName }))}
+        className={cn(
+          buttonVariants({
+            size: "lg",
+            className: "h-11 gap-2 rounded-sm px-4 font-mono uppercase has-data-[icon=inline-start]:pl-3",
+          }),
+        )}
       >
         {platformIcon}
         {label}
       </Link>
-      {suggested && (
-        <Link
-          href="/downloads"
-          className={cn(
-            "animated-link inline-flex items-center gap-1 text-[13px] leading-5 text-muted-foreground hover:text-blue-700",
-            compact && "text-neutral-700",
-          )}
-        >
-          <span className="animated-underline">{compact ? "All downloads" : "All downloads (macOS and Windows)"}</span>
-          {compact && <ArrowUpRight aria-hidden="true" className="size-3.5" />}
-        </Link>
-      )}
+      <Link
+        href="/downloads"
+        className={cn(
+          "animated-link inline-flex items-center gap-1 text-[13px] leading-5 text-muted-foreground hover:text-blue-700",
+          compact && "text-neutral-700",
+        )}
+      >
+        <span className="animated-underline">{compact ? "All downloads" : "All downloads (macOS and Windows)"}</span>
+        {compact && <ArrowUpRight aria-hidden="true" className="size-3.5" />}
+      </Link>
     </div>
   );
 }

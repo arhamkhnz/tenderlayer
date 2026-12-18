@@ -10,6 +10,7 @@ import {
   TagIcon,
   UserIcon,
 } from "@keyline-icons/react";
+import { cn } from "cn";
 
 import { Badge } from "@tenderlayer/ui/components/badge";
 import { Button } from "@tenderlayer/ui/components/button";
@@ -105,18 +106,21 @@ export function ContractPreview() {
   );
 }
 
-const statusColors = {
-  Ready: "bg-blue-100 text-blue-800",
-  Review: "bg-amber-100 text-amber-800",
-  Draft: "bg-slate-100 text-slate-700",
-  Overdue: "bg-red-100 text-red-800",
-  Sent: "bg-blue-100 text-blue-800",
-  Paid: "bg-emerald-100 text-emerald-800",
-};
+type FinanceStatusValue = "Ready" | "Review" | "Draft" | "Overdue" | "Sent" | "Paid";
 
-function FinanceStatus({ status }: { status: keyof typeof statusColors }) {
+function FinanceStatus({ status }: { status: FinanceStatusValue }) {
   return (
-    <Badge variant="secondary" className={`rounded-md px-1.5 font-450 ${statusColors[status]}`}>
+    <Badge
+      variant="secondary"
+      className={cn(
+        "rounded-md px-1.5 font-450",
+        (status === "Ready" || status === "Sent") && "bg-blue-100 text-blue-800",
+        status === "Review" && "bg-amber-100 text-amber-800",
+        status === "Draft" && "bg-slate-100 text-slate-700",
+        status === "Overdue" && "bg-red-100 text-red-800",
+        status === "Paid" && "bg-emerald-100 text-emerald-800",
+      )}
+    >
       {status}
     </Badge>
   );
@@ -158,8 +162,6 @@ const rupees = new Intl.NumberFormat("en-IN", {
 const totalGross = payroll.reduce((sum, row) => sum + row.gross, 0);
 const totalDeductions = payroll.reduce((sum, row) => sum + row.deductions, 0);
 
-const employeeLayout = "grid items-center gap-x-2.5 @xs:grid-cols-[1.125rem_1fr]";
-
 function EmployeeAvatar({ name }: { name: string }) {
   const { background, foreground, outline } = getAvatarColors(name).light;
 
@@ -198,7 +200,7 @@ export function PayrollPreview({ payrollEnd }: { payrollEnd: Date }) {
         <TableHeader>
           <TableRow className="*:h-10 *:border-r *:border-border/50 *:font-normal *:text-muted-foreground *:last:border-r-0 @2xl:*:px-4.5">
             <TableHead>
-              <span className={employeeLayout}>
+              <span className="grid items-center gap-x-2.5 @xs:grid-cols-[1.125rem_1fr]">
                 <UserIcon className="hidden size-3.5 justify-self-center @xs:block" />
                 Employee
               </span>
@@ -226,7 +228,7 @@ export function PayrollPreview({ payrollEnd }: { payrollEnd: Date }) {
               className="*:h-14 *:border-r *:border-border/50 *:tabular-nums *:last:border-r-0 @lg:*:h-11 @2xl:*:px-4.5"
             >
               <TableCell>
-                <div className={employeeLayout}>
+                <div className="grid items-center gap-x-2.5 @xs:grid-cols-[1.125rem_1fr]">
                   <EmployeeAvatar name={employee} />
                   <span className="font-450 whitespace-normal">{employee}</span>
                   <div className="mt-0.5 text-xs whitespace-normal text-muted-foreground @xs:col-start-2 @lg:hidden">

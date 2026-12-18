@@ -16,7 +16,6 @@ const areas = [
     description:
       "Manage awarded work across departments, keep track of contractual obligations and maintain a complete record of every contract.",
     artwork: "/images/product/departments-contracts.webp",
-    position: "object-left",
     Preview: ContractPreview,
   },
   {
@@ -25,7 +24,6 @@ const areas = [
     description:
       "Manage your workforce across contracts and locations, from employee records and assignments to salaries and payroll.",
     artwork: "/images/product/people-payroll.webp",
-    position: "object-top-right",
     Preview: PayrollPreview,
   },
   {
@@ -33,7 +31,6 @@ const areas = [
     headline: "Know where every penny goes.",
     description: "Keep track of what comes in, what goes out and everything your business needs to account for.",
     artwork: "/images/product/billing-finance.webp",
-    position: "object-bottom-right",
     Preview: InvoicePreview,
   },
 ];
@@ -76,7 +73,7 @@ export default function ProductSection({ payrollEnd }: { payrollEnd: Date }) {
           </div>
         </div>
         <div className="grid min-w-0 overflow-hidden rounded-sm bg-neutral-800 lg:col-span-2">
-          {areas.map(({ name, artwork, position, Preview }, index) => (
+          {areas.map(({ name, artwork, Preview }, index) => (
             <div
               key={name}
               role="img"
@@ -92,7 +89,12 @@ export default function ProductSection({ payrollEnd }: { payrollEnd: Date }) {
                 alt=""
                 fill
                 sizes="(min-width: 1440px) 864px, (min-width: 1024px) 64vw, 100vw"
-                className={cn("-z-10 object-cover opacity-80", position)}
+                className={cn(
+                  "-z-10 object-cover opacity-80",
+                  Preview === ContractPreview && "object-left",
+                  Preview === PayrollPreview && "object-top-right",
+                  Preview === InvoicePreview && "object-bottom-right",
+                )}
               />
               <div inert className="@container w-full min-w-0 select-none">
                 <ScreenshotFrame>

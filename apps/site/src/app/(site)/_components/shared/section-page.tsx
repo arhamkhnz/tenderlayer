@@ -1,8 +1,6 @@
 import type { ReactNode } from "react";
 
-export const sectionList = "max-w-[66ch] divide-y border-b";
-export const sectionRow = "grid gap-4 py-9 first:pt-0 md:py-10";
-export const sectionHeading = "text-3xl font-normal tracking-tight text-foreground";
+import { cn } from "cn";
 
 type PageProps = {
   title: ReactNode;
@@ -14,7 +12,6 @@ type PageProps = {
 export default function SectionPage({ title, intro, children, sidebar }: PageProps) {
   // Compensate for the wider left side bearings of the display font.
   const initial = typeof title === "string" ? title[0] : "";
-  const headingInset = initial === "I" ? "xl:-ml-1.5" : initial === "G" ? "xl:-ml-0.75" : "";
 
   return (
     <main
@@ -23,7 +20,11 @@ export default function SectionPage({ title, intro, children, sidebar }: PagePro
     >
       <header className="mb-12 md:mb-20 lg:col-span-9 lg:col-start-4">
         <h1
-          className={`text-[clamp(2.5rem,5vw,4.5rem)] leading-[1.04] font-light tracking-[-0.045em] text-balance font-features-['ss02','ss03'] ${headingInset}`}
+          className={cn(
+            "text-[clamp(2.5rem,5vw,4.5rem)] leading-[1.04] font-light tracking-[-0.045em] text-balance font-features-['ss02','ss03']",
+            initial === "I" && "xl:-ml-1.5",
+            initial === "G" && "xl:-ml-0.75",
+          )}
         >
           {title}
         </h1>

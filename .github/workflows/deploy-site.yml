@@ -16,8 +16,6 @@ on:
         type: boolean
         required: true
   workflow_dispatch:
-  schedule:
-    - cron: "17 3 * * *"
   push:
     branches: [main]
     paths:

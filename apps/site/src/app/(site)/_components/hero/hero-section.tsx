@@ -36,7 +36,7 @@ export default function HeroSection() {
         <HeroBirds />
         <figure
           aria-label="TenderLayer dashboard preview"
-          className="relative z-10 mx-auto max-w-6xl overflow-x-auto min-[1232px]:overflow-visible"
+          className="no-scrollbar relative z-10 mx-auto max-w-6xl overflow-x-auto min-[1232px]:overflow-visible"
         >
           <DashboardWindow />
         </figure>

@@ -38,10 +38,6 @@ const groups = [
   },
 ] as const;
 
-const linkClass = "animated-link inline-flex items-center gap-1.5 text-neutral-300 hover:text-white";
-const socialClass =
-  "grid size-9 place-items-center rounded-sm opacity-75 transition-opacity hover:opacity-100 focus-visible:opacity-100";
-
 export default function SiteFooter() {
   return (
     <footer id="footer" className="bg-primary text-primary-foreground [&_a:focus-visible]:outline-white!">
@@ -63,12 +59,20 @@ export default function SiteFooter() {
                   </a>
                 </p>
                 <div className="mt-1 -ml-2.5 flex">
-                  <a href="https://x.com/arhamkhnz" aria-label="Arham Khan on X" className={socialClass}>
+                  <a
+                    href="https://x.com/arhamkhnz"
+                    aria-label="Arham Khan on X"
+                    className="grid size-9 place-items-center rounded-sm opacity-75 transition-opacity hover:opacity-100 focus-visible:opacity-100"
+                  >
                     <svg aria-hidden="true" viewBox="0 0 24 24" className="size-4 fill-current">
                       <path d="M18.9 2H22l-7.7 8.8L23.4 22h-6.8l-5.4-7.1L5 22H1.9l7.8-8.9L.9 2h7l5 6.6L18.9 2Zm-1.2 18h1.9L6.9 3.9h-2L17.7 20Z" />
                     </svg>
                   </a>
-                  <a href="https://github.com/arhamkhnz" aria-label="Arham Khan on GitHub" className={socialClass}>
+                  <a
+                    href="https://github.com/arhamkhnz"
+                    aria-label="Arham Khan on GitHub"
+                    className="grid size-9 place-items-center rounded-sm opacity-75 transition-opacity hover:opacity-100 focus-visible:opacity-100"
+                  >
                     <img src="/logo/gh.svg" alt="" width={18} height={18} className="invert" />
                   </a>
                 </div>
@@ -85,7 +89,10 @@ export default function SiteFooter() {
                 <ul className="mt-4 space-y-2.5 text-sm">
                   {links.map(([label, href]) => (
                     <li key={href}>
-                      <Link href={href} className={linkClass}>
+                      <Link
+                        href={href}
+                        className="animated-link inline-flex items-center gap-1.5 text-neutral-300 hover:text-white"
+                      >
                         <span className="animated-underline">{label}</span>
                         {href.startsWith("https:") && (
                           <ArrowUpRight aria-hidden="true" className="size-3.5 text-neutral-400" />
@@ -114,7 +121,7 @@ export default function SiteFooter() {
         </div>
         <div className="flex flex-wrap items-center justify-between gap-4 py-5 text-sm text-neutral-400">
           <small className="text-xs sm:text-sm">© {copyrightYear} TenderLayer</small>
-          <a href="#top" className={linkClass}>
+          <a href="#top" className="animated-link inline-flex items-center gap-1.5 text-neutral-300 hover:text-white">
             <span className="animated-underline">Back to top</span>
             <ArrowUp aria-hidden="true" className="size-3.5" />
           </a>

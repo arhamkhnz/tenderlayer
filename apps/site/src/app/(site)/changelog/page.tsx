@@ -1,7 +1,7 @@
 import { Tag } from "@keyline-icons/react";
 
 import PageLink from "../_components/shared/page-link";
-import SectionPage, { sectionList } from "../_components/shared/section-page";
+import SectionPage from "../_components/shared/section-page";
 import UpdateEntry from "../_components/shared/update-entry";
 import { desktop } from "../_lib/downloads";
 import { archiveUrl } from "../_lib/github";
@@ -27,7 +27,7 @@ export default function ChangelogPage() {
       intro="See what changed in each desktop release and download the latest build for macOS or Windows."
       sidebar={<PageLink href={archiveUrl}>All releases on GitHub</PageLink>}
     >
-      <ol className={sectionList}>
+      <ol className="max-w-[66ch] divide-y border-b">
         {releases.map(({ tag, date, title, description }) => (
           <UpdateEntry
             key={tag}

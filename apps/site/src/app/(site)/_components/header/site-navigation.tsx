@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 
 import { ArrowUpRight } from "@keyline-icons/react";
-import { cn } from "cn";
 
 import {
   NavigationMenu,
@@ -17,8 +16,6 @@ import {
 import NavigationLink from "./navigation-link";
 
 type NavigationItem = { label: string; href: string };
-
-const navigationLinkClass = "site-nav-link animated-link inline-flex h-8 cursor-pointer rounded-sm p-0 font-normal";
 
 export default function SiteNavigation({
   navigation,
@@ -50,15 +47,17 @@ export default function SiteNavigation({
       <NavigationMenuList className="gap-6 font-sans text-sm leading-5 font-normal text-neutral-700">
         {navigation.map(({ label, href }) => (
           <NavigationMenuItem key={href}>
-            <NavigationMenuLink render={<NavigationLink href={href} />} closeOnClick className={navigationLinkClass}>
+            <NavigationMenuLink
+              render={<NavigationLink href={href} />}
+              closeOnClick
+              className="site-nav-link animated-link inline-flex h-8 cursor-pointer rounded-sm p-0 font-normal"
+            >
               <span className="animated-underline">{label}</span>
             </NavigationMenuLink>
           </NavigationMenuItem>
         ))}
         <NavigationMenuItem value="resources">
-          <NavigationMenuTrigger
-            className={cn(navigationLinkClass, "gap-1.5 [&>svg]:top-0 [&>svg]:ml-0 [&>svg]:size-2.5")}
-          >
+          <NavigationMenuTrigger className="site-nav-link animated-link inline-flex h-8 cursor-pointer rounded-sm p-0 font-normal gap-1.5 [&>svg]:top-0 [&>svg]:ml-0 [&>svg]:size-2.5">
             <span className="animated-underline">Resources</span>
           </NavigationMenuTrigger>
           <NavigationMenuContent className="site-nav-resources w-60 p-0">

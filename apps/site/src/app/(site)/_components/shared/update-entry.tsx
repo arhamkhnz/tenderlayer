@@ -2,8 +2,6 @@ import type { ReactNode } from "react";
 
 import { Link as LinkIcon } from "@keyline-icons/react";
 
-import { sectionHeading, sectionRow } from "./section-page";
-
 type UpdateEntryProps = {
   id: string;
   label: string;
@@ -16,7 +14,7 @@ type UpdateEntryProps = {
 
 export default function UpdateEntry({ id, label, icon, title, description, date, children }: UpdateEntryProps) {
   return (
-    <li id={id} className={`${sectionRow} group min-w-0 scroll-mt-28 wrap-anywhere`}>
+    <li id={id} className="grid gap-4 py-9 first:pt-0 md:py-10 group min-w-0 scroll-mt-28 wrap-anywhere">
       <a
         href={`#${encodeURIComponent(id)}`}
         className="group/link flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-xs leading-5 text-foreground hover:text-blue-700 group-target:text-blue-700"
@@ -32,7 +30,7 @@ export default function UpdateEntry({ id, label, icon, title, description, date,
         />
       </a>
       <div>
-        <h2 className={sectionHeading}>{title}</h2>
+        <h2 className="text-3xl font-normal tracking-tight text-foreground">{title}</h2>
         {description && <p className="mt-3 text-pretty text-neutral-600">{description}</p>}
       </div>
       {children}

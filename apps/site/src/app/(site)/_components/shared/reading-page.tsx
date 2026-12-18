@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import PageLink from "./page-link";
-import SectionPage, { sectionHeading, sectionList, sectionRow } from "./section-page";
+import SectionPage from "./section-page";
 
 type ReadingPageProps = {
   label: "Documentation" | "Privacy";
@@ -26,10 +26,10 @@ export default function ReadingPage({ label, sections, ...props }: ReadingPagePr
 
   return (
     <SectionPage {...props} sidebar={index}>
-      <div className={sectionList}>
+      <div className="max-w-[66ch] divide-y border-b">
         {sections.map(({ id, title, content }) => (
-          <section key={id} id={id} className={`${sectionRow} scroll-mt-28`}>
-            <h2 className={sectionHeading}>{title}</h2>
+          <section key={id} id={id} className="grid gap-4 py-9 first:pt-0 md:py-10 scroll-mt-28">
+            <h2 className="text-3xl font-normal tracking-tight text-foreground">{title}</h2>
             <div className="space-y-4 [&_a]:border-b [&_a]:border-neutral-300 [&_li]:pl-2 [&_ol]:list-decimal [&_ol]:space-y-2 [&_ol]:pl-5 [&_strong]:font-medium [&_strong]:text-foreground">
               {content}
             </div>
