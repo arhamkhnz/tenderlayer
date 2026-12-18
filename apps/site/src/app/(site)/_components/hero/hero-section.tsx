@@ -9,11 +9,11 @@ export default function HeroSection() {
     <section
       id="workspace-title"
       aria-labelledby="hero-title"
-      className="mx-auto flex max-w-308 scroll-mt-24 flex-col items-center px-6 pt-16 text-center sm:pt-20 md:px-10"
+      className="mx-auto flex max-w-308 scroll-mt-24 flex-col items-center px-6 pt-16 text-center max-[360px]:pt-10 sm:pt-20 md:px-10"
     >
       <h1
         id="hero-title"
-        className="max-w-3xl text-balance font-sans text-[2.75rem] leading-[1.08] font-light tracking-[-0.045em] font-features-['ss02','ss03'] sm:text-6xl lg:text-[4rem]"
+        className="max-w-3xl text-balance font-sans text-[2.75rem] leading-[1.08] font-light tracking-[-0.045em] font-features-['ss02','ss03'] max-[360px]:text-4xl sm:text-6xl lg:text-[4rem]"
       >
         The tender management software we always wanted.
       </h1>
