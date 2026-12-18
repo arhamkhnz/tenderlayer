@@ -13,13 +13,30 @@ type GitHubRelease = {
   assets: { name: string; state: string; browser_download_url: string }[];
 };
 
+function fetchReleases(path: "/latest" | "?per_page=10") {
+  return fetch(`https://api.github.com/repos/arhamkhnz/tenderlayer/releases${path}`, {
+    headers: { "User-Agent": "TenderLayer-site" },
+    next: { revalidate: 3600 },
+    signal: AbortSignal.timeout(5_000),
+  });
+}
+
+export async function getLatestRelease(): Promise<GitHubRelease | null> {
+  try {
+    const response = await fetchReleases("/latest");
+    if (!response.ok) return null;
+
+    const release: GitHubRelease = await response.json();
+    if (release.draft || release.prerelease || !Number.isFinite(Date.parse(release.published_at))) return null;
+    return release;
+  } catch {
+    return null;
+  }
+}
+
 export const getPublishedReleases = cache(async (): Promise<GitHubRelease[]> => {
   try {
-    const response = await fetch("https://api.github.com/repos/arhamkhnz/tenderlayer/releases?per_page=10", {
-      headers: { "User-Agent": "TenderLayer-site" },
-      next: { revalidate: 3600 },
-      signal: AbortSignal.timeout(5_000),
-    });
+    const response = await fetchReleases("?per_page=10");
     if (!response.ok) return [];
 
     const releases: GitHubRelease[] = await response.json();

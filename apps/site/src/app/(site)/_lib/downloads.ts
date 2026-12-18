@@ -1,6 +1,6 @@
 import { cache } from "react";
 
-import { archiveUrl, getPublishedReleases } from "./github";
+import { archiveUrl, getLatestRelease } from "./github";
 
 export type Download = {
   label: string;
@@ -16,9 +16,8 @@ const builds = [
 ] as const;
 
 export const getDesktopRelease = cache(async () => {
-  const releases = await getPublishedReleases();
-  const release = releases.find(({ tag_name, prerelease }) => !prerelease && /^v\d+\.\d+\.\d+/.test(tag_name));
-  if (!release) return null;
+  const release = await getLatestRelease();
+  if (!release || !/^v\d+\.\d+\.\d+/.test(release.tag_name)) return null;
 
   const tag = release.tag_name;
   const version = tag.slice(1);
