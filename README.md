@@ -66,3 +66,26 @@ To work on the website, run `npm run dev:site`. See the [desktop guide](apps/des
 ## Contributing
 
 Bug reports, feedback, and pull requests are welcome. For larger changes, open an issue first so we can discuss the approach. Keep pull requests focused and explain what changed and how you checked it.
+
+### Commit messages
+
+We use commit subjects in GitHub release notes and the website changelog. Write a short [Conventional Commit](https://www.conventionalcommits.org/en/v1.0.0/) that tells someone using TenderLayer what changed. Use the same format for a pull request title if you plan to squash it.
+
+```text
+feat(desktop): export payroll records as a CSV file
+fix(desktop): keep invoice filters when switching tabs
+perf(desktop): open large contracts faster
+chore(deps): update Electron to 45.8.2
+```
+
+Keep unrelated changes in separate commits. Use the body for technical context. The release workflow groups features, fixes, performance changes, refactors and maintenance. It skips merges, version bumps, website-only changes and commits scoped to `site`, `ci` or `docs`.
+
+### Release notes
+
+The publish workflow generates notes from commits since the nearest published release tag in the branch history. Regular releases include changes previously shipped only in prereleases. To introduce a new draft with a short summary, supply the optional summary when manually publishing the current desktop version from `main`.
+
+```sh
+gh workflow run manual-release.yml --ref main -f summary="This release makes it easier to review unpaid invoices."
+```
+
+This command starts a real release. Automatic version-bump releases need no summary. Reruns preserve the notes on an existing draft.
