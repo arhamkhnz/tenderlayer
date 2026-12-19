@@ -28,6 +28,7 @@ export default function HeroSection() {
         <Image
           src="/hero-sky-halftone.webp"
           loading="eager"
+          fetchPriority="high"
           alt=""
           fill
           className="pointer-events-none -z-10 object-cover object-center mask-[linear-gradient(to_bottom,transparent_0%,transparent_6%,rgb(0_0_0/0.04)_13%,rgb(0_0_0/0.24)_22%,rgb(0_0_0/0.58)_31%,rgb(0_0_0/0.88)_42%,black_52%)]"
