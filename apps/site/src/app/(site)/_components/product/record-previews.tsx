@@ -13,17 +13,7 @@ import {
 import { cn } from "cn";
 
 import { Badge } from "@tenderlayer/ui/components/badge";
-import { Button } from "@tenderlayer/ui/components/button";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableFooter,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@tenderlayer/ui/components/table";
-import { Tabs, TabsList, TabsTrigger } from "@tenderlayer/ui/components/tabs";
+import { buttonVariants } from "@tenderlayer/ui/components/button";
 import { getAvatarColors } from "@tenderlayer/ui/lib/avatar-colors";
 import { getInitials } from "@tenderlayer/ui/lib/utils";
 
@@ -44,38 +34,34 @@ export function ContractPreview() {
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-4 p-4">
-        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
+        <div className="flex min-w-0 flex-wrap items-end gap-x-3 gap-y-2">
           <div className="text-3xl leading-tight tracking-tighter">Railway signaling maintenance</div>
-          <Badge variant="secondary" className="rounded-md bg-emerald-100 px-1.5 font-450 text-emerald-800">
+          <Badge variant="secondary" className="mb-0.5 rounded-md bg-emerald-100 px-1.5 font-450 text-emerald-800">
             Active
           </Badge>
         </div>
         <div className="hidden items-center gap-2 @min-[43rem]:flex">
-          <Button size="sm">
+          <span className={cn(buttonVariants({ size: "sm" }))}>
             <PenLineIcon data-icon="inline-start" />
             Edit contract
-          </Button>
-          <Button variant="outline" size="sm">
+          </span>
+          <span className={cn(buttonVariants({ variant: "outline", size: "sm" }))}>
             <ArrowLeftIcon data-icon="inline-start" />
             Back
-          </Button>
+          </span>
         </div>
       </div>
-      <Tabs defaultValue="overview" className="overflow-hidden border-b border-border/60 ps-0.75 pe-4 pb-0.5">
-        <TabsList variant="line" aria-label="Contract sections" className="h-10! px-0 *:data-[slot=tabs-trigger]:px-3">
-          <TabsTrigger value="overview">Overview</TabsTrigger>
-          <TabsTrigger value="employees">Employees</TabsTrigger>
-          <TabsTrigger value="invoices" className="hidden @xs:inline-flex">
-            Invoices
-          </TabsTrigger>
-          <TabsTrigger value="purchases" className="hidden @md:inline-flex">
-            Purchases
-          </TabsTrigger>
-          <TabsTrigger value="payroll" className="hidden @lg:inline-flex">
-            Payroll
-          </TabsTrigger>
-        </TabsList>
-      </Tabs>
+      <div className="overflow-hidden border-b border-border/60 ps-0.75 pe-4 pb-0.5">
+        <div className="flex h-10 w-fit items-center gap-1 py-0.75 text-sm font-medium whitespace-nowrap text-foreground/60 *:h-[calc(100%-1px)] *:flex-1 *:items-center *:justify-center *:border *:border-transparent *:px-3">
+          <span className="relative inline-flex text-foreground after:absolute after:inset-x-0 after:-bottom-1.25 after:h-0.5 after:bg-foreground">
+            Overview
+          </span>
+          <span className="inline-flex">Employees</span>
+          <span className="hidden @xs:inline-flex">Invoices</span>
+          <span className="hidden @md:inline-flex">Purchases</span>
+          <span className="hidden @lg:inline-flex">Payroll</span>
+        </div>
+      </div>
       <dl className="max-w-2xl px-4 pt-1 pb-4">
         {contractFields.map(([label, value]) => (
           <div
@@ -87,14 +73,9 @@ export function ContractPreview() {
               {label === "GeM reference" ? (
                 <span className="inline-flex items-center gap-1">
                   <code className="font-mono">{value}</code>
-                  <Button
-                    variant="ghost"
-                    size="icon-xs"
-                    className="text-muted-foreground"
-                    aria-label="Copy GeM reference"
-                  >
+                  <span className={cn(buttonVariants({ variant: "ghost", size: "icon-xs" }), "text-muted-foreground")}>
                     <CopyIcon />
-                  </Button>
+                  </span>
                 </span>
               ) : (
                 value
@@ -195,79 +176,91 @@ export function PayrollPreview() {
             Pay date {payrollEnd.getUTCDate()} {period}
           </p>
         </div>
-        <Button size="sm" className="hidden @lg:inline-flex">
+        <span className={cn(buttonVariants({ size: "sm" }), "hidden @lg:inline-flex")}>
           <DownloadIcon data-icon="inline-start" />
           Export register
-        </Button>
+        </span>
       </div>
-      <Table className="border-y border-border/60 [&_tr]:border-border/60">
-        <TableHeader>
-          <TableRow className="*:h-10 *:border-r *:border-border/50 *:font-normal *:text-muted-foreground *:last:border-r-0 @2xl:*:px-4.5">
-            <TableHead>
-              <span className="grid items-center gap-x-2.5 @xs:grid-cols-[1.125rem_1fr]">
-                <UserIcon className="hidden size-3.5 justify-self-center @xs:block" />
-                Employee
-              </span>
-            </TableHead>
-            <TableHead className="hidden text-right @lg:table-cell">Gross</TableHead>
-            <TableHead className="hidden text-right @lg:table-cell">Deductions</TableHead>
-            <TableHead>
-              <span className="flex items-center justify-end gap-2">
-                <IndianRupeeIcon className="size-3.5" />
-                Net pay
-              </span>
-            </TableHead>
-            <TableHead className="hidden @sm:table-cell">
-              <span className="flex items-center gap-2">
-                <TagIcon className="size-3.5" />
-                Status
-              </span>
-            </TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {payroll.map(({ employee, gross, deductions, status }) => (
-            <TableRow
-              key={employee}
-              className="*:h-14 *:border-r *:border-border/50 *:tabular-nums *:last:border-r-0 @lg:*:h-11 @2xl:*:px-4.5"
-            >
-              <TableCell>
-                <div className="grid items-center gap-x-2.5 @xs:grid-cols-[1.125rem_1fr]">
-                  <EmployeeAvatar name={employee} />
-                  <span className="font-450 whitespace-normal">{employee}</span>
-                  <div className="mt-0.5 text-xs whitespace-normal text-muted-foreground @xs:col-start-2 @lg:hidden">
-                    {rupees.format(gross)} − {rupees.format(deductions)}
-                  </div>
-                </div>
-              </TableCell>
-              <TableCell className="hidden text-right @lg:table-cell">{rupees.format(gross)}</TableCell>
-              <TableCell className="hidden text-right @lg:table-cell">{rupees.format(deductions)}</TableCell>
-              <TableCell className="text-right">
-                <div className="font-medium">{rupees.format(gross - deductions)}</div>
-                <span className="mt-1 block @sm:hidden">
-                  <FinanceStatus status={status} />
+      <div className="relative w-full overflow-x-auto">
+        <table className="w-full caption-bottom text-sm border-y border-border/60 [&_tr]:border-border/60">
+          <thead className="[&_tr]:border-b">
+            <tr className="border-b transition-colors hover:bg-muted/50 *:h-10 *:border-r *:border-border/50 *:font-normal *:text-muted-foreground *:last:border-r-0 @2xl:*:px-4.5">
+              <th className="px-2 text-left align-middle whitespace-nowrap">
+                <span className="grid items-center gap-x-2.5 @xs:grid-cols-[1.125rem_1fr]">
+                  <UserIcon className="hidden size-3.5 justify-self-center @xs:block" />
+                  Employee
                 </span>
-              </TableCell>
-              <TableCell className="hidden @sm:table-cell">
-                <FinanceStatus status={status} />
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-        <TableFooter>
-          <TableRow className="*:h-11 *:tabular-nums @2xl:*:px-4.5">
-            <TableCell>
-              <div className="flex items-baseline gap-2">
-                Total <span className="font-mono text-muted-foreground">[{payroll.length}]</span>
-              </div>
-            </TableCell>
-            <TableCell className="hidden text-right @lg:table-cell">{rupees.format(totalGross)}</TableCell>
-            <TableCell className="hidden text-right @lg:table-cell">{rupees.format(totalDeductions)}</TableCell>
-            <TableCell className="text-right">{rupees.format(totalGross - totalDeductions)}</TableCell>
-            <TableCell className="hidden @sm:table-cell" />
-          </TableRow>
-        </TableFooter>
-      </Table>
+              </th>
+              <th className="px-2 align-middle whitespace-nowrap hidden text-right @lg:table-cell">Gross</th>
+              <th className="px-2 align-middle whitespace-nowrap hidden text-right @lg:table-cell">Deductions</th>
+              <th className="px-2 text-left align-middle whitespace-nowrap">
+                <span className="flex items-center justify-end gap-2">
+                  <IndianRupeeIcon className="size-3.5" />
+                  Net pay
+                </span>
+              </th>
+              <th className="px-2 text-left align-middle whitespace-nowrap hidden @sm:table-cell">
+                <span className="flex items-center gap-2">
+                  <TagIcon className="size-3.5" />
+                  Status
+                </span>
+              </th>
+            </tr>
+          </thead>
+          <tbody className="[&_tr:last-child]:border-0">
+            {payroll.map(({ employee, gross, deductions, status }) => (
+              <tr
+                key={employee}
+                className="border-b transition-colors hover:bg-muted/50 *:h-14 *:border-r *:border-border/50 *:tabular-nums *:last:border-r-0 @lg:*:h-11 @2xl:*:px-4.5"
+              >
+                <td className="p-2 align-middle whitespace-nowrap">
+                  <div className="grid items-center gap-x-2.5 @xs:grid-cols-[1.125rem_1fr]">
+                    <EmployeeAvatar name={employee} />
+                    <span className="font-450 whitespace-normal">{employee}</span>
+                    <div className="mt-0.5 text-xs whitespace-normal text-muted-foreground @xs:col-start-2 @lg:hidden">
+                      {rupees.format(gross)} − {rupees.format(deductions)}
+                    </div>
+                  </div>
+                </td>
+                <td className="p-2 align-middle whitespace-nowrap hidden text-right @lg:table-cell">
+                  {rupees.format(gross)}
+                </td>
+                <td className="p-2 align-middle whitespace-nowrap hidden text-right @lg:table-cell">
+                  {rupees.format(deductions)}
+                </td>
+                <td className="p-2 align-middle whitespace-nowrap text-right">
+                  <div className="font-medium">{rupees.format(gross - deductions)}</div>
+                  <span className="mt-1 block @sm:hidden">
+                    <FinanceStatus status={status} />
+                  </span>
+                </td>
+                <td className="p-2 align-middle whitespace-nowrap hidden @sm:table-cell">
+                  <FinanceStatus status={status} />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+          <tfoot className="border-t bg-muted/50 font-medium [&>tr]:last:border-b-0">
+            <tr className="border-b transition-colors hover:bg-muted/50 *:h-11 *:tabular-nums @2xl:*:px-4.5">
+              <td className="p-2 align-middle whitespace-nowrap">
+                <div className="flex items-baseline gap-2">
+                  Total <span className="font-mono text-muted-foreground">[{payroll.length}]</span>
+                </div>
+              </td>
+              <td className="p-2 align-middle whitespace-nowrap hidden text-right @lg:table-cell">
+                {rupees.format(totalGross)}
+              </td>
+              <td className="p-2 align-middle whitespace-nowrap hidden text-right @lg:table-cell">
+                {rupees.format(totalDeductions)}
+              </td>
+              <td className="p-2 align-middle whitespace-nowrap text-right">
+                {rupees.format(totalGross - totalDeductions)}
+              </td>
+              <td className="p-2 align-middle whitespace-nowrap hidden @sm:table-cell" />
+            </tr>
+          </tfoot>
+        </table>
+      </div>
     </div>
   );
 }
@@ -290,57 +283,66 @@ export function InvoicePreview() {
           </div>
           <p className="text-sm text-muted-foreground">Prepare and track invoices raised against awarded contracts.</p>
         </div>
-        <Button size="sm" className="hidden @lg:inline-flex">
+        <span className={cn(buttonVariants({ size: "sm" }), "hidden @lg:inline-flex")}>
           <ReceiptIcon data-icon="inline-start" />
           New invoice
-        </Button>
+        </span>
       </div>
-      <Table className="border-y border-border/60 [&_tr]:border-border/60">
-        <TableHeader>
-          <TableRow className="*:h-10 *:border-r *:border-border/50 *:font-normal *:text-muted-foreground *:last:border-r-0 @lg:*:px-4.5">
-            <TableHead>
-              <span className="flex items-center gap-2">
-                <HashIcon className="size-3.5" />
-                Invoice
-              </span>
-            </TableHead>
-            <TableHead className="hidden @lg:table-cell">
-              <span className="flex items-center gap-2">
-                <CalendarIcon className="size-3.5" />
-                Due
-              </span>
-            </TableHead>
-            <TableHead className="hidden @xs:table-cell">
-              <span className="flex items-center justify-end gap-2">
-                <IndianRupeeIcon className="size-3.5" />
-                Amount
-              </span>
-            </TableHead>
-            <TableHead>
-              <span className="flex items-center gap-2">
-                <TagIcon className="size-3.5" />
-                Status
-              </span>
-            </TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {invoices.map(({ invoice, due, amount, status }) => (
-            <TableRow key={invoice} className="*:h-12 *:border-r *:border-border/50 *:last:border-r-0 @lg:*:px-4.5">
-              <TableCell>
-                <span className="font-mono">{invoice}</span>
-                <span className="block text-xs text-muted-foreground @lg:hidden">Due {due}</span>
-                <span className="block text-xs tabular-nums @xs:hidden">{amount}</span>
-              </TableCell>
-              <TableCell className="hidden text-muted-foreground tabular-nums @lg:table-cell">{due}</TableCell>
-              <TableCell className="hidden text-right tabular-nums @xs:table-cell">{amount}</TableCell>
-              <TableCell>
-                <FinanceStatus status={status} />
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+      <div className="relative w-full overflow-x-auto">
+        <table className="w-full caption-bottom text-sm border-y border-border/60 [&_tr]:border-border/60">
+          <thead className="[&_tr]:border-b">
+            <tr className="border-b transition-colors hover:bg-muted/50 *:h-10 *:border-r *:border-border/50 *:font-normal *:text-muted-foreground *:last:border-r-0 @lg:*:px-4.5">
+              <th className="px-2 text-left align-middle whitespace-nowrap">
+                <span className="flex items-center gap-2">
+                  <HashIcon className="size-3.5" />
+                  Invoice
+                </span>
+              </th>
+              <th className="px-2 text-left align-middle whitespace-nowrap hidden @lg:table-cell">
+                <span className="flex items-center gap-2">
+                  <CalendarIcon className="size-3.5" />
+                  Due
+                </span>
+              </th>
+              <th className="px-2 text-left align-middle whitespace-nowrap hidden @xs:table-cell">
+                <span className="flex items-center justify-end gap-2">
+                  <IndianRupeeIcon className="size-3.5" />
+                  Amount
+                </span>
+              </th>
+              <th className="px-2 text-left align-middle whitespace-nowrap">
+                <span className="flex items-center gap-2">
+                  <TagIcon className="size-3.5" />
+                  Status
+                </span>
+              </th>
+            </tr>
+          </thead>
+          <tbody className="[&_tr:last-child]:border-0">
+            {invoices.map(({ invoice, due, amount, status }) => (
+              <tr
+                key={invoice}
+                className="border-b transition-colors hover:bg-muted/50 *:h-12 *:border-r *:border-border/50 *:last:border-r-0 @lg:*:px-4.5"
+              >
+                <td className="p-2 align-middle whitespace-nowrap">
+                  <span className="font-mono">{invoice}</span>
+                  <span className="block text-xs text-muted-foreground @lg:hidden">Due {due}</span>
+                  <span className="block text-xs tabular-nums @xs:hidden">{amount}</span>
+                </td>
+                <td className="p-2 align-middle whitespace-nowrap hidden text-muted-foreground tabular-nums @lg:table-cell">
+                  {due}
+                </td>
+                <td className="p-2 align-middle whitespace-nowrap hidden text-right tabular-nums @xs:table-cell">
+                  {amount}
+                </td>
+                <td className="p-2 align-middle whitespace-nowrap">
+                  <FinanceStatus status={status} />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
