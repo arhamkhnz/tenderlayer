@@ -184,22 +184,22 @@ export function PayrollPreview() {
       <div className="relative w-full overflow-x-auto">
         <table className="w-full caption-bottom text-sm border-y border-border/60 [&_tr]:border-border/60">
           <thead className="[&_tr]:border-b">
-            <tr className="border-b transition-colors hover:bg-muted/50 *:h-10 *:border-r *:border-border/50 *:font-normal *:text-muted-foreground *:last:border-r-0 @2xl:*:px-4.5">
-              <th className="px-2 text-left align-middle whitespace-nowrap">
+            <tr className="border-b transition-colors hover:bg-muted/50 *:h-10 *:px-2 *:align-middle *:whitespace-nowrap *:border-r *:border-border/50 *:font-normal *:text-muted-foreground *:last:border-r-0 @2xl:*:px-4.5">
+              <th className="text-left">
                 <span className="grid items-center gap-x-2.5 @xs:grid-cols-[1.125rem_1fr]">
                   <UserIcon className="hidden size-3.5 justify-self-center @xs:block" />
                   Employee
                 </span>
               </th>
-              <th className="px-2 align-middle whitespace-nowrap hidden text-right @lg:table-cell">Gross</th>
-              <th className="px-2 align-middle whitespace-nowrap hidden text-right @lg:table-cell">Deductions</th>
-              <th className="px-2 text-left align-middle whitespace-nowrap">
+              <th className="hidden text-right @lg:table-cell">Gross</th>
+              <th className="hidden text-right @lg:table-cell">Deductions</th>
+              <th className="text-left">
                 <span className="flex items-center justify-end gap-2">
                   <IndianRupeeIcon className="size-3.5" />
                   Net pay
                 </span>
               </th>
-              <th className="px-2 text-left align-middle whitespace-nowrap hidden @sm:table-cell">
+              <th className="text-left hidden @sm:table-cell">
                 <span className="flex items-center gap-2">
                   <TagIcon className="size-3.5" />
                   Status
@@ -211,9 +211,9 @@ export function PayrollPreview() {
             {payroll.map(({ employee, gross, deductions, status }) => (
               <tr
                 key={employee}
-                className="border-b transition-colors hover:bg-muted/50 *:h-14 *:border-r *:border-border/50 *:tabular-nums *:last:border-r-0 @lg:*:h-11 @2xl:*:px-4.5"
+                className="border-b transition-colors hover:bg-muted/50 *:h-14 *:p-2 *:align-middle *:whitespace-nowrap *:border-r *:border-border/50 *:tabular-nums *:last:border-r-0 @lg:*:h-11 @2xl:*:px-4.5"
               >
-                <td className="p-2 align-middle whitespace-nowrap">
+                <td>
                   <div className="grid items-center gap-x-2.5 @xs:grid-cols-[1.125rem_1fr]">
                     <EmployeeAvatar name={employee} />
                     <span className="font-450 whitespace-normal">{employee}</span>
@@ -222,41 +222,31 @@ export function PayrollPreview() {
                     </div>
                   </div>
                 </td>
-                <td className="p-2 align-middle whitespace-nowrap hidden text-right @lg:table-cell">
-                  {rupees.format(gross)}
-                </td>
-                <td className="p-2 align-middle whitespace-nowrap hidden text-right @lg:table-cell">
-                  {rupees.format(deductions)}
-                </td>
-                <td className="p-2 align-middle whitespace-nowrap text-right">
+                <td className="hidden text-right @lg:table-cell">{rupees.format(gross)}</td>
+                <td className="hidden text-right @lg:table-cell">{rupees.format(deductions)}</td>
+                <td className="text-right">
                   <div className="font-medium">{rupees.format(gross - deductions)}</div>
                   <span className="mt-1 block @sm:hidden">
                     <FinanceStatus status={status} />
                   </span>
                 </td>
-                <td className="p-2 align-middle whitespace-nowrap hidden @sm:table-cell">
+                <td className="hidden @sm:table-cell">
                   <FinanceStatus status={status} />
                 </td>
               </tr>
             ))}
           </tbody>
           <tfoot className="border-t bg-muted/50 font-medium [&>tr]:last:border-b-0">
-            <tr className="border-b transition-colors hover:bg-muted/50 *:h-11 *:tabular-nums @2xl:*:px-4.5">
-              <td className="p-2 align-middle whitespace-nowrap">
+            <tr className="border-b transition-colors hover:bg-muted/50 *:h-11 *:p-2 *:align-middle *:whitespace-nowrap *:tabular-nums @2xl:*:px-4.5">
+              <td>
                 <div className="flex items-baseline gap-2">
                   Total <span className="font-mono text-muted-foreground">[{payroll.length}]</span>
                 </div>
               </td>
-              <td className="p-2 align-middle whitespace-nowrap hidden text-right @lg:table-cell">
-                {rupees.format(totalGross)}
-              </td>
-              <td className="p-2 align-middle whitespace-nowrap hidden text-right @lg:table-cell">
-                {rupees.format(totalDeductions)}
-              </td>
-              <td className="p-2 align-middle whitespace-nowrap text-right">
-                {rupees.format(totalGross - totalDeductions)}
-              </td>
-              <td className="p-2 align-middle whitespace-nowrap hidden @sm:table-cell" />
+              <td className="hidden text-right @lg:table-cell">{rupees.format(totalGross)}</td>
+              <td className="hidden text-right @lg:table-cell">{rupees.format(totalDeductions)}</td>
+              <td className="text-right">{rupees.format(totalGross - totalDeductions)}</td>
+              <td className="hidden @sm:table-cell" />
             </tr>
           </tfoot>
         </table>
@@ -291,26 +281,26 @@ export function InvoicePreview() {
       <div className="relative w-full overflow-x-auto">
         <table className="w-full caption-bottom text-sm border-y border-border/60 [&_tr]:border-border/60">
           <thead className="[&_tr]:border-b">
-            <tr className="border-b transition-colors hover:bg-muted/50 *:h-10 *:border-r *:border-border/50 *:font-normal *:text-muted-foreground *:last:border-r-0 @lg:*:px-4.5">
-              <th className="px-2 text-left align-middle whitespace-nowrap">
+            <tr className="border-b transition-colors hover:bg-muted/50 *:h-10 *:px-2 *:align-middle *:whitespace-nowrap *:text-left *:border-r *:border-border/50 *:font-normal *:text-muted-foreground *:last:border-r-0 @lg:*:px-4.5">
+              <th>
                 <span className="flex items-center gap-2">
                   <HashIcon className="size-3.5" />
                   Invoice
                 </span>
               </th>
-              <th className="px-2 text-left align-middle whitespace-nowrap hidden @lg:table-cell">
+              <th className="hidden @lg:table-cell">
                 <span className="flex items-center gap-2">
                   <CalendarIcon className="size-3.5" />
                   Due
                 </span>
               </th>
-              <th className="px-2 text-left align-middle whitespace-nowrap hidden @xs:table-cell">
+              <th className="hidden @xs:table-cell">
                 <span className="flex items-center justify-end gap-2">
                   <IndianRupeeIcon className="size-3.5" />
                   Amount
                 </span>
               </th>
-              <th className="px-2 text-left align-middle whitespace-nowrap">
+              <th>
                 <span className="flex items-center gap-2">
                   <TagIcon className="size-3.5" />
                   Status
@@ -322,20 +312,16 @@ export function InvoicePreview() {
             {invoices.map(({ invoice, due, amount, status }) => (
               <tr
                 key={invoice}
-                className="border-b transition-colors hover:bg-muted/50 *:h-12 *:border-r *:border-border/50 *:last:border-r-0 @lg:*:px-4.5"
+                className="border-b transition-colors hover:bg-muted/50 *:h-12 *:p-2 *:align-middle *:whitespace-nowrap *:border-r *:border-border/50 *:last:border-r-0 @lg:*:px-4.5"
               >
-                <td className="p-2 align-middle whitespace-nowrap">
+                <td>
                   <span className="font-mono">{invoice}</span>
                   <span className="block text-xs text-muted-foreground @lg:hidden">Due {due}</span>
                   <span className="block text-xs tabular-nums @xs:hidden">{amount}</span>
                 </td>
-                <td className="p-2 align-middle whitespace-nowrap hidden text-muted-foreground tabular-nums @lg:table-cell">
-                  {due}
-                </td>
-                <td className="p-2 align-middle whitespace-nowrap hidden text-right tabular-nums @xs:table-cell">
-                  {amount}
-                </td>
-                <td className="p-2 align-middle whitespace-nowrap">
+                <td className="hidden text-muted-foreground tabular-nums @lg:table-cell">{due}</td>
+                <td className="hidden text-right tabular-nums @xs:table-cell">{amount}</td>
+                <td>
                   <FinanceStatus status={status} />
                 </td>
               </tr>
