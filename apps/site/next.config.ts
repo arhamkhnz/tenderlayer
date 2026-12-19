@@ -8,6 +8,9 @@ const nextConfig: NextConfig = {
   reactCompiler: true,
   turbopack: {
     rules: {
+      "*.css": {
+        loaders: ["@tailwindcss/turbopack"],
+      },
       "*.svg": {
         condition: { query: "?raw" },
         loaders: [fileURLToPath(new URL("./loaders/svg-source.cjs", import.meta.url))],

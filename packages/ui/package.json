@@ -6,7 +6,6 @@
   "exports": {
     "./assets/*": "./src/assets/*",
     "./globals.css": "./src/styles/globals.css",
-    "./postcss.config": "./postcss.config.mjs",
     "./components/*": "./src/components/*.tsx",
     "./hooks/*": "./src/hooks/*.ts",
     "./lib/*": "./src/lib/*.ts"
@@ -17,7 +16,6 @@
     "check-types": "tsc --noEmit"
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
