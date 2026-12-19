@@ -11,8 +11,6 @@ import {
   socialMetadata,
 } from "./_lib/product-metadata";
 
-import "@tenderlayer/ui/globals.css";
-
 import "./site.css";
 
 export const metadata: Metadata = {

@@ -1,4 +1,4 @@
-@reference "@tenderlayer/ui/globals.css";
+@import "@tenderlayer/ui/globals.css";
 
 @layer components {
   .home-heading {
