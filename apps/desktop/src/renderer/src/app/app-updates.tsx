@@ -144,8 +144,10 @@ export function AppUpdatesProvider({ children }: { children: ReactNode }) {
     };
   }, [state, open]);
 
+  const readyVersion = state?.readyVersion ?? undefined;
   const updaterStatus = state?.status ?? "disabled";
-  const status = checkPending && ["idle", "error", "available"].includes(updaterStatus) ? "checking" : updaterStatus;
+  const status =
+    checkPending && ["idle", "error", "available", "downloaded"].includes(updaterStatus) ? "checking" : updaterStatus;
   const busy = status === "checking" || status === "downloading" || status === "installing";
 
   function changeOpen(nextOpen: boolean) {
@@ -159,21 +161,13 @@ export function AppUpdatesProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  async function act() {
+  async function act(installVersion?: string) {
     setRequestError(false);
     try {
-      let next: UpdateState;
-      switch (status) {
-        case "available":
-          next = await window.electronAPI.updates.download();
-          break;
-        case "downloaded":
-          next = await window.electronAPI.updates.install();
-          break;
-        default:
-          next = await window.electronAPI.updates.check();
-      }
-      receive(next);
+      const updates = window.electronAPI.updates;
+      if (installVersion) receive(await updates.install(installVersion));
+      else if (status === "available") receive(await updates.download());
+      else receive(await updates.check());
     } catch {
       setRequestError(true);
     }
@@ -181,7 +175,7 @@ export function AppUpdatesProvider({ children }: { children: ReactNode }) {
 
   async function checkFromMenu() {
     changeOpen(true);
-    setCheckPending(Boolean(state && ["idle", "error", "available", "checking"].includes(state.status)));
+    setCheckPending(Boolean(state && ["idle", "error", "available", "checking", "downloaded"].includes(state.status)));
     try {
       receive(await window.electronAPI.updates.check());
     } catch {
@@ -214,6 +208,14 @@ export function AppUpdatesProvider({ children }: { children: ReactNode }) {
                   {status === "checking" && !requestError && <Spinner aria-hidden="true" />}
                   {requestError ? "Couldn’t contact the updater. Please try again." : updateMessage(state, status)}
                 </p>
+                {status === "available" && readyVersion && (
+                  <div className="flex flex-col items-start gap-2">
+                    <p>Version {readyVersion} is already downloaded. Save your work before restarting.</p>
+                    <Button variant="outline" size="sm" onClick={() => void act(readyVersion)}>
+                      Install {readyVersion} instead
+                    </Button>
+                  </div>
+                )}
                 {status === "downloading" && (
                   <div className="mt-2 flex items-center gap-3 text-blue-600 dark:text-blue-400">
                     <progress
@@ -232,7 +234,7 @@ export function AppUpdatesProvider({ children }: { children: ReactNode }) {
                 {requestError ? "Close" : (dismissLabels[status] ?? "Close")}
               </AlertDialogCancel>
               {((status !== "disabled" && status !== "idle" && status !== "checking") || requestError) && (
-                <Button disabled={busy} onClick={() => void act()}>
+                <Button disabled={busy} onClick={() => void act(status === "downloaded" ? readyVersion : undefined)}>
                   {actionLabels[status]}
                 </Button>
               )}

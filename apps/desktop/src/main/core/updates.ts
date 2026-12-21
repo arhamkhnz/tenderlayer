@@ -2,16 +2,17 @@ import { accessSync, constants, existsSync, statSync } from "node:fs";
 import path from "node:path";
 
 import Store from "electron-store";
-import electronUpdater from "electron-updater";
 import { app, BrowserWindow, ipcMain, powerMonitor } from "electron/main";
+import gt from "semver/functions/gt.js";
 
 import { updateIpcChannels, type UpdateChannel, type UpdateState } from "@shared/contracts/updates";
 
 import { isBackupBusy } from "./backups.js";
 import { assertTrustedSender } from "./ipc-security.js";
+import { createUpdater, selectDownloadCache } from "./update-cache.js";
 
 export function initializeUpdates(disabled = false) {
-  const { autoUpdater } = electronUpdater;
+  const autoUpdater = createUpdater();
   const version = app.getVersion();
   const prerelease = version.split("+")[0]?.split("-")[1]?.split(".")[0];
   const channel: UpdateChannel = prerelease === "alpha" || prerelease === "beta" ? prerelease : "latest";
@@ -36,6 +37,7 @@ export function initializeUpdates(disabled = false) {
     currentVersion: version,
     channel,
     version: null,
+    readyVersion: null,
     percent: 0,
     message: unavailableMessage,
     remindAt: null,
@@ -43,14 +45,19 @@ export function initializeUpdates(disabled = false) {
     checkRequestId: 0,
   };
   const reminders = enabled
-    ? new Store<{ version: string; remindAt: number }>({
+    ? new Store<{ version: string; remindAt: number; alternate: boolean }>({
         name: "update-reminders",
         clearInvalidConfig: true,
-        defaults: { version: "", remindAt: 0 },
-        schema: { version: { type: "string" }, remindAt: { type: "number", minimum: 0 } },
+        defaults: { version: "", remindAt: 0, alternate: false },
+        schema: {
+          version: { type: "string" },
+          remindAt: { type: "number", minimum: 0 },
+          alternate: { type: "boolean" },
+        },
       })
     : null;
   if (reminders && reminders.get("version") === version) reminders.clear();
+  let alternate = reminders?.get("alternate") ?? false;
   let operation: Promise<void> | null = null;
   let downloadedFile: string | null = null;
   let nextCheckRequestId = 0;
@@ -76,10 +83,20 @@ export function initializeUpdates(disabled = false) {
       case "downloading":
         update({
           status: "available",
-          message: "The update couldn’t be downloaded. Check your connection and try again.",
+          percent: 0,
+          message: `Version ${state.version} couldn’t be downloaded. Check your connection and try again.`,
         });
         return;
       default:
+        if (state.readyVersion && hasDownloadedFile()) {
+          update({
+            status: "downloaded",
+            version: state.readyVersion,
+            percent: 100,
+            message: `Couldn’t check for newer updates. Version ${state.readyVersion} is still ready to install.`,
+          });
+          return;
+        }
         update({ status: "error", message: "Couldn’t check for updates. Check your connection and try again later." });
     }
   }
@@ -96,15 +113,16 @@ export function initializeUpdates(disabled = false) {
   }
 
   function recoverMissingDownload() {
-    if (state.status !== "downloaded" && state.status !== "installing") return false;
+    if (!state.readyVersion || state.status === "downloading") return false;
     if (hasDownloadedFile()) return false;
     downloadedFile = null;
     reminders?.clear();
     update({
-      status: "available",
+      status: state.status === "available" ? "available" : "error",
+      readyVersion: null,
       percent: 0,
       remindAt: null,
-      message: "The downloaded update is no longer available. Download it again to continue.",
+      message: "The downloaded update is no longer available. Check for updates or download again to continue.",
     });
     return true;
   }
@@ -115,8 +133,8 @@ export function initializeUpdates(disabled = false) {
       try {
         await action();
       } catch {
-        // The error event can report the same failure before the promise rejects.
-        if (!state.message) fail();
+        // An error after update-downloaded can be cache housekeeping, not a failed install handoff.
+        if (state.status === "checking" || state.status === "downloading") fail();
       }
     })();
     try {
@@ -138,40 +156,74 @@ export function initializeUpdates(disabled = false) {
     if (state.status !== "downloaded" || !state.version) return state;
     if (recoverMissingDownload()) return state;
     const remindAt = Date.now() + 3 * 60 * 60 * 1000;
-    reminders?.set({ version: state.version, remindAt });
+    reminders?.set({ version: state.version, remindAt, alternate });
     update({ remindAt });
     return state;
   }
 
   function download() {
-    if (state.status !== "available" || operation) return Promise.resolve(state);
+    if (state.status !== "available" || operation || !state.version) return Promise.resolve(state);
+    const target = state.version;
     return run(async () => {
-      downloadedFile = null;
+      const cachedVersion = reminders?.get("version");
+      const replacing = Boolean(state.readyVersion || (cachedVersion && cachedVersion !== target));
+      const nextAlternate = replacing ? !alternate : alternate;
       update({ status: "downloading", percent: 0, message: null });
-      await autoUpdater.downloadUpdate();
+      const cache = selectDownloadCache(autoUpdater, nextAlternate);
+      let completedFile: string | undefined;
+      const ready = (info: { downloadedFile: string }) => {
+        completedFile = info.downloadedFile;
+      };
+      autoUpdater.once("update-downloaded", ready);
+      try {
+        await autoUpdater.downloadUpdate();
+      } finally {
+        autoUpdater.removeListener("update-downloaded", ready);
+        if (!completedFile) {
+          cache.restore();
+          fail();
+          recoverMissingDownload();
+        } else {
+          downloadedFile = completedFile;
+          alternate = nextAlternate;
+          const remindAt = cachedVersion === target ? reminders?.get("remindAt") : 0;
+          update({ status: "downloaded", readyVersion: target, percent: 100, remindAt: remindAt || null });
+          reminders?.set({ version: target, remindAt: remindAt ?? 0, alternate });
+          if (replacing) await cache.retire();
+          maybeRemind();
+        }
+      }
     });
   }
 
-  async function check() {
-    if (state.status === "downloading" || state.status === "installing") return state;
-    if (recoverMissingDownload()) return state;
-    if (state.status === "downloaded") return state;
-    const next = await run(() => autoUpdater.checkForUpdates());
-    // Revalidate the cached payload after relaunch if the user downloaded it previously.
+  async function check(checkRequestId = 0) {
+    if (!enabled) return state;
+    if (operation || state.status === "installing" || state.status === "downloading") {
+      if (checkRequestId) update({ checkRequestId });
+      return state;
+    }
+    recoverMissingDownload();
+    const next = await run(async () => {
+      update({ status: "checking", message: null, ...(checkRequestId ? { checkRequestId } : {}) });
+      const result = await autoUpdater.checkForUpdates();
+      const candidate = result?.isUpdateAvailable ? result.updateInfo.version : null;
+      recoverMissingDownload();
+      const { readyVersion } = state;
+      if (readyVersion && (!candidate || !gt(candidate, readyVersion))) {
+        update({ status: "downloaded", version: readyVersion, percent: 100 });
+      } else if (candidate) {
+        update({ status: "available", version: candidate, percent: 0, message: null });
+      } else {
+        update({ status: "idle", version: null, readyVersion: null, percent: 0, message: "You’re up to date." });
+      }
+    });
+    // Only reuse a previously requested download when the feed still points to that exact version.
     if (next.status === "available" && next.version === reminders?.get("version")) return download();
     return next;
   }
 
-  async function checkManually() {
-    if (!enabled) return state;
-    const checkRequestId = ++nextCheckRequestId;
-    // Open native-menu checks in the checking state instead of briefly showing the previous result.
-    if (!operation && ["idle", "error", "available"].includes(state.status)) {
-      update({ checkRequestId, status: "checking", message: null });
-    } else {
-      update({ checkRequestId });
-    }
-    return check();
+  function checkManually() {
+    return check(++nextCheckRequestId);
   }
 
   if (enabled) {
@@ -182,25 +234,14 @@ export function initializeUpdates(disabled = false) {
     // Setting channel enables downgrades upstream. Our app never installs an older version.
     autoUpdater.allowDowngrade = false;
     autoUpdater.logger = null;
-    autoUpdater.on("checking-for-update", () => update({ status: "checking", message: null }));
-    autoUpdater.on("update-not-available", () =>
-      update({ status: "idle", version: null, percent: 0, message: "You’re up to date." }),
-    );
-    autoUpdater.on("update-available", (info) =>
-      update({ status: "available", version: info.version, percent: 0, message: null }),
-    );
     autoUpdater.on("download-progress", (info) => {
       const percent = Number.isFinite(info.percent) ? Math.max(0, Math.min(100, Math.floor(info.percent))) : 0;
       if (percent !== state.percent) update({ percent });
     });
-    autoUpdater.on("update-downloaded", (info) => {
-      downloadedFile = info.downloadedFile;
-      const remindAt = reminders && reminders.get("version") === info.version ? reminders.get("remindAt") : 0;
-      reminders?.set({ version: info.version, remindAt });
-      update({ status: "downloaded", version: info.version, percent: 100, message: null, remindAt: remindAt || null });
-      maybeRemind();
+    // Checks and downloads reject their promises too. Only installation reports errors out of band.
+    autoUpdater.on("error", () => {
+      if (state.status === "installing") fail();
     });
-    autoUpdater.on("error", fail);
 
     const startup = setTimeout(() => void check(), 15_000);
     const interval = setInterval(() => void check(), 60 * 60 * 1000);
@@ -221,7 +262,7 @@ export function initializeUpdates(disabled = false) {
 
   ipcMain.handle(updateIpcChannels.get, (event) => {
     assertTrustedSender(event);
-    if (state.status === "downloaded") recoverMissingDownload();
+    recoverMissingDownload();
     return state;
   });
   ipcMain.handle(updateIpcChannels.check, (event) => {
@@ -244,16 +285,17 @@ export function initializeUpdates(disabled = false) {
     assertTrustedSender(event);
     return defer();
   });
-  ipcMain.handle(updateIpcChannels.install, (event) => {
+  ipcMain.handle(updateIpcChannels.install, (event, requestedVersion: unknown) => {
     assertTrustedSender(event);
-    if (state.status !== "downloaded" || operation) return state;
+    if (operation || (state.status !== "downloaded" && state.status !== "available")) return state;
+    if (!state.readyVersion || requestedVersion !== state.readyVersion) return state;
     if (isBackupBusy()) {
       update({ message: "Finish the backup or restore before installing an update." });
       return state;
     }
     if (recoverMissingDownload()) return state;
     // Restart is explicitly confirmed in the renderer's update dialog.
-    update({ status: "installing", message: null, remindAt: null });
+    update({ status: "installing", version: state.readyVersion, message: null, remindAt: null });
     try {
       autoUpdater.quitAndInstall(false, true);
     } catch {

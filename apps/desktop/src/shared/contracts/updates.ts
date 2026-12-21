@@ -15,6 +15,7 @@ export interface UpdateState {
   currentVersion: string;
   channel: UpdateChannel;
   version: string | null;
+  readyVersion: string | null;
   percent: number;
   message: string | null;
   remindAt: number | null;
@@ -37,7 +38,7 @@ export interface UpdatesApi {
   check: () => Promise<UpdateState>;
   acknowledgeCheck: (requestId: number) => Promise<UpdateState>;
   download: () => Promise<UpdateState>;
-  install: () => Promise<UpdateState>;
+  install: (version: string) => Promise<UpdateState>;
   defer: () => Promise<UpdateState>;
   onChange: (listener: (state: UpdateState) => void) => () => void;
 }

@@ -8,7 +8,7 @@ export const updatesApi = {
   acknowledgeCheck: (requestId) =>
     ipcRenderer.invoke(updateIpcChannels.acknowledgeCheck, requestId) as Promise<UpdateState>,
   download: () => ipcRenderer.invoke(updateIpcChannels.download) as Promise<UpdateState>,
-  install: () => ipcRenderer.invoke(updateIpcChannels.install) as Promise<UpdateState>,
+  install: (version) => ipcRenderer.invoke(updateIpcChannels.install, version) as Promise<UpdateState>,
   defer: () => ipcRenderer.invoke(updateIpcChannels.defer) as Promise<UpdateState>,
   onChange: (listener) => {
     const onChange = (_event: IpcRendererEvent, state: UpdateState) => listener(state);
