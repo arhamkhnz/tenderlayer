@@ -22,7 +22,8 @@ import { buildTime } from "@/lib/build-date";
 // Read-only excerpts of the desktop contract, payroll and invoice screens.
 const contractFields = [
   ["Department", "Indian Railways"],
-  ["GeM reference", "GEM/2026/B/4412081"],
+  ["Contract source", "GeM"],
+  ["Reference number", "GEM/2026/B/4412081"],
   ["Work location", "Delhi"],
   ["Contract value", "₹48,60,000"],
   ["Work order received", "12 Dec 2025"],
@@ -70,7 +71,7 @@ export function ContractPreview() {
           >
             <dt className="text-muted-foreground">{label}</dt>
             <dd className="flex min-w-0 flex-wrap items-baseline gap-x-2">
-              {label === "GeM reference" ? (
+              {label === "Reference number" ? (
                 <span className="inline-flex items-center gap-1">
                   <code className="font-mono">{value}</code>
                   <span className={cn(buttonVariants({ variant: "ghost", size: "icon-xs" }), "text-muted-foreground")}>

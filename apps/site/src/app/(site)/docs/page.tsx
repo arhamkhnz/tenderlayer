@@ -87,6 +87,10 @@ const sections = [
             Enter <strong>Office maintenance</strong> as the title and choose <strong>Public Works</strong>.
           </li>
           <li>
+            Choose the contract source. GeM is selected by default. For State eProcurement, Other portal or Other, you
+            can also enter a source name.
+          </li>
+          <li>
             Set the state to <strong>Maharashtra</strong> and the city to <strong>Mumbai</strong>. You’ll use this
             location when you assign an employee.
           </li>
@@ -95,8 +99,8 @@ const sections = [
           </li>
         </ol>
         <p>
-          You’ll find Office maintenance in <strong>Contracts</strong>. Search by title, department or GeM reference
-          number, or filter by department and status.
+          You’ll find Office maintenance in <strong>Contracts</strong>. Search by title, department, source or reference
+          number. You can also filter by department, source and status.
         </p>
       </>
     ),
@@ -113,12 +117,12 @@ const sections = [
         <p>Before you can save any status other than Draft, check these details.</p>
         <ol>
           <li>Confirm the department, state or union territory, and city or town.</li>
-          <li>Enter the GeM reference number and contract value from your agreement.</li>
+          <li>Enter the reference number from your contract, work order or purchase order and the contract value.</li>
           <li>Set the start date, duration and number of employees required.</li>
         </ol>
         <p>
-          Select <strong>Save changes</strong>. If you don’t have a GeM reference number yet, keep the contract in
-          Draft. You can still assign employees to it.
+          Select <strong>Save changes</strong>. If you don’t have a reference number yet, keep the contract in Draft.
+          You can still assign employees to it.
         </p>
       </>
     ),
