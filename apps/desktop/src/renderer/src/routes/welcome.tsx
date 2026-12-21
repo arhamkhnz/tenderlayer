@@ -1,4 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { HistoryIcon } from "@keyline-icons/react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Controller, useForm } from "react-hook-form";
 
@@ -7,8 +8,8 @@ import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@te
 import { Input } from "@tenderlayer/ui/components/input";
 import { Spinner } from "@tenderlayer/ui/components/spinner";
 
-import { BackupWelcomeButton } from "@/app/app-backups";
 import { UpdateIndicator } from "@/app/app-updates";
+import { useBackups } from "@/app/backups";
 import { createOrganizationSchema, type CreateOrganizationInput } from "@shared/schemas/organizations";
 
 export const Route = createFileRoute("/welcome")({
@@ -17,6 +18,7 @@ export const Route = createFileRoute("/welcome")({
 
 function WelcomePage() {
   const navigate = useNavigate();
+  const { canStart, inspect, message } = useBackups();
   const form = useForm<CreateOrganizationInput>({
     resolver: zodResolver(createOrganizationSchema),
     defaultValues: {
@@ -47,17 +49,27 @@ function WelcomePage() {
   }
 
   return (
-    <main className="relative grid min-h-screen place-items-center overflow-hidden p-4">
+    <main className="relative grid min-h-screen place-items-center px-4 py-[calc(env(titlebar-area-height,46px)+1rem)]">
       <div
-        aria-hidden="true"
-        className="absolute inset-x-0 top-0 z-50 [app-region:drag] [-webkit-app-region:drag]"
-        style={{ height: "env(titlebar-area-height, 3rem)" }}
-      />
-      <div className="absolute top-2 right-4 z-50 [app-region:no-drag] [-webkit-app-region:no-drag]">
-        <UpdateIndicator />
+        className="absolute inset-x-0 top-0 z-50 flex items-center justify-end gap-2 px-4 [app-region:drag] [-webkit-app-region:drag]"
+        style={{ height: "env(titlebar-area-height, 46px)" }}
+      >
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="text-muted-foreground [app-region:no-drag] [-webkit-app-region:no-drag]"
+          disabled={!canStart || form.formState.isSubmitting}
+          title={message ?? undefined}
+          onClick={inspect}
+        >
+          <HistoryIcon aria-hidden="true" data-icon="inline-start" />
+          Restore backup
+        </Button>
+        <UpdateIndicator compact />
       </div>
-      <section aria-labelledby="welcome-title" className="relative flex w-full max-w-md flex-col gap-8 text-foreground">
-        <header className="flex flex-col gap-6">
+      <section aria-labelledby="welcome-title" className="relative flex w-full max-w-md flex-col gap-6 text-foreground">
+        <header className="flex flex-col gap-3">
           <h1 id="welcome-title" className="flex flex-col items-start gap-1">
             <span className="leading-5 text-sm text-muted-foreground">Welcome to</span>
             <span className="brand-wordmark text-4xl leading-none">TenderLayer</span>
@@ -113,7 +125,6 @@ function WelcomePage() {
             </FieldGroup>
           </form>
 
-          <BackupWelcomeButton />
           <p className="text-center text-xs leading-5 text-muted-foreground">
             Your data is stored locally on this device.
           </p>

@@ -11,7 +11,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@tenderlayer/ui/components/alert-dialog";
-import { Button, buttonVariants } from "@tenderlayer/ui/components/button";
+import { Button } from "@tenderlayer/ui/components/button";
 import { DropdownMenuItem } from "@tenderlayer/ui/components/dropdown-menu";
 import { Spinner } from "@tenderlayer/ui/components/spinner";
 
@@ -282,13 +282,5 @@ export function BackupMenuItem() {
       <DatabaseIcon aria-hidden="true" />
       <span>Backup & restore</span>
     </DropdownMenuItem>
-  );
-}
-
-export function BackupWelcomeButton() {
-  return (
-    <Link to="/backups" className={buttonVariants({ variant: "outline" })}>
-      Restore an existing backup
-    </Link>
   );
 }

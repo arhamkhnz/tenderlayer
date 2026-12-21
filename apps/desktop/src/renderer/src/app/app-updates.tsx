@@ -259,7 +259,7 @@ export function CheckForUpdatesMenuItem() {
   );
 }
 
-export function UpdateIndicator() {
+export function UpdateIndicator({ compact = false }: { compact?: boolean }) {
   const updates = useContext(UpdateStateContext);
   const state = updates?.state;
   if (!updates || !state || !["available", "downloading", "downloaded"].includes(state.status)) return null;
@@ -283,7 +283,7 @@ export function UpdateIndicator() {
 
   return (
     <Button
-      size="icon"
+      size={compact ? "icon-xs" : "icon"}
       onClick={updates.show}
       aria-haspopup="dialog"
       aria-expanded={updates.open}
