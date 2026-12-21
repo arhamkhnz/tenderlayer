@@ -24,8 +24,8 @@ const sections = [
           the prompts.
         </p>
         <p>
-          Already have a backup? Choose <strong>Restore an existing backup</strong> on the welcome screen and{" "}
-          <PageLink href="#restore">follow the restore steps</PageLink>. You can skip the setup below.
+          Already have a backup? Select <strong>Restore backup</strong> at the top right of the welcome screen and{" "}
+          <PageLink href="#restore">follow the restore steps</PageLink>. You don’t need to create an organization first.
         </p>
       </>
     ),
@@ -213,26 +213,38 @@ const sections = [
     content: (
       <>
         <p>
-          <strong>Restoring replaces every organization on this installation.</strong> The app doesn’t merge records.
-          Save your work and <PageLink href="#backups">export a fresh backup</PageLink> first.
+          <strong>Restoring replaces all organizations and records on this installation.</strong> TenderLayer doesn’t
+          merge records. If you already have data here, save your work and{" "}
+          <PageLink href="#backups">export a fresh backup</PageLink> first.
         </p>
         <ol>
           <li>
-            On a new installation, select <strong>Restore an existing backup</strong>. From the dashboard, open{" "}
-            <strong>User profile</strong> and select <strong>Backup &amp; restore</strong>.
+            On the welcome screen, select <strong>Restore backup</strong> in the top right. You can restore without
+            creating an organization. From the dashboard, open <strong>User profile</strong>, select{" "}
+            <strong>Backup &amp; restore</strong> and then <strong>Choose file</strong>.
           </li>
           <li>
-            Under <strong>Restore backup</strong>, select <strong>Choose file</strong> and open your backup. Check the
-            file name and creation date. You can still select <strong>Cancel</strong> at this point.
+            In the file picker, open your <code>.tenderlayer-backup</code> file.{" "}
+            <strong>Choosing a file alone doesn’t change your data.</strong>
           </li>
           <li>
-            Select <strong>Restore and restart</strong>. TenderLayer saves a recovery copy of your current data before
-            replacing it. When the app reopens, check your organizations and contracts.
+            While <strong>Checking backup</strong> is displayed, TenderLayer automatically checks the file’s integrity
+            and compatibility. Keep the app open.
+          </li>
+          <li>
+            In the <strong>Restore backup?</strong> dialog, check the file name and creation date and review the
+            replacement warning. Select <strong>Cancel</strong> to stop or <strong>Restore and restart</strong> to
+            confirm.
+          </li>
+          <li>
+            TenderLayer saves a recovery copy of your current data, then restarts and restores the backup. When you see{" "}
+            <strong>Backup restored</strong>, check your organizations and contracts.
           </li>
         </ol>
         <p>
-          <strong>Restored the wrong file?</strong> Select <strong>Show recovery copy</strong> in the confirmation
-          window. Repeat the restore steps with that file to get your previous records back.
+          <strong>Restored the wrong file?</strong> Select <strong>Show recovery copy</strong> in the{" "}
+          <strong>Backup restored</strong> dialog. Repeat the restore steps with that file to get your previous records
+          back.
         </p>
         <p>
           If the backup needs a newer version of TenderLayer, <PageLink href="#updates">update the app</PageLink> and
