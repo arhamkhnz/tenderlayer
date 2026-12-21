@@ -1,5 +1,21 @@
+import { contractSources } from "@shared/contract-sources";
 import { contractStatuses } from "@shared/contract-statuses";
 import type { ContractRecord } from "@shared/contracts/contracts";
+
+const sourceLabels: Record<ContractRecord["source"], string> = {
+  gem: "GeM",
+  cppp: "CPPP",
+  "state-eprocurement": "State eProcurement",
+  "other-portal": "Other portal",
+  direct: "Direct",
+  other: "Other",
+};
+
+export const contractSourceOptions = contractSources.map((value) => ({ value, label: sourceLabels[value] }));
+
+export function formatContractSource({ source, sourceName }: ContractRecord) {
+  return sourceName ? `${sourceLabels[source]} · ${sourceName}` : sourceLabels[source];
+}
 
 export const contractStatusDisplay: Record<ContractRecord["status"], { label: string; className: string }> = {
   draft: { label: "Draft", className: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200" },

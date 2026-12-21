@@ -31,6 +31,7 @@ import { Textarea } from "@tenderlayer/ui/components/textarea";
 import { featureFlags } from "@/lib/feature-flags";
 import { hasMeaningfulFormChanges } from "@/lib/form-changes";
 import { calculateEndDate } from "@shared/contract-dates";
+import { supportsSourceName } from "@shared/contract-sources";
 import type { ContractRecord, ContractSaveResult } from "@shared/contracts/contracts";
 import type { DepartmentRecord } from "@shared/contracts/departments";
 import { getCurrencyFractionDigits } from "@shared/money";
@@ -39,7 +40,7 @@ import { contractFormSchema, type ContractFormValues } from "@shared/schemas/con
 import { DatePicker } from "../../-components/shared/forms/date-picker";
 import { DiscardChangesDialog } from "../../-components/shared/forms/discard-changes-dialog";
 import { StatePicker } from "../../-components/shared/forms/state-picker";
-import { contractStatusOptions } from "./contract-display";
+import { contractSourceOptions, contractStatusOptions } from "./contract-display";
 
 const dateFormatter = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeZone: "UTC" });
 
@@ -55,7 +56,9 @@ function getFormValues(contract: ContractRecord | undefined): ContractFormValues
   return {
     title: contract?.title ?? "",
     department: contract?.departmentId ?? null,
-    gemReference: contract?.gemReference ?? "",
+    source: contract?.source ?? "gem",
+    sourceName: contract?.sourceName ?? "",
+    referenceNumber: contract?.referenceNumber ?? "",
     locationState: contract?.locationState ?? "",
     locationCity: contract?.locationCity ?? "",
     locationAddress: contract?.locationAddress ?? "",
@@ -104,10 +107,11 @@ export function ContractDrawer({ open, contract, departments, onClose, onSave }:
   const { errors, isSubmitting } = form.formState;
   const isDirty = featureFlags.unsavedFormProtection && form.formState.isDirty;
   const fractionDigits = getCurrencyFractionDigits(initialValues.currency);
-  const [status, startDate, duration, durationUnit] = useWatch({
+  const [source, status, startDate, duration, durationUnit] = useWatch({
     control: form.control,
-    name: ["status", "startDate", "duration", "durationUnit"],
+    name: ["source", "status", "startDate", "duration", "durationUnit"],
   });
+  const showSourceName = supportsSourceName(source);
   const drawerLabels = contract
     ? {
         title: "Edit contract",
@@ -233,6 +237,77 @@ export function ContractDrawer({ open, contract, departments, onClose, onSave }:
                 )}
               />
               <Controller
+                name="source"
+                control={form.control}
+                render={({ field, fieldState }) => (
+                  <Field
+                    className={showSourceName ? "gap-1" : "gap-1 @sm/field-group:col-span-2"}
+                    data-invalid={fieldState.invalid}
+                  >
+                    <FieldLabel className="font-normal" htmlFor="contract-source">
+                      Contract source
+                    </FieldLabel>
+                    <Select
+                      name={field.name}
+                      items={contractSourceOptions}
+                      value={field.value}
+                      onValueChange={(value) => {
+                        if (!value) return;
+                        field.onChange(value);
+                        if (!supportsSourceName(value)) {
+                          form.setValue("sourceName", "", { shouldDirty: true });
+                          form.clearErrors("sourceName");
+                        }
+                      }}
+                      readOnly={isSubmitting}
+                    >
+                      <SelectTrigger
+                        ref={field.ref}
+                        onBlur={field.onBlur}
+                        id="contract-source"
+                        className="w-full"
+                        aria-invalid={fieldState.invalid}
+                        aria-describedby={fieldState.invalid ? "contract-source-error" : undefined}
+                      >
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectGroup>
+                          {contractSourceOptions.map((option) => (
+                            <SelectItem key={option.value} value={option.value}>
+                              {option.label}
+                            </SelectItem>
+                          ))}
+                        </SelectGroup>
+                      </SelectContent>
+                    </Select>
+                    {fieldState.invalid && <FieldError id="contract-source-error" errors={[fieldState.error]} />}
+                  </Field>
+                )}
+              />
+              {showSourceName && (
+                <Controller
+                  name="sourceName"
+                  control={form.control}
+                  render={({ field, fieldState }) => (
+                    <Field className="gap-1" data-invalid={fieldState.invalid}>
+                      <FieldLabel className="font-normal" htmlFor="contract-sourceName">
+                        Source name <span className="text-muted-foreground">Optional</span>
+                      </FieldLabel>
+                      <Input
+                        {...field}
+                        readOnly={isSubmitting}
+                        id="contract-sourceName"
+                        placeholder="Enter source name"
+                        aria-invalid={fieldState.invalid}
+                        aria-describedby={fieldState.invalid ? "contract-sourceName-error" : undefined}
+                      />
+                      {fieldState.invalid && <FieldError id="contract-sourceName-error" errors={[fieldState.error]} />}
+                    </Field>
+                  )}
+                />
+              )}
+              <Controller
                 name="locationState"
                 control={form.control}
                 render={({ field, fieldState }) => (
@@ -302,22 +377,24 @@ export function ContractDrawer({ open, contract, departments, onClose, onSave }:
                 )}
               />
               <Controller
-                name="gemReference"
+                name="referenceNumber"
                 control={form.control}
                 render={({ field, fieldState }) => (
                   <Field className="gap-1" data-invalid={fieldState.invalid}>
-                    <FieldLabel className="font-normal" htmlFor="contract-gemReference">
-                      GeM reference number
+                    <FieldLabel className="font-normal" htmlFor="contract-referenceNumber">
+                      Reference number
                     </FieldLabel>
                     <Input
                       {...field}
                       readOnly={isSubmitting}
-                      id="contract-gemReference"
-                      placeholder="Enter reference number"
+                      id="contract-referenceNumber"
+                      placeholder="Contract, work order or PO number"
                       aria-invalid={fieldState.invalid}
-                      aria-describedby={fieldState.invalid ? "contract-gemReference-error" : undefined}
+                      aria-describedby={fieldState.invalid ? "contract-referenceNumber-error" : undefined}
                     />
-                    {fieldState.invalid && <FieldError id="contract-gemReference-error" errors={[fieldState.error]} />}
+                    {fieldState.invalid && (
+                      <FieldError id="contract-referenceNumber-error" errors={[fieldState.error]} />
+                    )}
                   </Field>
                 )}
               />
@@ -326,7 +403,7 @@ export function ContractDrawer({ open, contract, departments, onClose, onSave }:
                 rules={{
                   deps: [
                     "department",
-                    "gemReference",
+                    "referenceNumber",
                     "locationState",
                     "locationCity",
                     "value",

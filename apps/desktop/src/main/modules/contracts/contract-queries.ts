@@ -12,7 +12,9 @@ export function selectContracts(organizationId: string, contractId?: string) {
     .select({
       id: contracts.id,
       title: contracts.title,
-      gemReference: contracts.gemReference,
+      source: contracts.source,
+      sourceName: contracts.sourceName,
+      referenceNumber: contracts.referenceNumber,
       departmentId: contracts.departmentId,
       departmentName: departments.name,
       status: contracts.status,
@@ -67,7 +69,9 @@ export function contractValues(input: ContractFormValues) {
   return {
     title: input.title,
     departmentId: input.department,
-    gemReference: input.gemReference || null,
+    source: input.source,
+    sourceName: input.sourceName || null,
+    referenceNumber: input.referenceNumber || null,
     locationState: input.locationState || null,
     locationCity: input.locationCity || null,
     locationAddress: input.locationAddress || null,

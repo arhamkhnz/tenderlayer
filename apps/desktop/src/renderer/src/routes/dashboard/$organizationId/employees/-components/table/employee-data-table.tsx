@@ -67,9 +67,9 @@ export function EmployeeDataTable({
   const pageCount = Math.max(1, table.getPageCount());
   const assignedContractIds = new Set(data.map(({ contractId }) => contractId));
   const assignedContracts = contracts.filter(({ id }) => assignedContractIds.has(id));
-  const contractLabels = assignedContracts.map(({ id, title, departmentName, gemReference }) => ({
+  const contractLabels = assignedContracts.map(({ id, title, departmentName, referenceNumber }) => ({
     value: id,
-    label: [title, departmentName, gemReference].filter(Boolean).join(" · "),
+    label: [title, departmentName, referenceNumber].filter(Boolean).join(" · "),
   }));
   const labelCounts = new Map<string, number>();
   for (const { label } of contractLabels) {

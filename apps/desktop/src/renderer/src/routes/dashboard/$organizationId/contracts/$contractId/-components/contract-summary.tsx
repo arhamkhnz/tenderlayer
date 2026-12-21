@@ -7,21 +7,21 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@tenderlayer/ui/compone
 import { calculateEndDate } from "@shared/contract-dates";
 import type { ContractRecord } from "@shared/contracts/contracts";
 
-import { formatContractAmount, formatContractDate } from "../../-components/contract-display";
+import { formatContractAmount, formatContractDate, formatContractSource } from "../../-components/contract-display";
 
-async function copyGemReference(reference: string) {
+async function copyReferenceNumber(reference: string) {
   try {
     await navigator.clipboard.writeText(reference);
   } catch {
-    toast.add({ title: "Couldn’t copy GeM reference", type: "error" });
+    toast.add({ title: "Couldn’t copy reference number", type: "error" });
     return;
   }
 
-  toast.add({ title: "GeM reference copied", type: "success" });
+  toast.add({ title: "Reference number copied", type: "success" });
 }
 
 export function ContractSummary({ contract }: { contract: ContractRecord }) {
-  const { gemReference } = contract;
+  const { referenceNumber } = contract;
   const location = [contract.locationAddress, contract.locationCity, contract.locationState].filter(Boolean).join(", ");
   const durationUnit = contract.duration === 1 ? contract.durationUnit.slice(0, -1) : contract.durationUnit;
   const scheduledEndDate = calculateEndDate(
@@ -33,19 +33,23 @@ export function ContractSummary({ contract }: { contract: ContractRecord }) {
   const rows = [
     { label: "Department", value: contract.departmentName ?? "—" },
     {
-      label: "GeM reference",
-      value: gemReference ? (
+      label: "Contract source",
+      value: formatContractSource(contract),
+    },
+    {
+      label: "Reference number",
+      value: referenceNumber ? (
         <span className="inline-flex max-w-full items-center gap-1">
-          <code className="min-w-0 font-mono wrap-anywhere select-text">{gemReference}</code>
+          <code className="min-w-0 font-mono wrap-anywhere select-text">{referenceNumber}</code>
           <Tooltip>
             <TooltipTrigger
               render={<Button type="button" variant="ghost" size="icon-xs" className="text-muted-foreground" />}
-              aria-label="Copy GeM reference"
-              onClick={() => void copyGemReference(gemReference)}
+              aria-label="Copy reference number"
+              onClick={() => void copyReferenceNumber(referenceNumber)}
             >
               <CopyIcon aria-hidden="true" />
             </TooltipTrigger>
-            <TooltipContent side="bottom">Copy GeM reference</TooltipContent>
+            <TooltipContent side="bottom">Copy reference number</TooltipContent>
           </Tooltip>
         </span>
       ) : (

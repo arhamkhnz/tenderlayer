@@ -39,7 +39,12 @@ import {
 
 import type { ContractRecord } from "@shared/contracts/contracts";
 
-import { contractStatusDisplay, formatContractAmount, formatContractDate } from "../contract-display";
+import {
+  contractStatusDisplay,
+  formatContractAmount,
+  formatContractDate,
+  formatContractSource,
+} from "../contract-display";
 
 export const contractTableFeatures = tableFeatures({
   columnFilteringFeature,
@@ -104,7 +109,19 @@ export const contractColumns = columnHelper.columns([
       </span>
     ),
   }),
-  columnHelper.accessor("gemReference", {
+  columnHelper.accessor("source", {
+    ...contractColumnHeader("Source", 176),
+    filterFn: "equals",
+    cell: ({ row }) => {
+      const source = formatContractSource(row.original);
+      return (
+        <span className="block truncate" title={source}>
+          {source}
+        </span>
+      );
+    },
+  }),
+  columnHelper.accessor("referenceNumber", {
     ...contractColumnHeader("Reference", 160, HashIcon),
     cell: ({ getValue }) => (
       <span className="block truncate font-mono text-xs text-muted-foreground" title={getValue() ?? undefined}>

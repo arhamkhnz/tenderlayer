@@ -16,7 +16,9 @@ export const contractIpcChannels = {
 export interface ContractRecord {
   id: string;
   title: string;
-  gemReference: string | null;
+  source: ContractFormValues["source"];
+  sourceName: string | null;
+  referenceNumber: string | null;
   departmentId: string | null;
   departmentName: string | null;
   status: ContractFormValues["status"];

@@ -1,11 +1,21 @@
 import { sql } from "drizzle-orm";
 import { check, foreignKey, index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
+import { contractSources, namedContractSources } from "@shared/contract-sources";
 import { contractStatuses } from "@shared/contract-statuses";
 
 import { id, syncColumns } from "./common.js";
 import { departments } from "./departments.js";
 import { organizations } from "./organizations.js";
+
+const sourceValues = sql.join(
+  contractSources.map((source) => sql`${source}`),
+  sql`, `,
+);
+const namedSourceValues = sql.join(
+  namedContractSources.map((source) => sql`${source}`),
+  sql`, `,
+);
 
 const contractStatusValues = sql.join(
   contractStatuses.map((status) => sql`${status}`),
@@ -21,7 +31,7 @@ export const contracts = sqliteTable(
       .references(() => organizations.id, { onDelete: "cascade" }),
     departmentId: text("department_id"),
     title: text("title").notNull(),
-    gemReference: text("gem_reference"),
+    referenceNumber: text("reference_number"),
     locationState: text("location_state"),
     locationCity: text("location_city"),
     locationAddress: text("location_address"),
@@ -41,6 +51,8 @@ export const contracts = sqliteTable(
     deployedHeadcount: integer("deployed_headcount").notNull().default(0),
     notes: text("notes"),
     ...syncColumns(),
+    source: text("source", { enum: contractSources }).notNull().default("gem"),
+    sourceName: text("source_name"),
   },
   (table) => [
     foreignKey({
@@ -51,12 +63,21 @@ export const contracts = sqliteTable(
     index("contracts_organization_department_idx").on(table.organizationId, table.departmentId),
     uniqueIndex("contracts_organization_contract_unique").on(table.organizationId, table.id),
     check("contracts_title_check", sql`length(${table.title}) > 0 and ${table.title} = trim(${table.title})`),
+    check("contracts_source_check", sql`${table.source} in (${sourceValues})`.inlineParams()),
+    check(
+      "contracts_source_name_check",
+      sql`${table.sourceName} is null or (
+        ${table.source} in (${namedSourceValues})
+        and length(${table.sourceName}) > 0 and ${table.sourceName} = trim(${table.sourceName})
+        and instr(${table.sourceName}, char(0)) = 0
+      )`.inlineParams(),
+    ),
     check("contracts_status_check", sql`${table.status} in (${contractStatusValues})`.inlineParams()),
     check(
       "contracts_non_draft_fields_check",
       sql`${table.status} = 'draft' or (
         ${table.departmentId} is not null
-        and coalesce(length(trim(${table.gemReference})), 0) > 0
+        and coalesce(length(trim(${table.referenceNumber})), 0) > 0
         and coalesce(length(trim(${table.locationState})), 0) > 0
         and coalesce(length(trim(${table.locationCity})), 0) > 0
         and ${table.amount} is not null

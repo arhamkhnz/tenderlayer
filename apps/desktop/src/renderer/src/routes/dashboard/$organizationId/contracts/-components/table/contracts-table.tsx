@@ -19,9 +19,10 @@ import type { ContractRecord } from "@shared/contracts/contracts";
 
 import { DataTablePagination } from "../../../-components/shared/records/data-table-pagination";
 import { DataTableViewOptions } from "../../../-components/shared/records/data-table-view-options";
-import { contractStatusOptions } from "../contract-display";
+import { contractSourceOptions, contractStatusOptions, formatContractSource } from "../contract-display";
 import { contractColumns, contractTableFeatures } from "./contract-columns";
 
+const sourceOptions = [{ value: "all", label: "All sources" }, ...contractSourceOptions];
 const statusOptions = [{ value: "all", label: "All statuses" }, ...contractStatusOptions];
 const minimumTitleWidth = 160;
 
@@ -43,8 +44,9 @@ export function ContractsTable({
     getRowId: (contract) => contract.id,
     autoResetPageIndex: false,
     getColumnCanGlobalFilter: (column) => column.id === "title",
-    globalFilterFn: ({ original: { title, gemReference, departmentName } }, _columnId, query) =>
-      `${title} ${gemReference ?? ""} ${departmentName ?? ""}`
+    globalFilterFn: ({ original }, _columnId, query) =>
+      [original.title, original.referenceNumber, original.departmentName, formatContractSource(original)]
+        .join(" ")
         .toLowerCase()
         .includes(String(query).trim().toLowerCase()),
   });
@@ -125,6 +127,7 @@ export function ContractsTable({
         <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
           {[
             { id: "status", label: "Filter contract status", items: statusOptions, width: "w-36" },
+            { id: "source", label: "Filter contract source", items: sourceOptions, width: "w-44" },
             { id: "departmentId", label: "Filter contract department", items: departmentOptions, width: "w-44" },
           ].map(({ id, label, items, width }) => (
             <Select

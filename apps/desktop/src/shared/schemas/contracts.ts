@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { calculateEndDate, contractDurationUnits } from "../contract-dates.js";
+import { contractSources, supportsSourceName } from "../contract-sources.js";
 import { contractStatuses } from "../contract-statuses.js";
 import { parseMoneyAmount } from "../money.js";
 import { indianStatesAndUTs } from "../reference-data.js";
@@ -26,7 +27,7 @@ const currencySchema = z.string().regex(/^[A-Z]{3}$/, "Enter a valid currency co
 
 const requiredOutsideDraft = [
   ["department", "Select a department."],
-  ["gemReference", "Enter the GeM reference number."],
+  ["referenceNumber", "Enter the reference number."],
   ["locationState", "Select the contract state / UT."],
   ["locationCity", "Enter the contract city / town."],
   ["value", "Enter the contract value."],
@@ -38,7 +39,9 @@ const requiredOutsideDraft = [
 const contractSchema = z.object({
   title: text.min(1, "Enter a contract title."),
   department: z.string().min(1, "Select a valid department.").nullable(),
-  gemReference: text,
+  source: z.enum(contractSources),
+  sourceName: text,
+  referenceNumber: text,
   status: z.enum(contractStatuses),
 });
 
@@ -77,6 +80,9 @@ export const contractFormSchema = z
     notes: text,
   })
   .superRefine((values, context) => {
+    if (values.sourceName && !supportsSourceName(values.source)) {
+      context.addIssue({ code: "custom", path: ["sourceName"], message: "This source has a fixed name." });
+    }
     if (values.endDate && values.startDate && values.endDate < values.startDate) {
       context.addIssue({ code: "custom", path: ["endDate"], message: "The contract can’t end before its start date." });
     }
