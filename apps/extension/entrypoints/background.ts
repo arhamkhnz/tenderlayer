@@ -1,6 +1,11 @@
 export default defineBackground(() => {
   const action = browser.action ?? browser.browserAction;
 
+  // Content scripts on HTTP pages cannot call crypto.randomUUID().
+  browser.runtime.onMessage.addListener((message, _sender, reply) => {
+    if (message === "tracker:create-installation-id") reply(crypto.randomUUID());
+  });
+
   action.onClicked.addListener(async (tab) => {
     if (tab.id == null) return;
     const tabId = tab.id;
