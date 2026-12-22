@@ -1,8 +1,8 @@
 {
   "name": "@tenderlayer/extension",
+  "description": "Track successful bid submissions, review daily activity, and export your submission history as CSV.",
   "version": "0.0.1",
   "private": true,
-  "description": "Track successful bid submissions, review daily activity, and export your submission history as CSV.",
   "type": "module",
   "scripts": {
     "dev": "wxt",
@@ -19,14 +19,22 @@
     "postinstall": "wxt prepare"
   },
   "dependencies": {
+    "@keyline-icons/react": "^3.9.2",
+    "@tenderlayer/ui": "^0.0.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@hookform/resolvers": "^5.9.2",
+    "@tailwindcss/vite": "^4.3.5",
+    "@tenderlayer/fonts": "^0.0.0",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@wxt-dev/auto-icons": "^2.0.0",
     "@wxt-dev/module-react": "^1.1.5",
+    "react-hook-form": "^7.94.0",
+    "tailwindcss": "^4.3.2",
     "typescript": "^6.0.3",
     "web-ext": "^10.5.0",
     "wxt": "^0.21.3"

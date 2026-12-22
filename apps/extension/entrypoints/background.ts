@@ -1,3 +1,22 @@
 export default defineBackground(() => {
-  console.log("Hello background!", { id: browser.runtime.id });
+  const action = browser.action ?? browser.browserAction;
+
+  action.onClicked.addListener(async (tab) => {
+    if (tab.id == null) return;
+    const tabId = tab.id;
+    const file = "/content-scripts/content.js";
+    try {
+      const open = await browser.tabs.sendMessage(tabId, "tracker:is-open", { frameId: 0 }).catch(() => false);
+      if (open) return;
+
+      if (browser.runtime.getManifest().manifest_version === 2) {
+        await browser.tabs.executeScript(tabId, { file });
+      } else {
+        await browser.scripting.executeScript({ target: { tabId }, files: [file] });
+      }
+    } catch (error) {
+      console.warn("Tracker could not open on this page.", error);
+      await action.setTitle({ tabId, title: "Tracker can’t open here. Try a regular webpage." });
+    }
+  });
 });

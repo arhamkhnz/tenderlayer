@@ -4,15 +4,16 @@ import { fileURLToPath } from "node:url";
 export function generateIcon() {
   const source = new URL("../../../packages/ui/src/assets/icon.svg", import.meta.url);
   const svg = readFileSync(source, "utf8");
-  // Keep the original geometry and match the site's white mark at 60% of the canvas.
+  // Center the mark with a two-pixel inset at the 16px toolbar size.
   const logo = svg.replace(
     /<svg\b[^>]*\bviewBox=["']([^"']+)["'][^>]*>/,
-    '<svg x="20%" y="20%" width="60%" height="60%" viewBox="$1" color="white">',
+    '<svg x="12.5%" y="12.5%" width="75%" height="75%" viewBox="$1" color="white">',
   );
   if (logo === svg) throw new Error("The shared TenderLayer icon must be an SVG with a viewBox.");
 
+  // Match rounded-sm on the site's size-9 icon buttons (0.27rem / 2.25rem).
   const icon = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512">
-    <rect width="100%" height="100%" fill="black"/>
+    <rect width="100%" height="100%" rx="12%" fill="black"/>
     ${logo}
   </svg>`;
 
