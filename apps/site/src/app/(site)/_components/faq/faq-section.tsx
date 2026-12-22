@@ -26,10 +26,17 @@ const questions = [
     link: { href: "/roadmap", label: "See the roadmap" },
   },
   {
+    question: "Can I track my bid submissions?",
+    lead: "Not yet.",
+    answer:
+      "We’re planning a standalone browser extension, starting with GeM. You’ll enter your name and organization, and the extension will save your submission history in your browser profile. You won’t need a TenderLayer account or the desktop app.",
+    link: { href: "/roadmap#gem-tracker", label: "See the roadmap" },
+  },
+  {
     question: "Where is my data stored?",
     lead: "On your computer.",
     answer:
-      "TenderLayer saves your records in a local SQLite database. You choose where to save any backups you export.",
+      "The desktop app saves your records in a local SQLite database. You choose where to save any backups you export.",
     link: { href: "/privacy", label: "Read our privacy policy" },
   },
   {

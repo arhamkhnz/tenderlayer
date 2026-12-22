@@ -24,6 +24,8 @@ We built [TenderLayer](https://tenderlayer.com) for our family’s outsourcing b
 
 We’re starting with the work that follows a tender win. Our goal is to let you open a contract and see who worked at each site, what they earned and which invoices are still unpaid.
 
+We’re also planning a [standalone browser extension](https://tenderlayer.com/roadmap#gem-tracker) to track bid submissions, starting with [GeM](https://gem.gov.in/).
+
 We built TenderLayer for businesses that want to own their data. Your records stay on your computer, and you can work offline without an account.
 
 ## Get started

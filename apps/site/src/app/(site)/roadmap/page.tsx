@@ -7,7 +7,7 @@ import RoadmapSection from "./roadmap-section";
 export const metadata = pageMetadata(
   "Roadmap",
   "/roadmap",
-  "Follow TenderLayer’s plans for awarded contracts, upcoming bids and collaboration.",
+  "Follow TenderLayer’s plans for awarded contracts, bid submissions, upcoming bids and more.",
 );
 
 export default function RoadmapPage() {

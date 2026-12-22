@@ -7,7 +7,7 @@ type UpdateEntryProps = {
   label: string;
   icon: ReactNode;
   title: string;
-  description?: string;
+  description?: ReactNode;
   date?: ReactNode;
   children?: ReactNode;
 };
