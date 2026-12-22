@@ -1,0 +1,27 @@
+{
+  "$schema": "https://turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "dev:firefox": {
+      "cache": false,
+      "persistent": true
+    },
+    "build": {
+      "inputs": ["$TURBO_EXTENDS$", "$TURBO_ROOT$/packages/ui/src/assets/icon.svg"],
+      "outputs": [".output/chrome-mv3/**"]
+    },
+    "build:firefox": {
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/packages/ui/src/assets/icon.svg"],
+      "outputs": [".output/firefox-mv2/**"]
+    },
+    "zip": {
+      "cache": false
+    },
+    "zip:firefox": {
+      "cache": false
+    },
+    "fix": {
+      "cache": false
+    }
+  }
+}
