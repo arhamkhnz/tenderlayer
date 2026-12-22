@@ -49,7 +49,7 @@ export function ProfileForm({ profile, onSave, onCancel }: ProfileFormProps) {
       aria-labelledby="profile-title"
       className="flex grow flex-col gap-4 pt-4"
     >
-      <DrawerTitle id="profile-title" className={profile ? "px-4" : "sr-only"}>
+      <DrawerTitle id="profile-title" className="sr-only">
         {profile ? "Edit profile" : "Set up Tracker"}
       </DrawerTitle>
       <FieldGroup className="gap-4 px-4">
