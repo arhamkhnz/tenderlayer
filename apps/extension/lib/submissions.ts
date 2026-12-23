@@ -41,10 +41,15 @@ export const gemRequest = z.discriminatedUnion("type", [
 
 type Attempt = { referenceNumber: string; startedAt: number; profile: Profile };
 
-export async function handleGemRequest(url: string, request: z.infer<typeof gemRequest>, receivedAt: number) {
+export async function handleGemRequest(
+  url: string,
+  tabId: number,
+  request: z.infer<typeof gemRequest>,
+  receivedAt: number,
+) {
   const page = getGemPage(url);
   if (!page) return false;
-  const pending = storage.defineItem<Attempt>(`session:gem-attempt-${page.bidId}`);
+  const pending = storage.defineItem<Attempt>(`session:gem-attempt-${tabId}-${page.bidId}`);
   const { referenceNumber } = request;
   if (request.type === "gem:started") {
     if (page.view !== "sellerVerify") return false;

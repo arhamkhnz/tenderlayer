@@ -11,12 +11,13 @@ export default defineBackground(() => {
     const profile = saveProfileRequest.safeParse(message);
     const gem = gemRequest.safeParse(message);
     const url = sender.url;
+    const tabId = sender.tab?.id;
     let write: () => Promise<unknown>;
     if (profile.success) {
       write = () => persistProfile(profile.data.details);
-    } else if (gem.success && url && sender.frameId === 0) {
+    } else if (gem.success && url && sender.frameId === 0 && tabId != null && tabId >= 0) {
       const receivedAt = Date.now();
-      write = () => handleGemRequest(url, gem.data, receivedAt);
+      write = () => handleGemRequest(url, tabId, gem.data, receivedAt);
     } else {
       return;
     }

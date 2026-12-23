@@ -55,7 +55,7 @@ export default defineContentScript({
         if (retry) {
           retryTimer = window.setTimeout(() => void send(false), 3000);
         } else {
-          console.warn("Tracker could not save the submission. Reopen the bid details to retry.");
+          console.warn("Tracker could not save the submission. Reopen the bid details in this tab to retry.");
         }
       }
       void send(true);
