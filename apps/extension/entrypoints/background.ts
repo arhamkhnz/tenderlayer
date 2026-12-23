@@ -1,17 +1,28 @@
 import { persistProfile, saveProfileRequest } from "@/lib/profile";
+import { gemRequest, handleGemRequest } from "@/lib/submissions";
 
 export default defineBackground(() => {
   const action = browser.action ?? browser.browserAction;
   const injectingTabs = new Set<number>();
 
-  // Queue the entire read-modify-write so concurrent setup tabs share one installation ID.
-  let profileWrites = Promise.resolve();
-  browser.runtime.onMessage.addListener((message, _sender, reply) => {
-    const request = saveProfileRequest.safeParse(message);
-    if (!request.success) return;
+  // Serialize profile changes and submission updates across tabs.
+  let writes = Promise.resolve();
+  browser.runtime.onMessage.addListener((message, sender, reply) => {
+    const profile = saveProfileRequest.safeParse(message);
+    const gem = gemRequest.safeParse(message);
+    const url = sender.url;
+    let write: () => Promise<unknown>;
+    if (profile.success) {
+      write = () => persistProfile(profile.data.details);
+    } else if (gem.success && url && sender.frameId === 0) {
+      const receivedAt = Date.now();
+      write = () => handleGemRequest(url, gem.data, receivedAt);
+    } else {
+      return;
+    }
 
-    const save = profileWrites.then(() => persistProfile(request.data.details));
-    profileWrites = save.then(
+    const save = writes.then(write);
+    writes = save.then(
       () => undefined,
       () => undefined,
     );

@@ -1,6 +1,8 @@
 import { storage } from "wxt/utils/storage";
 import { z } from "zod";
 
+import { withStorageRetry } from "./storage-retry";
+
 export const profileDetailsSchema = z.object({
   name: z.string().trim().min(1, "Enter your name."),
   organization: z.string().trim().min(1, "Enter your organization name."),
@@ -21,13 +23,25 @@ export const saveProfileRequest = z.object({
 });
 
 export async function loadProfile() {
-  const profile = await profileItem.getValue();
+  const profile = await withStorageRetry(() => profileItem.getValue());
   return profile === null ? null : profileSchema.parse(profile);
 }
 
 export async function saveProfile(details: ProfileDetails): Promise<Profile> {
-  const response = await browser.runtime.sendMessage({ type: "tracker:save-profile", details });
-  return profileSchema.parse(response);
+  // Release the form if the background stops responding. It still owns the serialized write.
+  let timer: number | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = window.setTimeout(() => reject(new Error("Profile save timed out")), 15_000);
+  });
+  try {
+    const response = await Promise.race([
+      browser.runtime.sendMessage({ type: "tracker:save-profile", details }),
+      timeout,
+    ]);
+    return profileSchema.parse(response);
+  } finally {
+    window.clearTimeout(timer);
+  }
 }
 
 export async function persistProfile(details: ProfileDetails): Promise<Profile> {
@@ -36,6 +50,6 @@ export async function persistProfile(details: ProfileDetails): Promise<Profile> 
     ...details,
     installationId: current?.installationId ?? crypto.randomUUID(),
   };
-  await profileItem.setValue(profile);
+  await withStorageRetry(() => profileItem.setValue(profile));
   return profile;
 }

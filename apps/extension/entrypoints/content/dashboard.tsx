@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
-import { ChevronLeftIcon, ChevronRightIcon, FileCheckIcon, PenIcon } from "@keyline-icons/react";
+import { ChevronLeftIcon, ChevronRightIcon, DownloadIcon, FileCheckIcon, PenIcon } from "@keyline-icons/react";
 
 import { Button } from "@tenderlayer/ui/components/button";
 import { DrawerFooter, DrawerTitle } from "@tenderlayer/ui/components/drawer";
@@ -9,7 +9,8 @@ import { getAvatarColors } from "@tenderlayer/ui/lib/avatar-colors";
 import { getInitials } from "@tenderlayer/ui/lib/utils";
 
 import type { ProfileDetails } from "@/lib/profile";
-import { loadSubmissions, type Submission } from "@/lib/submissions";
+import { loadSubmissions, type Submission, watchSubmissions } from "@/lib/submissions";
+import { exportSubmissions } from "@/lib/submissions-csv";
 
 type DashboardProps = {
   profile: ProfileDetails;
@@ -37,8 +38,11 @@ function DailyActivity() {
   const day = selectedDay ?? today;
   const [records, setRecords] = useState<Submission[] | "loading" | "error">("loading");
 
+  const [revision, setRevision] = useState(0);
+
+  useEffect(() => watchSubmissions(() => setRevision((value) => value + 1)), []);
+
   useEffect(() => {
-    if (records !== "loading") return;
     let active = true;
     loadSubmissions().then(
       (items) => {
@@ -51,7 +55,16 @@ function DailyActivity() {
     return () => {
       active = false;
     };
-  }, [records]);
+  }, [revision]);
+
+  const selectedDate = day.toDateString();
+  const isToday = selectedDay === null;
+  const submissions = useMemo(() => {
+    if (!Array.isArray(records)) return [];
+    return records
+      .filter((record) => new Date(record.submittedAt).toDateString() === selectedDate)
+      .sort((a, b) => Date.parse(b.submittedAt) - Date.parse(a.submittedAt));
+  }, [records, selectedDate]);
 
   if (records === "loading" || records === "error") {
     return (
@@ -62,7 +75,13 @@ function DailyActivity() {
         ) : (
           <>
             <FieldError>Couldn’t load submissions.</FieldError>
-            <Button variant="outline" onClick={() => setRecords("loading")}>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setRecords("loading");
+                setRevision((value) => value + 1);
+              }}
+            >
               Try again
             </Button>
           </>
@@ -70,12 +89,6 @@ function DailyActivity() {
       </>
     );
   }
-
-  const selectedDate = day.toDateString();
-  const isToday = selectedDay === null;
-  const submissions = records
-    .filter((record) => new Date(record.submittedAt).toDateString() === selectedDate)
-    .sort((a, b) => Date.parse(b.submittedAt) - Date.parse(a.submittedAt));
 
   function changeDay(offset: number) {
     const next = new Date(day.getFullYear(), day.getMonth(), day.getDate() + offset);
@@ -115,18 +128,61 @@ function DailyActivity() {
           </p>
         </div>
       ) : (
-        <ul className="divide-y">
-          {submissions.map(({ referenceNumber, submittedAt }) => (
-            <li key={referenceNumber + submittedAt} className="flex items-center justify-between gap-3 py-3">
-              <span className="wrap-anywhere">{referenceNumber}</span>
-              <time dateTime={submittedAt} className="shrink-0 text-xs text-muted-foreground tabular-nums">
-                {timeLabel.format(new Date(submittedAt))}
-              </time>
-            </li>
-          ))}
-        </ul>
+        <SubmissionList key={selectedDate} submissions={submissions} />
+      )}
+      <ExportButton records={records} />
+    </>
+  );
+}
+
+function SubmissionList({ submissions }: { submissions: Submission[] }) {
+  const [limit, setLimit] = useState(50);
+
+  return (
+    <>
+      <ul className="divide-y">
+        {submissions.slice(0, limit).map(({ referenceNumber, submittedAt, organization }) => (
+          <li
+            key={referenceNumber + submittedAt + organization}
+            className="flex items-center justify-between gap-3 py-3"
+          >
+            <span className="wrap-anywhere">{referenceNumber}</span>
+            <time dateTime={submittedAt} className="shrink-0 text-xs text-muted-foreground tabular-nums">
+              {timeLabel.format(new Date(submittedAt))}
+            </time>
+          </li>
+        ))}
+      </ul>
+      {limit < submissions.length && (
+        <Button variant="ghost" onClick={() => setLimit((value) => value + 50)}>
+          Show more
+        </Button>
       )}
     </>
+  );
+}
+
+function ExportButton({ records }: { records: Submission[] }) {
+  const [status, setStatus] = useState<"idle" | "exporting" | "error">("idle");
+
+  async function handleExport() {
+    setStatus("exporting");
+    try {
+      await exportSubmissions(records);
+      setStatus("idle");
+    } catch {
+      setStatus("error");
+    }
+  }
+
+  return (
+    <div className="mt-auto flex flex-col gap-2">
+      {status === "error" && <FieldError>Couldn’t export submissions. Please try again.</FieldError>}
+      <Button variant="outline" disabled={!records.length || status === "exporting"} onClick={handleExport}>
+        <DownloadIcon aria-hidden="true" data-icon="inline-start" />
+        {status === "exporting" ? "Exporting…" : "Export all submissions as CSV"}
+      </Button>
+    </div>
   );
 }
 
