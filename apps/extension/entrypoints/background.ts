@@ -1,10 +1,22 @@
+import { persistProfile, saveProfileRequest } from "@/lib/profile";
+
 export default defineBackground(() => {
   const action = browser.action ?? browser.browserAction;
   const injectingTabs = new Set<number>();
 
-  // Content scripts on HTTP pages cannot call crypto.randomUUID().
+  // Queue the entire read-modify-write so concurrent setup tabs share one installation ID.
+  let profileWrites = Promise.resolve();
   browser.runtime.onMessage.addListener((message, _sender, reply) => {
-    if (message === "tracker:create-installation-id") reply(crypto.randomUUID());
+    const request = saveProfileRequest.safeParse(message);
+    if (!request.success) return;
+
+    const save = profileWrites.then(() => persistProfile(request.data.details));
+    profileWrites = save.then(
+      () => undefined,
+      () => undefined,
+    );
+    void save.then(reply, () => reply(null));
+    return true;
   });
 
   action.onClicked.addListener(async (tab) => {

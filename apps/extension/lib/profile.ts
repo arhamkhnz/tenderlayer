@@ -15,10 +15,10 @@ export type Profile = z.infer<typeof profileSchema>;
 
 const profileItem = storage.defineItem<Profile>("local:profile");
 
-async function createInstallationId() {
-  const id = await browser.runtime.sendMessage("tracker:create-installation-id");
-  return z.uuidv4().parse(id);
-}
+export const saveProfileRequest = z.object({
+  type: z.literal("tracker:save-profile"),
+  details: profileDetailsSchema,
+});
 
 export async function loadProfile() {
   const profile = await profileItem.getValue();
@@ -26,10 +26,15 @@ export async function loadProfile() {
 }
 
 export async function saveProfile(details: ProfileDetails): Promise<Profile> {
+  const response = await browser.runtime.sendMessage({ type: "tracker:save-profile", details });
+  return profileSchema.parse(response);
+}
+
+export async function persistProfile(details: ProfileDetails): Promise<Profile> {
   const current = await loadProfile();
   const profile = {
     ...details,
-    installationId: current?.installationId ?? (await createInstallationId()),
+    installationId: current?.installationId ?? crypto.randomUUID(),
   };
   await profileItem.setValue(profile);
   return profile;
