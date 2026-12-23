@@ -10,11 +10,12 @@ const iconSizes = [16, 20, 24, 32, 48, 96, 128];
 const toolbarIcons = Object.fromEntries(iconSizes.map((size) => [size, `icons/${size}.png`]));
 
 export default defineConfig({
-  manifest: ({ browser, manifestVersion }) => ({
+  manifest: ({ browser }) => ({
     name,
-    short_name: "TL Tracker",
+    short_name: "TenderLayer",
     homepage_url: "https://tenderlayer.com/",
-    permissions: ["storage", "activeTab", ...(manifestVersion === 3 ? (["scripting"] as const) : [])],
+    permissions: ["storage", "alarms"],
+    ...(browser === "chrome" && { minimum_chrome_version: "123" }),
     action: {
       default_icon: toolbarIcons,
       default_title: name,

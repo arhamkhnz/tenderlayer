@@ -1,8 +1,7 @@
 @import "tailwindcss" source(".");
 
-@source "../../../../packages/ui/src/components/{button,drawer,field,input,label,separator}.tsx";
+@source "../../../../packages/ui/src/components/{button,field,input,label,separator}.tsx";
 
-/* WXT places font faces in the document. Keep their names private to Tracker. */
 @font-face {
   font-family: "TenderLayer Tracker Sans";
   src: url("../../../../packages/fonts/src/TimelessSansVF.woff2?inline") format("woff2");
@@ -10,20 +9,10 @@
   font-display: swap;
 }
 
-@font-face {
-  font-family: "TenderLayer Tracker Serif";
-  src: url("../../../../packages/fonts/src/TimelessSerifVF.woff2?inline") format("woff2");
-  font-weight: 200 700;
-  font-display: swap;
-}
-
 @theme inline {
   --font-sans: "TenderLayer Tracker Sans", system-ui, sans-serif;
-  --font-serif: "TenderLayer Tracker Serif", serif;
   --color-background: light-dark(#fff, #141414);
   --color-foreground: light-dark(#262626, #f5f5f5);
-  --color-popover: light-dark(#fff, #141414);
-  --color-popover-foreground: light-dark(#262626, #f5f5f5);
   --color-primary: light-dark(#262626, #f5f5f5);
   --color-primary-foreground: light-dark(#fafafa, #262626);
   --color-muted: light-dark(#0000000a, #ffffff0a);
@@ -35,9 +24,9 @@
   --radius-lg: 0.45rem;
 }
 
-:host > div {
+#tracker-side-panel {
   color-scheme: light dark;
-  @apply z-50 font-sans text-foreground antialiased;
+  @apply flex min-h-dvh flex-col bg-background font-sans text-sm text-foreground antialiased;
 }
 
 @layer base {
@@ -46,25 +35,6 @@
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  @starting-style {
-    [data-slot="drawer-popup"] {
-      transform: var(--closed-transform);
-    }
-
-    [data-slot="drawer-overlay"] {
-      opacity: 0;
-    }
-  }
-}
-
 [data-slot="input"] {
   @apply text-sm;
-}
-
-.brand-wordmark {
-  @apply font-serif;
-  font-weight: 300;
-  letter-spacing: -0.08em;
-  font-variation-settings: "STYL" 100;
 }

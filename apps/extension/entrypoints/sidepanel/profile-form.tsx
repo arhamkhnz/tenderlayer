@@ -3,11 +3,10 @@ import { ArrowRightIcon, LoaderCircleIcon, LockIcon } from "@keyline-icons/react
 import { Controller, useForm } from "react-hook-form";
 
 import { Button } from "@tenderlayer/ui/components/button";
-import { DrawerFooter, DrawerTitle } from "@tenderlayer/ui/components/drawer";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@tenderlayer/ui/components/field";
 import { Input } from "@tenderlayer/ui/components/input";
 
-import { profileDetailsSchema, type ProfileDetails } from "@/lib/profile";
+import { ProfileConflict, profileDetailsSchema, type ProfileDetails } from "@/lib/profile";
 
 type ProfileFormProps = {
   profile: ProfileDetails | null;
@@ -33,10 +32,13 @@ export function ProfileForm({ profile, onSave, onCancel }: ProfileFormProps) {
   async function handleSubmit(details: ProfileDetails) {
     try {
       await onSave(details);
-    } catch {
+    } catch (error) {
       form.setError("root.storage", {
         type: "storage",
-        message: "Couldn’t save your profile. Please try again.",
+        message:
+          error instanceof ProfileConflict
+            ? "Your profile changed in another window. Cancel to load the latest details."
+            : "Couldn’t save your profile. Please try again.",
       });
     }
   }
@@ -49,9 +51,9 @@ export function ProfileForm({ profile, onSave, onCancel }: ProfileFormProps) {
       aria-labelledby="profile-title"
       className="flex grow flex-col gap-4 pt-4"
     >
-      <DrawerTitle id="profile-title" className="sr-only">
+      <h1 id="profile-title" className="sr-only">
         {profile ? "Edit profile" : "Set up Tracker"}
-      </DrawerTitle>
+      </h1>
       <FieldGroup className="gap-4 px-4">
         {profileFields.map(({ key, label, placeholder }) => (
           <Controller
@@ -79,7 +81,7 @@ export function ProfileForm({ profile, onSave, onCancel }: ProfileFormProps) {
         ))}
         {errors.root?.storage && <FieldError>{errors.root.storage.message}</FieldError>}
       </FieldGroup>
-      <DrawerFooter className="sticky bottom-0 z-10 gap-3 border-t bg-popover px-4 py-3">
+      <footer className="sticky bottom-0 z-10 mt-auto flex shrink-0 flex-col gap-3 border-t bg-background px-4 py-3">
         <Field orientation="horizontal">
           {onCancel && (
             <Button type="button" variant="outline" size="lg" disabled={isSubmitting} onClick={onCancel}>
@@ -96,7 +98,7 @@ export function ProfileForm({ profile, onSave, onCancel }: ProfileFormProps) {
           <LockIcon aria-hidden="true" className="size-3.5" />
           Saved only in this browser profile.
         </p>
-      </DrawerFooter>
+      </footer>
     </form>
   );
 }

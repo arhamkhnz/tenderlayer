@@ -2,32 +2,25 @@ import { storage } from "wxt/utils/storage";
 import { z } from "zod";
 
 import { gemReference, getGemPage, verificationWindowMs } from "./gem";
+import { mergeSubmissions } from "./history";
 import { loadProfile, type Profile } from "./profile";
 import { withStorageRetry } from "./storage-retry";
 
 const clockTolerance = 60_000;
 
-const submissionsSchema = z.array(
-  z.object({
-    referenceNumber: z.string().trim().min(1),
-    submittedAt: z.iso.datetime({ offset: true }),
-    bidId: z.string().optional(),
-    name: z.string().optional(),
-    organization: z.string().optional(),
-    installationId: z.string().optional(),
-  }),
-);
+const attemptPrefix = "gem-attempt-";
 
-export type Submission = z.infer<typeof submissionsSchema>[number];
-
-const submissions = storage.defineItem<Submission[]>("local:submissions", { fallback: [] });
-
-export async function loadSubmissions() {
-  return submissionsSchema.parse(await withStorageRetry(() => submissions.getValue()));
-}
-
-export function watchSubmissions(onChange: () => void) {
-  return submissions.watch(onChange);
+export async function cleanExpiredAttempts() {
+  const items = await browser.storage.session.get(null);
+  const now = Date.now();
+  const expired: string[] = [];
+  for (const [key, value] of Object.entries(items)) {
+    if (!key.startsWith(attemptPrefix)) continue;
+    const age = now - (value as Attempt).startedAt;
+    if (age >= verificationWindowMs || age < -clockTolerance) expired.push(key);
+    if (expired.length === 100) break;
+  }
+  if (expired.length) await browser.storage.session.remove(expired);
 }
 
 export const gemRequest = z.discriminatedUnion("type", [
@@ -49,7 +42,7 @@ export async function handleGemRequest(
 ) {
   const page = getGemPage(url);
   if (!page) return false;
-  const pending = storage.defineItem<Attempt>(`session:gem-attempt-${tabId}-${page.bidId}`);
+  const pending = storage.defineItem<Attempt>(`session:${attemptPrefix}${tabId}-${page.bidId}`);
   const { referenceNumber } = request;
   if (request.type === "gem:started") {
     if (page.view !== "sellerVerify") return false;
@@ -77,20 +70,10 @@ export async function handleGemRequest(
     return false;
   }
 
-  const records = await loadSubmissions();
-  const organization = attempt.profile.organization.toLowerCase();
-  const duplicate = records.some(
-    (record) =>
-      record.referenceNumber === referenceNumber &&
-      (!record.organization || record.organization.toLowerCase() === organization),
-  );
-  if (!duplicate) {
-    const updated = [
-      ...records,
-      { ...attempt.profile, referenceNumber, bidId: page.bidId, submittedAt: new Date(submittedAt).toISOString() },
-    ];
-    await withStorageRetry(() => submissions.setValue(updated));
-  }
-  await withStorageRetry(() => pending.removeValue());
+  await mergeSubmissions([
+    { ...attempt.profile, referenceNumber, bidId: page.bidId, submittedAt: new Date(submittedAt).toISOString() },
+  ]);
+  // The record is durable even if removing the temporary attempt fails.
+  await pending.removeValue().catch(() => undefined);
   return true;
 }

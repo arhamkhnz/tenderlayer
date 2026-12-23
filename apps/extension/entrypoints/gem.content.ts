@@ -1,4 +1,5 @@
 import { getGemPage, readConfirmation, readReference, verificationWindowMs } from "@/lib/gem";
+import { reportFailure } from "@/lib/warnings";
 
 export default defineContentScript({
   matches: [
@@ -55,7 +56,9 @@ export default defineContentScript({
         if (retry) {
           retryTimer = window.setTimeout(() => void send(false), 3000);
         } else {
-          console.warn("Tracker could not save the submission. Reopen the bid details in this tab to retry.");
+          await reportFailure(message.referenceNumber).catch(() =>
+            console.warn("Tracker could not save the submission."),
+          );
         }
       }
       void send(true);
@@ -91,7 +94,9 @@ export default defineContentScript({
           .then((started) => {
             if (current !== generation || started === true) return;
             stopWatching();
-            if (started == null) console.warn("Tracker could not register the verification attempt.");
+            if (started == null) {
+              void reportFailure(referenceNumber).catch(() => console.warn("Tracker could not register the attempt."));
+            }
           });
       },
       { capture: true },

@@ -1,12 +1,44 @@
 import { persistProfile, saveProfileRequest } from "@/lib/profile";
-import { gemRequest, handleGemRequest } from "@/lib/submissions";
+import { cleanExpiredAttempts, gemRequest, handleGemRequest } from "@/lib/submissions";
+import { reportFailure } from "@/lib/warnings";
+
+const cleanupAlarm = "tracker-cleanup";
 
 export default defineBackground(() => {
-  const action = browser.action ?? browser.browserAction;
-  const injectingTabs = new Set<number>();
+  if (import.meta.env.FIREFOX) {
+    // WXT's Chromium-based types omit Firefox's sidebarAction API.
+    const { sidebarAction } = browser as typeof browser & { sidebarAction: { toggle(): Promise<void> } };
+    const action = browser.action ?? browser.browserAction;
+    action.onClicked.addListener(() => {
+      void sidebarAction.toggle().catch(() => console.warn("Tracker could not toggle the sidebar."));
+    });
+  } else {
+    void browser.sidePanel
+      .setPanelBehavior({ openPanelOnActionClick: true })
+      .catch(() => console.warn("Tracker could not enable the side panel."));
+  }
 
   // Serialize profile changes and submission updates across tabs.
   let writes = Promise.resolve();
+  function enqueue(write: () => Promise<unknown>) {
+    const result = writes.then(write);
+    writes = result.then(
+      () => undefined,
+      () => undefined,
+    );
+    return result;
+  }
+
+  browser.alarms.onAlarm.addListener(({ name }) => {
+    if (name === cleanupAlarm) void enqueue(cleanExpiredAttempts).catch(() => console.warn("Tracker cleanup failed."));
+  });
+  void browser.alarms
+    .get(cleanupAlarm)
+    .then(async (alarm) => {
+      if (!alarm) await browser.alarms.create(cleanupAlarm, { periodInMinutes: 5 });
+    })
+    .catch(() => console.warn("Tracker could not schedule cleanup."));
+
   browser.runtime.onMessage.addListener((message, sender, reply) => {
     const profile = saveProfileRequest.safeParse(message);
     const gem = gemRequest.safeParse(message);
@@ -14,44 +46,22 @@ export default defineBackground(() => {
     const tabId = sender.tab?.id;
     let write: () => Promise<unknown>;
     if (profile.success) {
-      write = () => persistProfile(profile.data.details);
+      write = () => persistProfile(profile.data.details, profile.data.expected);
     } else if (gem.success && url && sender.frameId === 0 && tabId != null && tabId >= 0) {
       const receivedAt = Date.now();
-      write = () => handleGemRequest(url, tabId, gem.data, receivedAt);
+      write = async () => {
+        try {
+          return await handleGemRequest(url, tabId, gem.data, receivedAt);
+        } catch {
+          await reportFailure(gem.data.referenceNumber);
+          return null;
+        }
+      };
     } else {
       return;
     }
 
-    const save = writes.then(write);
-    writes = save.then(
-      () => undefined,
-      () => undefined,
-    );
-    void save.then(reply, () => reply(null));
+    void enqueue(write).then(reply, () => reply(null));
     return true;
-  });
-
-  action.onClicked.addListener(async (tab) => {
-    const tabId = tab.id;
-    if (tabId == null || injectingTabs.has(tabId)) return;
-
-    // Serialize the probe and injection so two clicks can't both see a closed drawer.
-    injectingTabs.add(tabId);
-    const file = "/content-scripts/content.js";
-    try {
-      const open = await browser.tabs.sendMessage(tabId, "tracker:is-open", { frameId: 0 }).catch(() => false);
-      if (open) return;
-
-      if (browser.runtime.getManifest().manifest_version === 2) {
-        await browser.tabs.executeScript(tabId, { file });
-      } else {
-        await browser.scripting.executeScript({ target: { tabId }, files: [file] });
-      }
-    } catch (error) {
-      console.warn("Tracker could not open on this page.", error);
-      await action.setTitle({ tabId, title: "Tracker can’t open here. Try a regular webpage." });
-    } finally {
-      injectingTabs.delete(tabId);
-    }
   });
 });

@@ -1,4 +1,6 @@
-import type { Submission } from "./submissions";
+import type { Submission } from "./history";
+
+const header = ["Bid reference", "Bid ID", "Submitted at (UTC)", "Employee", "Organization"];
 
 function csvCell(value: string) {
   // Spreadsheet apps can evaluate formulas even inside quoted fields.
@@ -7,7 +9,6 @@ function csvCell(value: string) {
 }
 
 export async function exportSubmissions(records: Submission[]) {
-  const header = ["Bid reference", "Bid ID", "Submitted at (UTC)", "Employee", "Organization"];
   const parts = ["\uFEFF", header.map(csvCell).join(","), "\r\n"];
   // Yield between batches so large histories don't monopolize the page's main thread.
   const batchSize = 500;
@@ -28,11 +29,15 @@ export async function exportSubmissions(records: Submission[]) {
       );
     parts.push(rows.join("\r\n"), "\r\n");
   }
-  const url = URL.createObjectURL(new Blob(parts, { type: "text/csv;charset=utf-8" }));
+  download(new Blob(parts, { type: "text/csv;charset=utf-8" }), "tenderlayer-submissions.csv");
+}
+
+export function download(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob);
   try {
     const link = document.createElement("a");
     link.href = url;
-    link.download = "tenderlayer-submissions.csv";
+    link.download = filename;
     link.click();
   } finally {
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
