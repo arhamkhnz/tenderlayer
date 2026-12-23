@@ -5,6 +5,8 @@ export default defineConfig({
     "apps/desktop/assets/**",
     "apps/desktop/drizzle/**",
     "apps/desktop/src/renderer/src/routeTree.gen.ts",
+    "apps/extension/.wxt/**",
+    "apps/extension/.output/**",
     "apps/site/public/**",
     "packages/ui/src/components/**",
   ],

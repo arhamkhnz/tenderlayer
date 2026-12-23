@@ -144,9 +144,10 @@ export default function PrivacyPage() {
       intro={
         <>
           TenderLayer saves your business records on your computer. The desktop app doesn’t send us a copy, so we can’t
-          view or recover your records for you.
-          <time dateTime="2026-12-19" className="mt-4 block font-mono text-xs">
-            Last updated 19 December 2026
+          view or recover your records for you. If you use TenderLayer – Tracker, see the{" "}
+          <PageLink href="/privacy/extension">browser extension privacy policy</PageLink>.
+          <time dateTime="2026-12-23" className="mt-4 block font-mono text-xs">
+            Last updated 23 December 2026
           </time>
         </>
       }
