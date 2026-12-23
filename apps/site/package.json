@@ -14,7 +14,7 @@
     "format": "oxfmt"
   },
   "dependencies": {
-    "@keyline-icons/react": "^3.9.2",
+    "@keyline-icons/react": "^4.0.1",
     "@tenderlayer/fonts": "^0.0.0",
     "@tenderlayer/ui": "^0.0.0",
     "next": "^16.5.3",
@@ -29,6 +29,6 @@
     "babel-plugin-react-compiler": "1.0.0",
     "tailwindcss": "^4",
     "typescript": "^6.0.3",
-    "wrangler": "^4.176.0"
+    "wrangler": "^4.177.0"
   }
 }
