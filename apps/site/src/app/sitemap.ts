@@ -10,6 +10,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: "https://tenderlayer.com/changelog" },
     { url: "https://tenderlayer.com/docs" },
     { url: "https://tenderlayer.com/privacy" },
+    { url: "https://tenderlayer.com/privacy/extension" },
     { url: "https://tenderlayer.com/about" },
   ];
 }
