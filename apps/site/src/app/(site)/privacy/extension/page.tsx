@@ -40,8 +40,8 @@ const sections = [
           participation status and submission time shown by GeM. It doesn’t read your passwords or one-time codes.
         </p>
         <p>
-          Clicking the extension icon gives Tracker temporary access to the current tab to open the dashboard. Tracker
-          doesn’t keep a history of the pages you visit.
+          Clicking the extension icon opens Tracker in your browser’s side panel. Opening the dashboard doesn’t give
+          Tracker access to the current page. Tracker doesn’t keep a history of the pages you visit.
         </p>
       </>
     ),
@@ -54,11 +54,16 @@ const sections = [
         <p>
           Once you’ve set up your profile, Tracker temporarily saves the bid reference, the time you clicked and your
           profile details in browser session storage. It uses the tab ID and bid ID to match a confirmation in the same
-          tab within 30 minutes. Unmatched details can remain in session storage until you restart your browser.
+          tab within 30 minutes. Tracker periodically removes expired attempts from session storage.
         </p>
         <p>
           When GeM confirms a matching submission, Tracker saves the bid ID, reference number and submission time with
-          your profile details. It uses these records to show your daily counts and submission history.
+          your profile details in IndexedDB in your browser. It uses these records to show your daily counts and
+          submission history.
+        </p>
+        <p>
+          If Tracker has trouble recording a bid, it saves the affected bid reference locally to show a warning until
+          you dismiss it. If local storage is unavailable, Tracker tries to keep the warning for this session.
         </p>
       </>
     ),
@@ -77,8 +82,12 @@ const sections = [
           UTC, names and organizations. The file doesn’t include the installation ID.
         </p>
         <p>
-          Anyone with access to the file can read it. If you save it in a folder that syncs to the cloud, your storage
-          provider may receive a copy.
+          A JSON backup includes your profile and submission history, including any installation IDs saved with
+          submissions. When you restore a backup, Tracker keeps your existing records and skips duplicates.
+        </p>
+        <p>
+          <strong>Tracker doesn’t encrypt exports or backups.</strong> Anyone with access to a file can read it. If you
+          save it in a folder that syncs to the cloud, your storage provider may receive a copy.
         </p>
       </>
     ),
@@ -93,8 +102,8 @@ const sections = [
           who can open Tracker in your browser profile can view these records.
         </p>
         <p>
-          To remove these records in Chrome, uninstall the extension from that browser profile. Delete any CSV files and
-          copies you’ve shared or backed up separately. Removing Tracker doesn’t change your bids on GeM.
+          To remove these records in Chrome, uninstall the extension from that browser profile. Delete CSV files, JSON
+          backups and copies you’ve shared or backed up separately. Removing Tracker doesn’t change your bids on GeM.
         </p>
       </>
     ),
@@ -125,8 +134,8 @@ export default function ExtensionPrivacyPage() {
         <>
           TenderLayer – Tracker is a browser extension that records successful bid submissions on GeM. Your profile and
           submission history stay in your browser unless you export them. We can’t view or recover your records for you.
-          <time dateTime="2026-12-23" className="mt-4 block font-mono text-xs">
-            Last updated 23 December 2026
+          <time dateTime="2026-12-24" className="mt-4 block font-mono text-xs">
+            Last updated 24 December 2026
           </time>
         </>
       }
