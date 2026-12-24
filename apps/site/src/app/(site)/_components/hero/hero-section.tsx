@@ -24,7 +24,7 @@ export default function HeroSection() {
       <div className="mt-8">
         <PlatformDownloads />
       </div>
-      <div className="relative isolate mt-4 w-screen shrink-0 overflow-hidden px-6 pt-12 pb-6 sm:mt-6 sm:pt-16 sm:pb-10 md:px-10">
+      <div className="relative isolate mt-4 w-screen shrink-0 overflow-hidden sm:mt-6">
         <Image
           src="/hero-sky-halftone.webp"
           loading="eager"
@@ -37,7 +37,7 @@ export default function HeroSection() {
         <HeroBirds />
         <figure
           aria-label="TenderLayer dashboard preview"
-          className="no-scrollbar relative z-10 mx-auto max-w-6xl overflow-x-auto min-[1232px]:overflow-visible"
+          className="no-scrollbar relative z-10 mx-auto max-w-308 overflow-x-auto px-6 pt-12 pb-6 sm:pt-16 sm:pb-10 md:px-10 min-[1232px]:overflow-visible"
         >
           <DashboardWindow />
         </figure>
