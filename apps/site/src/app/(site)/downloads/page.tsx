@@ -37,6 +37,11 @@ export default function DownloadsPage() {
           <p className="font-mono text-xs leading-5 text-muted-foreground">
             Last updated <time dateTime={releaseDate}>{updatedDate}</time>
           </p>
+          {release.isAlpha && (
+            <p className="text-sm text-balance text-muted-foreground">
+              TenderLayer is currently in alpha. Some features are still in development.
+            </p>
+          )}
         </header>
         <PlatformDownloads downloads={release.downloads} fallbackHref={archiveUrl} />
       </div>

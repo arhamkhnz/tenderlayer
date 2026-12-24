@@ -1,7 +1,5 @@
 import { release } from "@/release-data.json";
 
-import { archiveUrl } from "./github";
-
 export type Download = {
   label: string;
   os: "macos" | "windows";
@@ -15,7 +13,7 @@ export const desktop = {
   tag: release.tag,
   version: release.version,
   date: release.date,
-  url: `${archiveUrl}/tag/${encodeURIComponent(release.tag)}`,
+  isAlpha: release.version.includes("-alpha"),
   downloads: [
     { label: "Mac · Apple Silicon", os: "macos", architecture: "arm64", href: apple },
     { label: "Mac · Intel", os: "macos", architecture: "x64", href: intel },

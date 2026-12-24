@@ -17,13 +17,11 @@ export default function MobileNavigation({
   resources,
   repositoryUrl,
   starCount,
-  releaseVersion,
 }: {
   navigation: NavigationItem[];
   resources: NavigationItem[];
   repositoryUrl: string;
   starCount: ReactNode;
-  releaseVersion: ReactNode;
 }) {
   const menuId = useId();
   const resourcesId = useId();
@@ -143,7 +141,7 @@ export default function MobileNavigation({
             </li>
           </ul>
         </div>
-        <div className="flex shrink-0 flex-col gap-4 px-6 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] md:px-10">
+        <div className="shrink-0 px-6 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] md:px-10">
           <Button
             nativeButton={false}
             variant="outline"
@@ -153,7 +151,6 @@ export default function MobileNavigation({
             View source
             {starCount}
           </Button>
-          {releaseVersion}
         </div>
       </nav>
     </>
