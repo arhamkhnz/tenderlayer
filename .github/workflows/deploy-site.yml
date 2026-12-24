@@ -69,6 +69,7 @@ jobs:
         shell: bash
         working-directory: apps/site
     env:
+      SITE_BUILD_NUMBER: ${{ github.run_number }}.${{ github.run_attempt }}
       RELEASE_TAG: ${{ inputs.tag }}
       DRAFT_ID: ${{ inputs.draft_id }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -94,8 +95,7 @@ jobs:
           PRERELEASE: ${{ inputs.prerelease }}
         run: |
           npm run build
-          for file in index.html {downloads,changelog,about,docs,privacy,roadmap,404}.html \
-            robots.txt sitemap.xml manifest.webmanifest favicon.ico apple-icon icon/{16,32,48,128,192,512} opengraph-image _headers; do
+          for file in 404.html robots.txt sitemap.xml manifest.webmanifest favicon.ico apple-icon icon/{16,32,48,128,192,512} opengraph-image _headers; do
             test -s "out/$file" || { echo "::error::Missing static export: $file"; exit 1; }
           done
           if [[ -n "$SITE_DRAFT_ID" ]]; then
@@ -103,6 +103,7 @@ jobs:
               '.changelog[0].tag == $tag and ((.release.tag != $tag) == $pre)' src/release-data.json
           fi
           jq -er '.release.tag' src/release-data.json
+          node scripts/check-deployment.mjs export
       - name: Stage static assets without switching traffic
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -166,16 +167,7 @@ jobs:
         run: npm exec -- wrangler versions deploy "$STAGED@100%" --yes
       - name: Check production pages
         id: smoke
-        run: |
-          tag=$(jq -er '.release.tag' src/release-data.json)
-          for path in / /downloads /changelog /about /docs /privacy /roadmap; do
-            for attempt in 1 2 3 4 5; do
-              if curl -fsSL --max-time 15 "https://tenderlayer.com$path" -o "$RUNNER_TEMP/page.html" &&
-                grep -Fq "$tag" "$RUNNER_TEMP/page.html"; then break; fi
-              if [[ $attempt == 5 ]]; then echo "::error::Failed production check for $path"; exit 1; fi
-              sleep 5
-            done
-          done
+        run: node scripts/check-deployment.mjs production
       - name: Restore previous website on failed production checks
         if: failure() && steps.smoke.outcome == 'failure'
         env:

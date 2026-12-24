@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { fontMono, fontSans, fontSerif } from "@tenderlayer/fonts/next";
 
 import { detectOperatingSystem } from "@/lib/platform";
+import { release } from "@/release-data.json";
 
 import {
   homepageHeadline,
@@ -15,6 +16,9 @@ import "./site.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://tenderlayer.com"),
+  other: process.env.SITE_BUILD_NUMBER
+    ? { "tenderlayer-build": `${release.version}+build.${process.env.SITE_BUILD_NUMBER}` }
+    : {},
   title,
   description,
   alternates: { canonical: "/" },
