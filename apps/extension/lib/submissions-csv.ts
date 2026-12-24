@@ -29,15 +29,11 @@ export async function exportSubmissions(records: Submission[]) {
       );
     parts.push(rows.join("\r\n"), "\r\n");
   }
-  download(new Blob(parts, { type: "text/csv;charset=utf-8" }), "tenderlayer-submissions.csv");
-}
-
-export function download(blob: Blob, filename: string) {
-  const url = URL.createObjectURL(blob);
+  const url = URL.createObjectURL(new Blob(parts, { type: "text/csv;charset=utf-8" }));
   try {
     const link = document.createElement("a");
     link.href = url;
-    link.download = filename;
+    link.download = "tenderlayer-submissions.csv";
     link.click();
   } finally {
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);

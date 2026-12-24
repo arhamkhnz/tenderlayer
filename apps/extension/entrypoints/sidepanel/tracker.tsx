@@ -8,7 +8,6 @@ import { FieldError } from "@tenderlayer/ui/components/field";
 import { loadProfile, saveProfile, watchProfile, type Profile, type ProfileDetails } from "@/lib/profile";
 
 import { Dashboard } from "./dashboard";
-import { HistoryTools } from "./history-tools";
 import { ProfileForm } from "./profile-form";
 
 type Screen = { view: "loading" | "error" | "setup" } | { view: "dashboard" | "edit"; profile: Profile };
@@ -68,14 +67,7 @@ export function Tracker() {
         </div>
       );
     case "setup":
-      return (
-        <>
-          <ProfileForm profile={null} onSave={handleSave} />
-          <div className="pb-3">
-            <HistoryTools />
-          </div>
-        </>
-      );
+      return <ProfileForm profile={null} onSave={handleSave} />;
     case "edit":
       return (
         <ProfileForm profile={screen.profile} onSave={handleSave} onCancel={() => setScreen({ view: "loading" })} />

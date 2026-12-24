@@ -3,7 +3,7 @@ import { z } from "zod";
 
 import { withStorageRetry } from "./storage-retry";
 
-export const submissionSchema = z.object({
+const submissionSchema = z.object({
   referenceNumber: z.string().trim().min(1),
   submittedAt: z.iso.datetime({ offset: true }),
   bidId: z.string().optional(),
@@ -37,7 +37,7 @@ function openDatabase() {
   });
 }
 
-// Queue all lookups and inserts inside one transaction so overlapping restores and
+// Queue all lookups and inserts inside one transaction so migrations and
 // live confirmations cannot overwrite each other. Older records may lack an organization.
 function merge(db: IDBDatabase, records: Submission[]) {
   const groups = new Map<string, Map<string, Submission>>();

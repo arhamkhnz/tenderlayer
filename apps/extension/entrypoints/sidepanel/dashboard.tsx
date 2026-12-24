@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { ChevronLeftIcon, ChevronRightIcon, FileCheckIcon, PenIcon } from "@keyline-icons/react";
+import { ChevronLeftIcon, ChevronRightIcon, DownloadIcon, FileCheckIcon, PenIcon } from "@keyline-icons/react";
 
 import { Button } from "@tenderlayer/ui/components/button";
 import { FieldError } from "@tenderlayer/ui/components/field";
@@ -9,8 +9,7 @@ import { getInitials } from "@tenderlayer/ui/lib/utils";
 
 import { loadSubmissions, type Submission, watchSubmissions } from "@/lib/history";
 import type { ProfileDetails } from "@/lib/profile";
-
-import { HistoryTools } from "./history-tools";
+import { exportSubmissions } from "@/lib/submissions-csv";
 
 type DashboardProps = {
   profile: ProfileDetails;
@@ -126,8 +125,33 @@ function DailyActivity() {
       ) : (
         <SubmissionList key={selectedDate} submissions={submissions} />
       )}
-      <HistoryTools total={result.total} />
+      <ExportButton total={result.total} />
     </>
+  );
+}
+
+function ExportButton({ total }: { total: number }) {
+  const [status, setStatus] = useState<"idle" | "exporting" | "error">("idle");
+
+  async function handleExport() {
+    setStatus("exporting");
+    try {
+      const { records } = await loadSubmissions();
+      await exportSubmissions(records);
+      setStatus("idle");
+    } catch {
+      setStatus("error");
+    }
+  }
+
+  return (
+    <div className="mt-auto flex flex-col gap-2">
+      {status === "error" && <FieldError>Couldn’t export submissions. Please try again.</FieldError>}
+      <Button variant="outline" disabled={!total || status === "exporting"} onClick={handleExport}>
+        <DownloadIcon aria-hidden="true" data-icon="inline-start" />
+        {status === "exporting" ? "Exporting…" : "Export all submissions as CSV"}
+      </Button>
+    </div>
   );
 }
 
