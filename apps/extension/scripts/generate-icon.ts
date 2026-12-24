@@ -4,10 +4,10 @@ import { fileURLToPath } from "node:url";
 export function generateIcon() {
   const source = new URL("../../../packages/ui/src/assets/icon.svg", import.meta.url);
   const svg = readFileSync(source, "utf8");
-  // Center the mark with a two-pixel inset at the 16px toolbar size.
+  // Center the mark with a 15% inset on each side.
   const logo = svg.replace(
     /<svg\b[^>]*\bviewBox=["']([^"']+)["'][^>]*>/,
-    '<svg x="12.5%" y="12.5%" width="75%" height="75%" viewBox="$1" color="white">',
+    '<svg x="15%" y="15%" width="70%" height="70%" viewBox="$1" color="white">',
   );
   if (logo === svg) throw new Error("The shared TenderLayer icon must be an SVG with a viewBox.");
 
