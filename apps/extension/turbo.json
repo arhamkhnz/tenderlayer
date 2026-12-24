@@ -7,12 +7,20 @@
       "persistent": true
     },
     "build": {
-      "inputs": ["$TURBO_EXTENDS$", "$TURBO_ROOT$/packages/ui/src/assets/icon.svg"],
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/packages/ui/src/assets/icon.svg",
+        "$TURBO_ROOT$/packages/ui/src/styles/theme.css"
+      ],
       "outputs": [".output/chrome-mv3/**"]
     },
     "build:firefox": {
       "dependsOn": ["^build"],
-      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/packages/ui/src/assets/icon.svg"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/packages/ui/src/assets/icon.svg",
+        "$TURBO_ROOT$/packages/ui/src/styles/theme.css"
+      ],
       "outputs": [".output/firefox-mv2/**"]
     },
     "zip": {
