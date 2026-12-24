@@ -1,7 +1,7 @@
 {
   "name": "@tenderlayer/extension",
   "description": "Track successful bid submissions, review daily activity, and export your submission history as CSV.",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "private": true,
   "type": "module",
   "scripts": {
