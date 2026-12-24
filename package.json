@@ -6,6 +6,7 @@
   "scripts": {
     "prepare": "node .husky/install.mjs",
     "lint-staged": "lint-staged",
+    "changelog": "node scripts/changelog.mjs",
     "dev": "turbo run dev",
     "dev:desktop": "turbo run dev --filter=@tenderlayer/desktop",
     "dev:extension": "turbo run dev --filter=@tenderlayer/extension",
@@ -41,6 +42,7 @@
     "check-types": "turbo run check-types"
   },
   "devDependencies": {
+    "git-cliff": "^2.14.2",
     "husky": "^9.1.7",
     "lint-staged": "^17.7.1",
     "oxfmt": "^0.84.0",

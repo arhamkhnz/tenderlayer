@@ -8,10 +8,19 @@ declare module "@/release-data.json" {
     date: string;
     urls: { apple: string; intel: string; windows: string };
   };
-  export const changelog: {
+  export const project: {
+    tag: string;
+    date: string;
+    name: string;
+    sha?: string;
+    area: "general" | "desktop" | "extension" | "site";
+    groups: { heading: string; items: string[] }[];
+  }[];
+  export const changelog: ReleaseEntry[];
+  interface ReleaseEntry {
     tag: string;
     date: string;
     name: string;
     body: string;
-  }[];
+  }
 }

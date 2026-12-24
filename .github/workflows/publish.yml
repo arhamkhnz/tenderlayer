@@ -293,6 +293,9 @@ jobs:
           node-version: "24"
           package-manager-cache: false
 
+      - name: Install release tooling
+        run: npm ci --workspaces=false --ignore-scripts
+
       - name: Merge macOS update metadata
         run: node apps/desktop/scripts/merge-mac-update-info.mjs release
 

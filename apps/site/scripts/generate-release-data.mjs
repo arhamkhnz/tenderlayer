@@ -1,6 +1,8 @@
 import { readFileSync, renameSync, writeFileSync } from "node:fs";
 import { setTimeout as delay } from "node:timers/promises";
 
+import { projectHistory } from "../../../scripts/changelog.mjs";
+
 const repository = "arhamkhnz/tenderlayer";
 const archive = `https://github.com/${repository}/releases`;
 const limit = 10;
@@ -167,9 +169,10 @@ async function generate() {
     if (!data) throw error;
     console.warn(`${error.message}. Using cached release ${data.release.tag} for local development.`);
   }
+  const project = await projectHistory(buildDate.slice(0, 10), dev && process.env.CHANGELOG_PREVIEW === "1");
   // A running dev server should never read a partially written snapshot.
   const temporary = new URL(`./release-data.${process.pid}.tmp`, output);
-  writeFileSync(temporary, JSON.stringify({ ...data, buildDate }, null, 2) + "\n");
+  writeFileSync(temporary, JSON.stringify({ ...data, buildDate, project }, null, 2) + "\n");
   renameSync(temporary, output);
   console.log(`GitHub: ${data.release.tag}, ${data.changelog.length} entries, ${data.stars} stars`);
 }
