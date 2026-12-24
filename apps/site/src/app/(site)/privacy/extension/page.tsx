@@ -82,12 +82,8 @@ const sections = [
           UTC, names and organizations. The file doesn’t include the installation ID.
         </p>
         <p>
-          A JSON backup includes your profile and submission history, including any installation IDs saved with
-          submissions. When you restore a backup, Tracker keeps your existing records and skips duplicates.
-        </p>
-        <p>
-          <strong>Tracker doesn’t encrypt exports or backups.</strong> Anyone with access to a file can read it. If you
-          save it in a folder that syncs to the cloud, your storage provider may receive a copy.
+          <strong>Tracker doesn’t encrypt CSV exports.</strong> Anyone with access to the file can read it. If you save
+          it in a folder that syncs to the cloud, your storage provider may receive a copy.
         </p>
       </>
     ),
@@ -102,8 +98,8 @@ const sections = [
           who can open Tracker in your browser profile can view these records.
         </p>
         <p>
-          To remove these records in Chrome, uninstall the extension from that browser profile. Delete CSV files, JSON
-          backups and copies you’ve shared or backed up separately. Removing Tracker doesn’t change your bids on GeM.
+          To remove these records in Chrome, uninstall the extension from that browser profile. Delete exported CSV
+          files and any copies separately. Removing Tracker doesn’t change your bids on GeM.
         </p>
       </>
     ),
