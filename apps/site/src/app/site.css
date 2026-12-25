@@ -69,23 +69,6 @@
     @apply overflow-hidden;
   }
 
-  /* Match Safari's bottom edge to the footer while keeping the page surface light. */
-  html:has(#footer[data-at-bottom]):not(:has(.mobile-navigation-popover[data-presented])) {
-    &,
-    body {
-      @apply bg-primary;
-    }
-
-    [data-site-content] {
-      @apply bg-background;
-    }
-
-    #footer::after {
-      content: "";
-      @apply pointer-events-none fixed inset-x-0 -bottom-2 h-3 bg-primary;
-    }
-  }
-
   .animated-link {
     @apply no-underline transition-colors duration-380 ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none;
 
