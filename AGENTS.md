@@ -17,7 +17,7 @@ Desktop release notes and the website changelog use commit subjects directly. Wr
 - App scopes are optional. The [changelog generator](scripts/changelog.mjs) uses changed paths under `apps/desktop`, `apps/extension` and `apps/site`. A change touching multiple apps appears in each app's history. Keep independent changes separate and write shared subjects that make sense in every affected app.
 - The [git-cliff rules](cliff.toml) classify `chore`, `build`, `ci`, `test`, `docs` and the scopes `deps`, `ci` and `docs` as maintenance. The website collapses these under Developer updates. For example, `chore(deps): update Electron to 45.8.2`.
 - To override the default category, put `Changelog: developer` on its own line in the commit body. Use `Changelog: skip` to omit the entry from generated notes.
-- Keep version bumps separate as `chore(desktop): bump version to <version>` or `chore(extension): bump version to <version>`. The [site workflow](.github/workflows/deploy-site.yml) tags Tracker version changes and successful website deployments automatically. The website needs no version bump.
+- Keep version bumps separate as `chore(desktop): bump version to <version>` or `chore(extension): bump version to <version>`. The [Tracker workflow](.github/workflows/publish-extension.yml) tags extension bumps, publishes GitHub releases and starts Chrome Web Store submission. It requests a separate website refresh for the changelog. The [site workflow](.github/workflows/deploy-site.yml) tags successful deployments automatically. The website needs no version bump.
 - Avoid vague subjects such as `fix bugs` or `update stuff`. Keep implementation details in the commit body. Never include secrets or private data.
 
 ## Desktop releases

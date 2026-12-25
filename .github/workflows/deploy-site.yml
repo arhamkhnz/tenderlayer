@@ -22,7 +22,6 @@ on:
       - "scripts/changelog.mjs"
       - "cliff.toml"
       - "apps/site/**"
-      - "apps/extension/package.json"
       - "packages/**"
       - "package.json"
       - "package-lock.json"
@@ -48,11 +47,12 @@ jobs:
           BEFORE: ${{ github.event.before }}
           DRAFT_ID: ${{ inputs.draft_id }}
         run: |
-          # A desktop bump usually also changes the lockfile. Publish owns that deployment.
+          # Version bumps also touch the lockfile. The release workflows request their own refresh.
           if [[ "$GITHUB_EVENT_NAME" == push && -z "$DRAFT_ID" && ! "$BEFORE" =~ ^0+$ ]]; then
-            file=apps/desktop/package.json
-            previous=$(git show "$BEFORE:$file" | jq -er .version)
-            if [[ "$previous" != "$(jq -er .version "$file")" ]]; then exit 0; fi
+            for file in apps/{desktop,extension}/package.json; do
+              previous=$(git show "$BEFORE:$file" | jq -er .version)
+              if [[ "$previous" != "$(jq -er .version "$file")" ]]; then exit 0; fi
+            done
           fi
           echo "deploy=true" >> "$GITHUB_OUTPUT"
         shell: bash
@@ -60,8 +60,6 @@ jobs:
   deploy:
     needs: prepare
     if: needs.prepare.outputs.deploy == 'true'
-    outputs:
-      tracker_tags: ${{ steps.tracker.outputs.tags }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -85,31 +83,6 @@ jobs:
           ref: main
           fetch-depth: 0
           persist-credentials: false
-      - name: Tag Tracker version bumps on main
-        id: tracker
-        working-directory: .
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          file=apps/extension/package.json
-          # Catch up after skipped runs and include existing versions on the first deployment.
-          last=$(git describe --first-parent --tags --abbrev=0 --match 'extension-v[0-9]*' HEAD 2>/dev/null || true)
-          previous=${last#extension-v}
-          bumps=$(git log --first-parent --reverse --format=%H -G '"version"' "${last:+$last..}HEAD" -- "$file")
-          refs=()
-          for sha in $bumps; do
-            version=$(git show "$sha:$file" | jq -er .version)
-            [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
-            if [[ "$version" == "$previous" ]]; then continue; fi
-            git tag "extension-v$version" "$sha"
-            refs+=("refs/tags/extension-v$version")
-            previous=$version
-          done
-          if (( ${#refs[@]} )); then
-            git -c credential.helper='!gh auth git-credential' push --atomic origin "${refs[@]}"
-            tags=$(printf '%s\n' "${refs[@]#refs/tags/}" | jq -R . | jq -sc .)
-            echo "tags=$tags" >> "$GITHUB_OUTPUT"
-          fi
       - uses: actions/setup-node@v7
         with:
           node-version: "24"
@@ -224,18 +197,3 @@ jobs:
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
             tag -a "$tag" -m "Deploy TenderLayer website" HEAD
           git -c credential.helper='!gh auth git-credential' push origin "refs/tags/$tag"
-
-  tracker:
-    # Tags pushed with GITHUB_TOKEN do not trigger another push workflow.
-    needs: deploy
-    if: ${{ !cancelled() && needs.deploy.outputs.tracker_tags != '' }}
-    permissions:
-      contents: write
-      actions: write
-    strategy:
-      fail-fast: false
-      matrix:
-        tag: ${{ fromJSON(needs.deploy.outputs.tracker_tags) }}
-    uses: ./.github/workflows/publish-extension.yml
-    with:
-      tag: ${{ matrix.tag }}

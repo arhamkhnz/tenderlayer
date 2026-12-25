@@ -1,11 +1,10 @@
 name: Publish Tracker
 
 on:
-  workflow_call:
-    inputs:
-      tag:
-        required: true
-        type: string
+  push:
+    branches: [main]
+    paths:
+      - "apps/extension/package.json"
   workflow_dispatch:
     inputs:
       tag:
@@ -14,22 +13,94 @@ on:
         type: string
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: tracker-release-${{ inputs.tag }}
+  group: tracker-release
   queue: max
 
 jobs:
+  prepare:
+    if: github.repository == 'arhamkhnz/tenderlayer' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      tags: ${{ steps.version.outputs.tags }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Resolve Tracker versions
+        id: version
+        shell: bash
+        env:
+          BEFORE: ${{ github.event.before }}
+          TAG: ${{ inputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            [[ "$TAG" =~ ^extension-v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+            git merge-base --is-ancestor "refs/tags/$TAG" HEAD
+            echo "tags=[\"$TAG\"]" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # Only release bumps in this push, including multiple bumps merged together.
+          [[ ! "$BEFORE" =~ ^0+$ ]] || exit 0
+          file=apps/extension/package.json
+          previous=$(git show "$BEFORE:$file" | jq -er .version)
+          bumps=$(git log --first-parent --reverse --format=%H -G '"version"' "$BEFORE..HEAD" -- "$file")
+          refs=()
+          for sha in $bumps; do
+            version=$(git show "$sha:$file" | jq -er .version)
+            if [[ "$version" == "$previous" ]]; then continue; fi
+            [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+            tag="extension-v$version"
+            if git show-ref --verify --quiet "refs/tags/$tag"; then
+              [[ "$(git rev-parse "refs/tags/$tag^{commit}")" == "$sha" ]] ||
+                { echo "::error::$tag already points to another commit."; exit 1; }
+            else
+              git tag "$tag" "$sha"
+            fi
+            refs+=("refs/tags/$tag")
+            previous=$version
+          done
+          if (( ${#refs[@]} )); then
+            git -c credential.helper='!gh auth git-credential' push --atomic origin "${refs[@]}"
+            tags=$(printf '%s\n' "${refs[@]#refs/tags/}" | jq -R . | jq -sc .)
+            echo "tags=$tags" >> "$GITHUB_OUTPUT"
+          fi
+
+  refresh-changelog:
+    needs: prepare
+    if: github.event_name == 'push' && needs.prepare.outputs.tags != ''
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Request a separate website deployment after tagging
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy-site.yml --repo "$GITHUB_REPOSITORY" --ref main
+
   publish:
-    if: github.repository == 'arhamkhnz/tenderlayer' && (github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main')
+    needs: prepare
+    if: needs.prepare.outputs.tags != ''
+    strategy:
+      fail-fast: false
+      matrix:
+        tag: ${{ fromJSON(needs.prepare.outputs.tags) }}
+    permissions:
+      contents: write
+      actions: write
     runs-on: ubuntu-latest
     timeout-minutes: 20
     defaults:
       run:
         shell: bash
     env:
-      TAG: ${{ inputs.tag }}
+      TAG: ${{ matrix.tag }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -101,18 +172,10 @@ jobs:
           done
           gh api -X PATCH "$endpoint/$id" -F draft=false -f make_latest=false --silent
 
-  chrome:
-    needs: publish
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      actions: write
-    steps:
       # Dispatch on main so Google's workflow_ref condition matches publish-chrome.yml.
       - name: Start Chrome Web Store submission
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ inputs.tag }}
         run: |
           url=$(gh api -X POST -H 'X-GitHub-Api-Version: 2026-03-10' \
             "repos/$GITHUB_REPOSITORY/actions/workflows/publish-chrome.yml/dispatches" \
