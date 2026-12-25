@@ -16,7 +16,7 @@ export default function SectionPage({ title, intro, children, sidebar }: PagePro
   return (
     <main
       id="main-content"
-      className="mx-auto grid max-w-360 grid-cols-1 content-start gap-x-3 px-6 pt-14 pb-24 md:px-10 md:pt-24 md:pb-36 lg:grid-cols-12"
+      className="mx-auto grid max-w-360 grid-cols-1 content-start gap-x-3 safe-inline pt-14 pb-24 md:[--gutter:2.5rem] md:pt-24 md:pb-36 lg:grid-cols-12"
     >
       <header className="mb-12 md:mb-20 lg:col-span-9 lg:col-start-4">
         <h1
@@ -30,7 +30,7 @@ export default function SectionPage({ title, intro, children, sidebar }: PagePro
         </h1>
         <p className="mt-6 max-w-xl text-base leading-relaxed text-pretty text-neutral-600 md:text-lg">{intro}</p>
       </header>
-      <div className="mb-10 text-sm leading-5 lg:sticky lg:top-28 lg:col-span-3 lg:row-start-2 lg:mb-0 lg:max-w-56 lg:self-start">
+      <div className="mb-10 text-sm leading-5 lg:sticky lg:top-(--sticky-offset) lg:col-span-3 lg:row-start-2 lg:mb-0 lg:max-w-56 lg:self-start">
         {sidebar}
       </div>
       <div className="min-w-0 text-base leading-7 text-neutral-700 lg:col-span-9 lg:col-start-4">{children}</div>

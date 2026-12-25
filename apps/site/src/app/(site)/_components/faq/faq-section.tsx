@@ -72,7 +72,7 @@ export default function FaqSection() {
       aria-labelledby="faq-title"
       className="grid scroll-mt-28 items-start gap-y-6 bg-white text-neutral-800 md:scroll-mt-36 lg:grid-cols-12 lg:gap-x-8"
     >
-      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 lg:sticky lg:top-28 lg:col-span-5 lg:block">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 lg:sticky lg:top-(--sticky-offset) lg:col-span-5 lg:block">
         <h2 id="faq-title" className="home-heading">
           Questions <span className="text-neutral-500 lg:block">&amp; answers.</span>
         </h2>

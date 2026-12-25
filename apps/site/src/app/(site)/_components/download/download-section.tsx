@@ -7,7 +7,7 @@ export default function DownloadSection() {
   return (
     <section
       aria-labelledby="download-title"
-      className="relative isolate overflow-hidden px-6 pt-24 pb-32 text-center md:pt-32 md:pb-40 lg:pt-36 lg:pb-44"
+      className="relative isolate overflow-hidden safe-inline pt-24 pb-32 text-center md:pt-32 md:pb-40 lg:pt-36 lg:pb-44"
     >
       <div className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[45%] sm:h-[60%] lg:h-[80%] xl:h-full">
         <Image

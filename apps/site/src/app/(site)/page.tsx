@@ -24,7 +24,7 @@ export default function Page() {
       />
       <main id="main-content">
         <HeroSection />
-        <div className="mx-auto max-w-360 px-6 font-sans md:px-10">
+        <div className="mx-auto max-w-360 safe-inline font-sans md:[--gutter:2.5rem]">
           <div className="py-20 md:py-26 xl:py-32">
             <WhySection />
           </div>

@@ -19,7 +19,10 @@ export default function DownloadsPage() {
   }).format(new Date(releaseDate));
 
   return (
-    <main id="main-content" className="mx-auto flex max-w-xl flex-col gap-8 px-6 py-14 sm:py-20 md:px-10 lg:py-24">
+    <main
+      id="main-content"
+      className="mx-auto flex max-w-xl flex-col gap-8 max-md:safe-inline py-14 sm:py-20 md:px-10 lg:py-24"
+    >
       <div className="flex justify-center">
         <img
           src="/tenderlayer-app-icon.webp"

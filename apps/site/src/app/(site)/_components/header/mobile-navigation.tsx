@@ -97,7 +97,7 @@ export default function MobileNavigation({
         className="mobile-navigation-popover"
         data-presented={presented ? "" : undefined}
       >
-        <div className="flex flex-1 flex-col px-6 pt-4 pb-8 md:px-10">
+        <div className="flex flex-1 flex-col safe-inline pt-4 pb-8 md:[--gutter:2.5rem]">
           <ul className="flex flex-col divide-y divide-dashed divide-border font-sans text-2xl font-normal text-neutral-700">
             {navigation.map(({ label, href }) => (
               <li key={href}>
@@ -141,7 +141,7 @@ export default function MobileNavigation({
             </li>
           </ul>
         </div>
-        <div className="shrink-0 px-6 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] md:px-10">
+        <div className="shrink-0 safe-inline pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom,0px))] md:[--gutter:2.5rem]">
           <Button
             nativeButton={false}
             variant="outline"

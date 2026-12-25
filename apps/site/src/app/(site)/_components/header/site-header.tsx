@@ -26,8 +26,8 @@ const resources = [
 
 export default function SiteHeader() {
   return (
-    <HeaderSurface className="sticky top-0 z-50 w-full bg-background text-foreground [--site-accent:var(--color-blue-700)] [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-(--site-accent) [&_a:focus-visible]:outline-offset-4">
-      <div className="mx-auto flex min-h-18 max-w-360 items-center justify-between gap-6 px-6 max-[400px]:gap-2 max-[400px]:px-3 md:px-10 xl:grid xl:grid-cols-12 xl:gap-x-3">
+    <HeaderSurface className="sticky top-0 z-50 w-full bg-background pt-[env(safe-area-inset-top,0px)] text-foreground [--site-accent:var(--color-blue-700)] [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-(--site-accent) [&_a:focus-visible]:outline-offset-4">
+      <div className="mx-auto flex min-h-18 max-w-360 items-center justify-between gap-6 safe-inline max-[400px]:gap-2 max-[400px]:[--gutter:0.75rem] md:[--gutter:2.5rem] xl:grid xl:grid-cols-12 xl:gap-x-3">
         <Link
           href="/"
           aria-label={release.isAlpha ? "TenderLayer Alpha home" : "TenderLayer home"}

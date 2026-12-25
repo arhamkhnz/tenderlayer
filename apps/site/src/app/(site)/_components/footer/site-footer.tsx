@@ -8,6 +8,7 @@ import { buildTime } from "@/lib/build-date";
 
 import { repositoryUrl } from "../../_lib/github";
 import NavigationLink from "../shared/navigation-link";
+import FooterSurface from "./footer-surface";
 
 const copyrightYear = buildTime.getUTCFullYear();
 
@@ -43,8 +44,8 @@ const groups = [
 
 export default function SiteFooter() {
   return (
-    <footer id="footer" className="bg-primary text-primary-foreground [&_a:focus-visible]:outline-white!">
-      <div className="mx-auto max-w-360 px-6 md:px-10">
+    <FooterSurface>
+      <div className="mx-auto max-w-360 safe-inline md:[--gutter:2.5rem]">
         <div className="grid grid-cols-2 gap-y-10 py-12 sm:grid-cols-1 md:py-16 lg:grid-cols-12 lg:gap-x-3">
           <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center lg:col-span-4 lg:flex-col lg:items-start">
             <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-6 lg:flex-col lg:items-start lg:gap-4">
@@ -122,7 +123,7 @@ export default function SiteFooter() {
             </text>
           </svg>
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-4 py-5 text-sm text-neutral-400">
+        <div className="flex flex-wrap items-center justify-between gap-4 pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom,0px))] text-sm text-neutral-400">
           <small className="text-xs sm:text-sm">© {copyrightYear} TenderLayer</small>
           <NavigationLink
             href="#top"
@@ -133,6 +134,6 @@ export default function SiteFooter() {
           </NavigationLink>
         </div>
       </div>
-    </footer>
+    </FooterSurface>
   );
 }

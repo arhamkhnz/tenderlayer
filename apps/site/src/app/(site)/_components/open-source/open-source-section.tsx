@@ -28,7 +28,7 @@ export default function OpenSourceSection() {
         {...artwork}
         className="h-auto w-full justify-self-start md:aspect-square md:max-w-[39rem] md:object-cover md:object-left"
       />
-      <div className="mx-auto max-w-md px-6 text-center md:px-2">
+      <div className="mx-auto max-w-md max-md:safe-inline text-center md:px-2">
         <h2 id="open-source-title" className="home-heading">
           Help shape <span className="block text-neutral-500">TenderLayer.</span>
         </h2>

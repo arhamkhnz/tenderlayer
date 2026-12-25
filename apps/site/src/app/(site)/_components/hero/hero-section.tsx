@@ -9,7 +9,7 @@ export default function HeroSection() {
     <section
       id="workspace-title"
       aria-labelledby="hero-title"
-      className="mx-auto flex max-w-308 scroll-mt-24 flex-col items-center px-6 pt-16 text-center max-[360px]:pt-10 sm:pt-20 md:px-10"
+      className="mx-auto flex max-w-308 scroll-mt-24 flex-col items-center safe-inline pt-16 text-center max-[360px]:pt-10 sm:pt-20 md:[--gutter:2.5rem]"
     >
       <h1
         id="hero-title"
@@ -37,7 +37,7 @@ export default function HeroSection() {
         <HeroBirds />
         <figure
           aria-label="TenderLayer dashboard preview"
-          className="no-scrollbar relative z-10 mx-auto max-w-308 overflow-x-auto px-6 pt-12 pb-6 sm:pt-16 sm:pb-10 md:px-10 min-[1232px]:overflow-visible"
+          className="no-scrollbar relative z-10 mx-auto max-w-308 overflow-x-auto safe-inline pt-12 pb-6 sm:pt-16 sm:pb-10 md:[--gutter:2.5rem] min-[1232px]:overflow-visible"
         >
           <DashboardWindow />
         </figure>

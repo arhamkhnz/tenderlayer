@@ -1,5 +1,14 @@
 @import "@tenderlayer/ui/globals.css";
 
+:root {
+  --header-height: calc(4.5rem + env(safe-area-inset-top, 0px) + 1px);
+  --sticky-offset: calc(7rem + env(safe-area-inset-top, 0px));
+}
+
+@utility safe-inline {
+  padding-inline: max(var(--gutter, 1.5rem), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+}
+
 @layer components {
   .home-heading {
     @apply text-balance font-light tracking-tight;
@@ -26,7 +35,7 @@
   }
 
   .mobile-navigation-popover {
-    @apply fixed inset-x-0 top-18 bottom-auto m-0 h-[calc(100dvh-4.5rem)] max-h-none w-full max-w-none flex-col overflow-y-auto overscroll-contain border-0 bg-background p-0 text-foreground opacity-0 outline-none;
+    @apply fixed inset-x-0 top-(--header-height) bottom-auto m-0 h-[calc(100dvh-var(--header-height))] max-h-none w-full max-w-none flex-col overflow-y-auto overscroll-contain border-0 bg-background p-0 text-foreground opacity-0 outline-none;
     transform: translateY(-8px);
     transition-property: opacity, transform, display, overlay;
     transition-duration: 200ms;
@@ -58,6 +67,23 @@
   /* Keep the sticky header anchored to the viewport while scrolling is locked. */
   html:has(.mobile-navigation-popover[data-presented]) {
     @apply overflow-hidden;
+  }
+
+  /* Match Safari's bottom edge to the footer while keeping the page surface light. */
+  html:has(#footer[data-at-bottom]):not(:has(.mobile-navigation-popover[data-presented])) {
+    &,
+    body {
+      @apply bg-primary;
+    }
+
+    [data-site-content] {
+      @apply bg-background;
+    }
+
+    #footer::after {
+      content: "";
+      @apply pointer-events-none fixed inset-x-0 -bottom-2 h-3 bg-primary;
+    }
   }
 
   .animated-link {

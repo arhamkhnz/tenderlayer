@@ -9,7 +9,7 @@ export default function SiteLayout({ children }: Readonly<{ children: ReactNode 
       <SiteHeader />
       <div
         data-site-content
-        className="flex min-h-[calc(100dvh-4.5rem)] flex-col [&_a:focus-visible]:outline [&_a:focus-visible]:outline-foreground [&_a:focus-visible]:outline-offset-4 [&>main]:w-full [&>main]:grow"
+        className="flex min-h-[calc(100dvh-var(--header-height))] flex-col [&_a:focus-visible]:outline [&_a:focus-visible]:outline-foreground [&_a:focus-visible]:outline-offset-4 [&>main]:w-full [&>main]:grow"
       >
         {children}
         <SiteFooter />
