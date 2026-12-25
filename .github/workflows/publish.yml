@@ -293,9 +293,6 @@ jobs:
           node-version: "24"
           package-manager-cache: false
 
-      - name: Install release tooling
-        run: npm ci --workspaces=false --ignore-scripts
-
       - name: Merge macOS update metadata
         run: node apps/desktop/scripts/merge-mac-update-info.mjs release
 
@@ -323,7 +320,6 @@ jobs:
           fi
           find_release() {
             gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" |
-              tee "$RUNNER_TEMP/releases.json" |
               jq -rs --arg tag "$RELEASE_TAG" 'add | map(select(.tag_name == $tag)) | first // empty'
           }
           candidate=$(find_release)
@@ -334,10 +330,10 @@ jobs:
             fi
             jq -e --arg sha "$GITHUB_SHA" '.target_commitish == $sha' <<< "$candidate" >/dev/null
           else
-            # Regular releases must include changes that only shipped in a beta.
-            jq -r --argjson pre "$prerelease" \
-              '.[] | select(.draft == false and ($pre or .prerelease == false)) | .tag_name' "$RUNNER_TEMP/releases.json" |
-              node apps/desktop/scripts/release-notes.mjs > "$RUNNER_TEMP/release-notes.md"
+            {
+              if [[ -n "$RELEASE_SUMMARY" ]]; then printf '%s\n\n' "$RELEASE_SUMMARY"; fi
+              node scripts/changelog.mjs desktop "${RELEASE_TAG#v}"
+            } > "$RUNNER_TEMP/release-notes.md"
             gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
               --draft --prerelease="$prerelease" --target "$GITHUB_SHA" \
               --title "TenderLayer Desktop $RELEASE_TAG" --notes-file "$RUNNER_TEMP/release-notes.md"

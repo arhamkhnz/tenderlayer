@@ -1,163 +1,102 @@
-import { execFileSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
+import { readFileSync } from "node:fs";
+import { basename, dirname } from "node:path";
 
-import { runGitCliff } from "git-cliff";
+const apps = { desktop: "Desktop", extension: "Tracker", site: "Website" };
+const repo = "https://github.com/arhamkhnz/tenderlayer";
 
-const root = fileURLToPath(new URL("../", import.meta.url));
-const titles = {
-  general: "General improvements",
-  desktop: "Desktop",
-  extension: "Tracker Extension",
-  site: "Website",
+function releaseTag(area, version) {
+  return `${area === "desktop" ? "" : "extension-"}v${version}`;
+}
+
+export function releaseUrl(area, version) {
+  return `${repo}/releases/tag/${releaseTag(area, version)}`;
+}
+
+const headings = {
+  Added: "What's new",
+  Improved: "Improvements",
+  Fixed: "Fixes",
+  Performance: "Performance",
+  Removed: "Removed",
+  Security: "Security",
 };
-const headings = ["What's new", "Fixes", "Performance", "Improvements", "Maintenance"];
 
-export function git(...args) {
-  return execFileSync("git", args, { cwd: root, encoding: "utf8", maxBuffer: 16 * 1024 * 1024 }).trim();
-}
-
-export const limits = { releases: 20, days: 90 };
-
-async function history(range, path, pattern = "^$") {
-  const options = ["--context", "--no-exec", "--use-branch-tags", "--topo-order", "--tag-pattern", pattern, range];
-  if (path) options.push("--include-path", `apps/${path}`);
-  const { stdout } = await runGitCliff(options, { cwd: root, stdio: "pipe" });
-  return JSON.parse(stdout);
-}
-
-async function commits(range, path) {
-  return (await history(range, path)).flatMap((release) => release.commits);
-}
-
-function groups(commits) {
-  const byHeading = Object.groupBy(commits, (commit) => commit.group);
-  return headings.flatMap((heading) => {
-    const items = (byHeading[heading] ?? []).map(({ message }) => message[0].toUpperCase() + message.slice(1));
-    return items.length ? [{ heading, items: [...new Set(items)] }] : [];
-  });
-}
-
-function markdown(notes) {
-  return notes.map(({ heading, items }) => `## ${heading}\n- ${items.join("\n- ")}`).join("\n\n");
-}
-
-function revisions(from, to) {
-  const resolve = (ref) => git("rev-parse", "--verify", "--end-of-options", `${ref}^{commit}`);
-  return from ? `${resolve(from)}..${resolve(to)}` : resolve(to);
-}
-
-export async function releaseNotes(area, previous, target) {
-  return markdown(groups(await commits(revisions(previous, target), `${area}/**`)));
-}
-
-function tags(...patterns) {
-  const refs = git(
-    "tag",
-    "--merged=HEAD",
-    "--sort=-creatordate",
-    "--format=%(refname:short) %(creatordate:unix)",
-    "--list",
-    ...patterns,
-  );
-  return refs
-    .split("\n")
-    .filter(Boolean)
-    .map((line) => {
-      const [tag, seconds] = line.split(" ");
-      return { tag, date: new Date(Number(seconds) * 1000).toISOString().slice(0, 10) };
-    });
-}
-
-// Shared files belong to General only when no application was touched.
-async function websiteFilter(range) {
-  const apps = new Set((await commits(range, "**")).map(({ id }) => id));
-  const site = new Set((await commits(range, "site/**")).map(({ id }) => id));
-  return (changes) => ({
-    general: changes.filter(({ id }) => !apps.has(id)),
-    site: changes.filter(({ id }) => site.has(id)),
-  });
-}
-
-// Only the preview includes work after the newest tag. Tag 21 bounds the oldest displayed release.
-async function trackerHistory(today, preview) {
-  const releases = tags("extension-v[0-9]*");
-  if (!releases.length) return [];
-  const range = revisions(releases[limits.releases]?.tag, preview ? "HEAD" : releases[0].tag);
-  const runs = await history(range, "extension/**", "^extension-v[0-9]");
-  const byTag = new Map(runs.map((run) => [run.version, run]));
-  const entries = releases.slice(0, limits.releases).map(({ tag, date }) => {
-    const run = byTag.get(tag);
-    const title = `${titles.extension} · ${tag.slice("extension-".length)}`;
-    const sha = run?.commit_id ?? git("rev-parse", `${tag}^{commit}`);
-    return { tag, date, title, sha, groups: groups(run?.commits ?? []) };
-  });
-  const pending = byTag.get(null)?.commits;
-  if (preview && pending?.length) entries.unshift(unreleased("extension", today, pending));
-  return entries;
-}
-
-function unreleased(area, date, changes) {
-  return { tag: `preview-${area}`, date, title: `${titles[area]} · Unreleased`, groups: groups(changes) };
-}
-
-async function websiteHistory(today, includePending) {
-  const cutoff = new Date(Date.parse(today) - (limits.days - 1) * 86400000).toISOString().slice(0, 10);
-  const deployments = tags("site-v[0-9]*", "site-deploy/*");
-  const dates = new Map(deployments.map(({ tag, date }) => [tag, date]));
-  const previous = deployments.find(({ date }) => date < cutoff);
-  // Before the first deployment marker, the changelog rollout is the starting point.
-  const start = previous?.tag || git("log", "-1", "--diff-filter=A", "--format=%P", "--", "scripts/changelog.mjs");
-  const end = includePending ? "HEAD" : deployments[0]?.tag;
-  if (!end || start === end) return [];
-  const range = revisions(start, end);
-  // Split before filtering paths: the deployment commit may only touch another app.
-  const runs = await history(range, null, "^(site-v[0-9]|site-deploy/)");
-  const filter = await websiteFilter(range);
-  const days = Object.groupBy(runs, (run) => dates.get(run.version) ?? today);
+// The same small Markdown format drives GitHub releases, the site and pre-commit checks.
+export function readChangelog(area, { preview = false, markdown } = {}) {
+  if (!Object.hasOwn(apps, area)) throw new Error("Expected desktop, extension or site");
+  const path = `apps/${area}/CHANGELOG.md`;
+  const source = markdown ?? readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
   const entries = [];
-  for (const [date, releases] of Object.entries(days)) {
-    if (date < cutoff || date > today) continue;
-    const changes = releases.flatMap((run) => run.commits);
-    for (const [area, notes] of Object.entries(filter(changes))) {
-      const items = groups(notes);
-      if (items.length) entries.push({ tag: `${area}-${date}`, date, title: titles[area], groups: items });
-    }
-  }
-  return entries;
-}
+  const links = new Map();
+  let entry;
+  let group;
 
-export async function updateHistory(data, deploy, preview) {
-  const today = data.buildDate.slice(0, 10);
-  if (preview) {
-    const latest = data.changelog[0]?.tag;
-    if (latest && git("tag", "--merged=HEAD", "--list", latest)) {
-      const pending = await commits(revisions(latest, "HEAD"), "desktop/**");
-      if (pending.length) data.changelog.unshift(unreleased("desktop", today, pending));
+  for (const [index, raw] of source.split(/\r?\n/).entries()) {
+    const line = raw.trim();
+    const fail = (message) => {
+      throw new Error(`${path}:${index + 1}: ${message}`);
+    };
+    if (!index && line !== "# Changelog") fail("Expected # Changelog");
+    if (!index || !line) continue;
+    const link = line.match(/^\[([^\]]+)\]: (\S+)$/);
+    if (link) {
+      if (links.has(link[1])) fail("Duplicate release link");
+      links.set(link[1], link[2]);
+    } else if (line.startsWith("## ")) {
+      const match = line.match(/^## \[(\d+\.\d+\.\d+(?:[-+][\w.+-]+)?)\] - (\d{4}-\d\d-\d\d)$/);
+      const pending = area !== "site" && line === "## Unreleased";
+      const version = pending ? "Unreleased" : (match?.[1] ?? null);
+      const date = area === "site" ? line.slice(3) : match?.[2];
+      if (pending && entries.length) fail("Unreleased must come first");
+      if (!pending && (!/^\d{4}-\d\d-\d\d$/.test(date) || new Date(date).toJSON()?.slice(0, 10) !== date)) {
+        fail(area === "site" ? "Expected ## YYYY-MM-DD" : "Expected ## [version] - YYYY-MM-DD");
+      }
+      if (entries.some((other) => (other.version ?? other.date) === (version ?? date))) fail("Duplicate entry");
+      entry = { version, date: date ?? new Date().toISOString().slice(0, 10), groups: [] };
+      entries.push(entry);
+      group = undefined;
+    } else if (entry && line.startsWith("### ")) {
+      const name = line.slice(4);
+      if (!Object.hasOwn(headings, name)) fail(`Unknown heading: ${name}`);
+      if (entry.groups.some(({ heading }) => heading === headings[name])) fail("Duplicate heading");
+      group = { heading: headings[name], items: [] };
+      entry.groups.push(group);
+    } else if (group && line.startsWith("- ")) {
+      group.items.push(line.slice(2));
+    } else {
+      fail("Expected a release, category or bullet. See CONTRIBUTING.md");
     }
   }
-  data.extension = await trackerHistory(today, preview);
-  data.website = await websiteHistory(today, deploy || preview);
+
+  for (const item of entries) {
+    if (item.version && item.version !== "Unreleased") {
+      item.url = links.get(item.version);
+      item.tag = releaseTag(area, item.version);
+      if (item.url !== releaseUrl(area, item.version)) {
+        throw new Error(`${path}: Check the link for ${item.version}`);
+      }
+    }
+    item.groups = item.groups.filter(({ items }) => items.length);
+  }
+  return entries.filter(({ version, groups }) => groups.length && (preview || version !== "Unreleased"));
 }
 
 if (import.meta.main) {
-  const [, , from, to = "HEAD"] = process.argv;
-  const range = revisions(from || tags("site-v*", "site-deploy/*")[0]?.tag, to);
-  const filter = await websiteFilter(range);
-  const pending = filter(await commits(range));
-  for (const area of ["desktop", "extension"]) {
-    const pattern = area === "desktop" ? "v[0-9]*" : "extension-v[0-9]*";
-    pending[area] = await commits(revisions(from || tags(pattern)[0]?.tag, to), `${area}/**`);
-  }
-  const sections = [];
-  const developer = [];
-  for (const [area, title] of Object.entries(titles)) {
-    const notes = groups(pending[area]);
-    const body = markdown(notes.filter((group) => group.heading !== "Maintenance"));
-    if (body) sections.push(`# ${title}\n\n${body}`);
-    for (const item of notes.find((group) => group.heading === "Maintenance")?.items ?? []) {
-      developer.push(`- ${title} — ${item}`);
+  const [, , area, version] = process.argv;
+  if (!area || area === "--check") {
+    const files = process.argv.slice(3);
+    for (const app of files.length ? files.map((file) => basename(dirname(file))) : Object.keys(apps))
+      readChangelog(app);
+    console.log("Changelogs checked.");
+  } else {
+    if (!version) throw new Error("Provide a version, Unreleased or a website date");
+    const entry = readChangelog(area, { preview: true }).find((item) => (item.version ?? item.date) === version);
+    if (entry) {
+      console.log(entry.groups.map(({ heading, items }) => `## ${heading}\n\n- ${items.join("\n- ")}`).join("\n\n"));
+    } else if (version === "Unreleased" || area === "site") {
+      console.log("No changes recorded.");
+    } else {
+      console.log(`TenderLayer ${apps[area]} v${version}.`);
     }
   }
-  if (developer.length) sections.push(`# Developer updates (${developer.length})\n\n${developer.join("\n")}`);
-  console.log(sections.join("\n\n") || "No pending changes.");
 }

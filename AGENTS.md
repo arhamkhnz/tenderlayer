@@ -11,20 +11,19 @@ This block is written and re-added by `turbo` before repository-scoped commands 
 
 ## Commit messages
 
-Desktop release notes and the website changelog use commit subjects directly. Write a short, imperative Conventional Commit subject that describes the outcome. Include the affected feature or dependency and enough detail to understand the change without reading the diff. For squash merges, use the same format for the pull request title.
+Use short, imperative Conventional Commit subjects and the same format for squash PR titles. Keep unrelated changes separate. Never include secrets or private data.
 
-- Use `feat` for new features, `fix` for fixes, `perf` for performance and `refactor` or `style` for improvements. For example, `fix(desktop): preserve unpaid invoices when restoring a backup`.
-- App scopes are optional. The [changelog generator](scripts/changelog.mjs) uses changed paths under `apps/desktop`, `apps/extension` and `apps/site`. A change touching multiple apps appears in each app's history. Keep independent changes separate and write shared subjects that make sense in every affected app.
-- The [git-cliff rules](cliff.toml) classify `chore`, `build`, `ci`, `test`, `docs` and the scopes `deps`, `ci` and `docs` as maintenance. The website collapses these under Developer updates. For example, `chore(deps): update Electron to 45.8.2`.
-- To override the default category, put `Changelog: developer` on its own line in the commit body. Use `Changelog: skip` to omit the entry from generated notes.
-- Keep version bumps separate as `chore(desktop): bump version to <version>` or `chore(extension): bump version to <version>`. The [Tracker workflow](.github/workflows/publish-extension.yml) tags extension bumps, publishes GitHub releases and starts Chrome Web Store submission. It requests a separate website refresh for the changelog. The [site workflow](.github/workflows/deploy-site.yml) tags successful deployments automatically. The website needs no version bump.
-- Avoid vague subjects such as `fix bugs` or `update stuff`. Keep implementation details in the commit body. Never include secrets or private data.
+## Changelogs and releases
 
-## Desktop releases
+- Follow the [changelog template](CONTRIBUTING.md#changelog-template). Add concise user-facing bullets to each affected app. Consolidate related changes and remove superseded notes before release. Skip internal changes and empty releases.
+- Write in plain language and describe the result in present tense. For example, “Invoice filters stay in place when you switch tabs.” Leave out commit prefixes, code names and implementation details.
+- Use `## Unreleased` in [Desktop](apps/desktop/CHANGELOG.md) and [Tracker](apps/extension/CHANGELOG.md). Include relevant prerelease changes when preparing a stable release.
+- For requested version bumps, use [npm version](CONTRIBUTING.md#publishing-a-version) with the target workspace and `--no-git-tag-version`. Leave lifecycle scripts enabled so `preversion` finalizes pending notes. Review the package, root lockfile and changelog together.
+- Keep release commits separate as `chore(desktop): bump version to <version>` or `chore(extension): bump version to <version>`. The [Desktop](.github/workflows/publish.yml) and [Tracker](.github/workflows/publish-extension.yml) workflows use the matching Markdown section for GitHub release notes. Tracker also requests Chrome Web Store submission.
+- Group [website changes](apps/site/CHANGELOG.md) by UTC deployment date, newest first. The [site](.github/workflows/deploy-site.yml) needs no version bump.
+- Validate the Markdown with `npm run changelog -- --check`. Commit subjects do not determine release notes.
 
-The [publish workflow](.github/workflows/publish.yml) runs the [release notes script](apps/desktop/scripts/release-notes.mjs) for changes under `apps/desktop`. It skips merges and version bumps. Regular releases include changes previously shipped only in prereleases.
-
-The [manual release workflow](.github/workflows/manual-release.yml) accepts an optional `summary` above the generated notes. Reruns preserve existing draft notes. This command starts a real release from `main`:
+The [manual release workflow](.github/workflows/manual-release.yml) accepts an optional `summary` above the Desktop notes. Reruns preserve existing draft notes. This command starts a real release from `main`:
 
 ```sh
 gh workflow run manual-release.yml --ref main -f summary="This release makes it easier to review unpaid invoices."

@@ -29,7 +29,7 @@ The website runs at [localhost:3000](http://localhost:3000). The first run needs
 
 ## Write clear commits
 
-We use commit subjects in the desktop release notes and website changelog. Follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) and describe what changed in a few words.
+Follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) and describe what changed in a few words.
 
 ```text
 fix(desktop): keep invoice filters when switching tabs
@@ -38,6 +38,59 @@ docs: explain how to restore a backup
 ```
 
 Keep unrelated changes in separate commits. If you squash commits, use the same format for the pull request title.
+
+## Changelog template
+
+For a change users will notice, add one short, plain-text bullet to each affected app. Combine related fixes and skip internal work.
+
+Write as if you were explaining the change to a teammate who uses the app. Name the action and describe the result in present tense. For example, “You can export selected invoices as a CSV file.” For a fix, explain what now works, as in the example below.
+
+In [Desktop](apps/desktop/CHANGELOG.md) or [Tracker](apps/extension/CHANGELOG.md), reuse the existing `Unreleased` section.
+
+```md
+## Unreleased
+
+### Fixed
+
+- Invoice filters now stay in place when you switch tabs.
+```
+
+For the [website](apps/site/CHANGELOG.md), use the deployment date in UTC. Add to an existing date or put the newest date first.
+
+```md
+## 2026-12-25
+
+### Improved
+
+- Download links now show the installer size.
+```
+
+Use only the categories you need from `Added`, `Improved`, `Fixed`, `Performance`, `Removed` and `Security`. Keep each bullet on one line.
+
+### Publishing a version
+
+From the repository root, run only the command for the app you are releasing. These examples advance the current Desktop alpha and create a Tracker patch release.
+
+```sh
+npm version prerelease --workspace=@tenderlayer/desktop --no-git-tag-version
+npm version patch --workspace=@tenderlayer/extension --no-git-tag-version
+```
+
+The shared `preversion` hook moves pending notes under the new version, adds the UTC date and GitHub release link, and leaves a fresh `## Unreleased` heading. For example, a Desktop release might produce the following section.
+
+```md
+## [0.1.0-alpha.23] - 2026-12-25
+
+### Fixed
+
+- Invoice filters now stay in place when you switch tabs.
+
+[0.1.0-alpha.23]: https://github.com/arhamkhnz/tenderlayer/releases/tag/v0.1.0-alpha.23
+```
+
+If there are no pending bullets, the changelog stays unchanged. GitHub gets a version-only note and the website omits that release. Review the workspace package, root lockfile and any changelog changes together before committing. Pushing the bump to `main` triggers publication.
+
+Run `npm run changelog -- --check` to validate all three files. Preview a section offline with `npm run changelog -- desktop Unreleased`, `npm run changelog -- extension Unreleased` or `npm run changelog -- site 2026-12-25`. To preview pending notes on the local site, run `CHANGELOG_PREVIEW=1 npm run dev --workspace=tenderlayer-site` and open [the changelog](http://localhost:3000/changelog). Restart after editing Markdown.
 
 ## Open a pull request
 

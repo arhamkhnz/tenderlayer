@@ -72,18 +72,6 @@ jobs:
             echo "tags=$tags" >> "$GITHUB_OUTPUT"
           fi
 
-  refresh-changelog:
-    needs: prepare
-    if: github.event_name == 'push' && needs.prepare.outputs.tags != ''
-    runs-on: ubuntu-latest
-    permissions:
-      actions: write
-    steps:
-      - name: Request a separate website deployment after tagging
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh workflow run deploy-site.yml --repo "$GITHUB_REPOSITORY" --ref main
-
   publish:
     needs: prepare
     if: needs.prepare.outputs.tags != ''
@@ -111,25 +99,18 @@ jobs:
         with:
           node-version: "24"
           cache: npm
-      - name: Generate Tracker notes from the previous version
+      - name: Read Tracker release notes from the tagged commit
         run: |
           [[ "$TAG" =~ ^extension-v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           git merge-base --is-ancestor "refs/tags/$TAG" HEAD
-          npm install --global npm@11.16.0
-          # Use main's changelog generator even for tags that predate it.
-          npm ci --workspaces=false --ignore-scripts
-          previous=$(git describe --first-parent --tags --abbrev=0 --match 'extension-v[0-9]*' "refs/tags/$TAG^" || true)
-          PREVIOUS="$previous" node --input-type=module > "$RUNNER_TEMP/notes.md" <<'NODE'
-          import { releaseNotes } from "./scripts/changelog.mjs";
-          const { TAG, PREVIOUS } = process.env;
-          const notes = await releaseNotes("extension", PREVIOUS, TAG);
-          console.log(notes || `TenderLayer Tracker ${TAG.slice("extension-".length)}.`);
-          NODE
+          git switch --detach "refs/tags/$TAG"
+          test -f apps/extension/CHANGELOG.md
+          node scripts/changelog.mjs extension "${TAG#extension-v}" > "$RUNNER_TEMP/notes.md"
       - name: Package Chrome and Firefox from the tagged commit
         run: |
-          git switch --detach "refs/tags/$TAG"
           version=${TAG#extension-v}
           [[ "$(jq -er .version apps/extension/package.json)" == "$version" ]]
+          npm install --global npm@11.16.0
           npm ci
           cd apps/extension
           npm run check-types
@@ -142,6 +123,7 @@ jobs:
             unzip -p "$file" manifest.json | jq -e --arg version "$version" '.version == $version'
           done
       - name: Publish Tracker without changing the latest Desktop release
+        id: release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -181,3 +163,10 @@ jobs:
             "repos/$GITHUB_REPOSITORY/actions/workflows/publish-chrome.yml/dispatches" \
             -f ref=main -f "inputs[tag]=$TAG" --jq .html_url)
           echo "[Track Chrome Web Store submission for $TAG]($url)" >> "$GITHUB_STEP_SUMMARY"
+
+      # The website only displays published GitHub releases, regardless of store review.
+      - name: Refresh the website changelog
+        if: ${{ !cancelled() && steps.release.outcome == 'success' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy-site.yml --repo "$GITHUB_REPOSITORY" --ref main

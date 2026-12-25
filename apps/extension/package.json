@@ -5,6 +5,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "preversion": "node ../../scripts/finalize-changelog.mjs",
     "dev": "wxt",
     "dev:firefox": "wxt -b firefox",
     "build": "wxt build",

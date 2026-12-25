@@ -1,17 +1,13 @@
 import { readFileSync, renameSync, writeFileSync } from "node:fs";
 import { setTimeout as delay } from "node:timers/promises";
 
-import { git, limits, updateHistory } from "../../../scripts/changelog.mjs";
+import { readChangelog } from "../../../scripts/changelog.mjs";
 
 const repository = "arhamkhnz/tenderlayer";
+const limits = { releases: 20, days: 90 };
 const archive = `https://github.com/${repository}/releases`;
 const deploy = Boolean(process.env.SITE_BUILD_NUMBER);
 const installers = { apple: "arm64.dmg", intel: "x64.dmg", windows: "x64.exe" };
-const legacyInstallers = {
-  apple: "macos-arm64.dmg",
-  intel: "macos-x64.dmg",
-  windows: "windows-x64-setup.exe",
-};
 const output = new URL("../src/release-data.json", import.meta.url);
 const dev = process.env.npm_lifecycle_event === "predev";
 
@@ -59,49 +55,11 @@ function entry(release) {
   return { tag, date: date.slice(0, 10) };
 }
 
-// Alpha 22 bundled Tracker notes before the publisher started filtering by application.
-function legacyDesktopSubjects() {
-  const previous = "v0.1.0-alpha.21";
-  const current = "v0.1.0-alpha.22";
-  // Keep the release link even in checkouts missing one of these tags.
-  if (git("tag", "--list", previous, current).split("\n").length !== 2) return new Set();
-  const subjects = git("log", "--no-merges", "--format=%s", `${previous}..${current}`, "--", "apps/desktop");
-  return new Set(
-    subjects
-      .toLowerCase()
-      .split("\n")
-      .map((subject) => subject.replace(/^[^:]+:\s*/, "")),
-  );
-}
-
-// Read the publisher's Markdown without regenerating or reclassifying published changes.
-function desktopEntry(release) {
-  const { tag, date } = entry(release);
-  const [notes, compare] = (release.body ?? "").replaceAll("\r", "").split(/^\*\*Full Changelog\*\*:/m);
-  const base = compare?.match(/\/compare\/(v[\w.+-]+?)\.\.\./)?.[1];
-  const [intro, ...sections] = notes.split(/^## /m);
-  const description = intro.trim() || undefined;
-  const subjects = tag === "v0.1.0-alpha.22" ? legacyDesktopSubjects() : null;
-  const groups = sections.flatMap((section) => {
-    const [heading, ...lines] = section.split("\n");
-    const items = lines
-      .filter((line) => /^[-*] /.test(line))
-      .map((line) => line.slice(2).trim())
-      .filter((item) => !/^\w+\((site|extension)\)!?:/i.test(item))
-      .filter((item) => item && (!subjects || subjects.has(item.toLowerCase())));
-    return items.length ? [{ heading: heading.trim(), items: [...new Set(items)] }] : [];
-  });
-  return { tag, date, title: `Desktop · ${tag}`, base, description, groups };
-}
-
 function desktop(release) {
   const { tag, date } = entry(release);
   const version = tag.slice(1);
-  // Existing releases keep their original filenames. New drafts must use the shorter names.
-  const legacy =
-    !release.draft && release.assets.some((file) => file.name === `TenderLayer-${version}-${legacyInstallers.apple}`);
   const urls = {};
-  for (const [platform, suffix] of Object.entries(legacy ? legacyInstallers : installers)) {
+  for (const [platform, suffix] of Object.entries(installers)) {
     const name = `TenderLayer-${version}-${suffix}`;
     const asset = release.assets.find((file) => file.name === name);
     if (asset?.state !== "uploaded" || !(asset.size > 0) || !asset.browser_download_url) {
@@ -123,22 +81,22 @@ function desktop(release) {
   return { tag, version, date, urls };
 }
 
-async function snapshot() {
+async function snapshot(buildDate) {
   const { stargazers_count: stars } = await github("");
   if (!Number.isSafeInteger(stars) || stars < 0) throw new Error("Invalid GitHub star count");
 
   // Only the explicit release candidate may enter a staged site. A write token can see unrelated drafts.
   const id = deploy ? process.env.SITE_DRAFT_ID : undefined;
-  const history = new Map();
+  let draft;
   let release;
   if (id) {
     if (!/^\d+$/.test(id)) throw new Error("Invalid draft ID");
-    const draft = await github(`/releases/${id}`);
-    if (draft.draft !== true || typeof draft.prerelease !== "boolean" || draft.tag_name !== process.env.RELEASE_TAG) {
+    const item = await github(`/releases/${id}`);
+    if (item.draft !== true || typeof item.prerelease !== "boolean" || item.tag_name !== process.env.RELEASE_TAG) {
       throw new Error("Unexpected desktop release candidate");
     }
-    const candidate = { ...draft, published_at: new Date().toISOString() };
-    history.set(candidate.tag_name, candidate);
+    const candidate = { ...item, published_at: buildDate };
+    draft = entry(candidate);
     if (!candidate.prerelease) release = desktop(candidate);
   }
   // Prereleases belong in the changelog only. Downloads always follow the regular channel.
@@ -148,22 +106,49 @@ async function snapshot() {
     release = desktop(latest);
   }
 
-  for (let page = 1; history.size < limits.releases; page++) {
-    const items = await github(`/releases?per_page=30&page=${page}`);
+  // Markdown supplies the notes. GitHub determines which versions have shipped.
+  const desktopTags = new Set();
+  const trackerTags = new Set();
+  for (let page = 1; desktopTags.size < limits.releases || trackerTags.size < limits.releases; page++) {
+    const items = await github(`/releases?per_page=100&page=${page}`);
     if (!Array.isArray(items)) throw new Error("Invalid GitHub release list");
-    for (const item of items) {
-      if (item.draft || !/^v\d/.test(item.tag_name)) continue;
-      if (item.draft !== false || typeof item.prerelease !== "boolean") throw new Error("Invalid release flags");
-      history.set(item.tag_name, item);
+    for (const { tag_name: tag, draft: isDraft, published_at: published } of items) {
+      if (isDraft !== false || !published) continue;
+      if (/^v\d/.test(tag)) desktopTags.add(tag);
+      if (/^extension-v\d/.test(tag)) trackerTags.add(tag);
     }
-    if (items.length < 30) break;
+    if (items.length < 100) break;
   }
-  if (history.size === (id ? 1 : 0)) throw new Error("Empty GitHub changelog");
-  const changelog = [...history.values()]
-    .sort((a, b) => Date.parse(b.published_at) - Date.parse(a.published_at))
-    .slice(0, limits.releases)
-    .map(desktopEntry);
-  return { source: id ? "draft" : "github", stars, release, changelog };
+  if (!desktopTags.size) throw new Error("Empty GitHub release history");
+  return { source: id ? "draft" : "github", stars, release, draft, publishedTags: [...desktopTags, ...trackerTags] };
+}
+
+function changelog(data, today) {
+  const preview = dev && process.env.CHANGELOG_PREVIEW === "1";
+  const visible = new Set(data.publishedTags);
+  if (data.draft) visible.add(data.draft.tag);
+
+  function releases(area, name) {
+    return readChangelog(area, { preview })
+      .filter(({ tag }) => (tag ? visible.has(tag) : preview))
+      .slice(0, limits.releases)
+      .map(({ tag, version, date, groups, url }) => ({
+        tag: tag ?? `preview-${area}`,
+        title: `${name} · ${tag ? "v" : ""}${version}`,
+        date,
+        groups,
+        url,
+      }));
+  }
+
+  const cutoff = new Date(Date.parse(today) - (limits.days - 1) * 86400000).toISOString().slice(0, 10);
+  return [
+    ...releases("desktop", "Desktop"),
+    ...releases("extension", "Tracker Extension"),
+    ...readChangelog("site")
+      .filter(({ date }) => date >= cutoff && date <= today)
+      .map(({ date, groups }) => ({ tag: `site-${date}`, date, title: "Website", groups })),
+  ];
 }
 
 function previousSnapshot() {
@@ -174,15 +159,13 @@ function previousSnapshot() {
     if (tag !== `v${version}`) return null;
     entry({ tag_name: tag, published_at: date });
     const prefix = `${archive}/download/${tag}/TenderLayer-${version}-`;
-    const legacy = decodeURIComponent(urls.apple) === prefix + legacyInstallers.apple;
-    for (const [platform, suffix] of Object.entries(legacy ? legacyInstallers : installers)) {
+    for (const [platform, suffix] of Object.entries(installers)) {
       const expected = prefix + suffix;
       if (decodeURIComponent(urls[platform]) !== expected) return null;
     }
-    if (!Array.isArray(data.changelog) || !data.changelog.length) return null;
-    const changelog = data.changelog.filter(({ tag }) => tag.startsWith("v")).slice(0, limits.releases);
-    if (!changelog.every((item) => Array.isArray(item.groups))) return null;
-    return { source: data.source, stars: data.stars, release: data.release, changelog };
+    const { publishedTags } = data;
+    if (!Array.isArray(publishedTags)) return null;
+    return { source: data.source, stars: data.stars, release: data.release, publishedTags };
   } catch {
     return null;
   }
@@ -192,7 +175,7 @@ async function generate() {
   const buildDate = new Date().toISOString();
   let data;
   try {
-    data = await snapshot();
+    data = await snapshot(buildDate);
   } catch (error) {
     if (!dev || process.env.CI || !(error instanceof GitHubUnavailable)) throw error;
     data = previousSnapshot();
@@ -200,10 +183,10 @@ async function generate() {
     console.warn(`${error.message}. Using cached release ${data.release.tag} for local development.`);
   }
   data.buildDate = buildDate;
-  await updateHistory(data, deploy, dev && process.env.CHANGELOG_PREVIEW === "1");
+  data.changelog = changelog(data, buildDate.slice(0, 10));
   // A running dev server should never read a partially written snapshot.
   const temporary = new URL(`./release-data.${process.pid}.tmp`, output);
-  writeFileSync(temporary, JSON.stringify({ ...data, limits }, null, 2) + "\n");
+  writeFileSync(temporary, JSON.stringify(data, null, 2) + "\n");
   renameSync(temporary, output);
   console.log(`GitHub: ${data.release.tag}, ${data.changelog.length} entries, ${data.stars} stars`);
 }

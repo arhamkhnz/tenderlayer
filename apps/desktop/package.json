@@ -11,6 +11,7 @@
     "node": ">=24.11.0"
   },
   "scripts": {
+    "preversion": "node ../../scripts/finalize-changelog.mjs",
     "dev": "node scripts/dev.mjs",
     "dev:renderer": "vite",
     "build": "tsc -b && node scripts/build.mjs",

@@ -34,7 +34,9 @@ if (manifests[0].version !== manifests[1].version) throw new Error("Mac update m
 const files = manifests.flatMap((metadata) => metadata.files);
 if (new Set(files.map((file) => file.url)).size !== files.length) throw new Error("Duplicate Mac update payloads");
 // JSON is valid YAML; electron-updater reads this with its YAML parser.
-// Retain x64 legacy fields, while modern clients select their architecture from files[].
-writeFileSync(path.join(directory, `${channel}-mac.yml`), JSON.stringify({ ...manifests[0], files }, null, 2));
+const update = { ...manifests[0], files };
+delete update.path;
+delete update.sha512;
+writeFileSync(path.join(directory, `${channel}-mac.yml`), JSON.stringify(update, null, 2));
 for (const file of inputs) rmSync(path.join(directory, file));
 console.log(`Merged ${channel} macOS update metadata for Intel and Apple Silicon`);

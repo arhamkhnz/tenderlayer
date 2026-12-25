@@ -9,7 +9,7 @@ if (!buildNumber || !["export", "production"].includes(target)) {
 
 const origin = "https://tenderlayer.com";
 const routes = ["/", "/downloads", "/changelog", "/about", "/docs", "/privacy", "/privacy/extension", "/roadmap"];
-const { release, changelog, extension: tracker } = JSON.parse(await readFile("src/release-data.json", "utf8"));
+const { release, changelog } = JSON.parse(await readFile("src/release-data.json", "utf8"));
 const build = `${release.version}+build.${buildNumber}`;
 
 function checkPage(route, html) {
@@ -37,8 +37,9 @@ function checkPage(route, html) {
     }
   }
   if (route === "/changelog") {
-    for (const { tag } of [changelog[0], ...tracker]) {
+    for (const { tag, url } of changelog) {
       if (!html.includes(`id="${tag}"`)) throw new Error(`Missing changelog entry for ${tag}`);
+      if (url && !html.includes(`href="${url}"`)) throw new Error(`Missing changelog link for ${tag}`);
     }
   }
 }

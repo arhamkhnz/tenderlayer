@@ -42,7 +42,6 @@
     "check-types": "turbo run check-types"
   },
   "devDependencies": {
-    "git-cliff": "^2.14.2",
     "husky": "^9.1.7",
     "lint-staged": "^17.7.1",
     "oxfmt": "^0.84.0",

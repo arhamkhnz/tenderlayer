@@ -20,7 +20,6 @@ on:
     branches: [main]
     paths:
       - "scripts/changelog.mjs"
-      - "cliff.toml"
       - "apps/site/**"
       - "packages/**"
       - "package.json"
@@ -81,7 +80,6 @@ jobs:
         with:
           # A tag or queued refresh must never bring an old website back into production.
           ref: main
-          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@v7
         with:
@@ -104,7 +102,7 @@ jobs:
           done
           if [[ -n "$SITE_DRAFT_ID" ]]; then
             jq -e --arg tag "$RELEASE_TAG" --argjson pre "$PRERELEASE" \
-              '.changelog[0].tag == $tag and ((.release.tag != $tag) == $pre)' src/release-data.json
+              '.draft.tag == $tag and ((.release.tag != $tag) == $pre)' src/release-data.json
           fi
           jq -er '.release.tag' src/release-data.json
           node scripts/check-deployment.mjs export
@@ -134,7 +132,7 @@ jobs:
           actual=$(jq -cS '[.tag_name,.target_commitish,.prerelease,.name,.body,(.assets | sort_by(.id) | map([.id,.name,.state,.digest]))]' <<< "$candidate" | sha256sum | cut -d' ' -f1)
           [[ "$actual" == "$EXPECTED" ]] || { echo "::error::Draft changed after verification"; exit 1; }
           if [[ $(jq -r .draft <<< "$candidate") == true ]]; then
-            jq -e --arg today "$(date -u +%F)" '.changelog[0].date == $today' src/release-data.json ||
+            jq -e --arg today "$(date -u +%F)" '.draft.date == $today' src/release-data.json ||
               { echo "::error::UTC date changed during staging. Rerun this job."; exit 1; }
             latest=true
             if [[ "$PRERELEASE" == true ]]; then latest=false; fi
@@ -157,7 +155,7 @@ jobs:
             if [[ -n "$DRAFT_ID" ]]; then
               fetch_release "$DRAFT_ID"
               jq -e --arg tag "$RELEASE_TAG" --slurpfile data src/release-data.json '
-                .draft == false and .tag_name == $tag and .published_at[:10] == $data[0].changelog[0].date
+                .draft == false and .tag_name == $tag and .published_at[:10] == $data[0].draft.date
               ' "$release" >/dev/null || continue
             fi
             fetch_release latest
@@ -185,15 +183,3 @@ jobs:
           npm exec -- wrangler deployments status --json |
             jq -e --arg id "$STAGED" '.versions | length == 1 and .[0].version_id == $id'
           npm exec -- wrangler versions deploy "$PREVIOUS@100%" --yes
-      - name: Record successful website deployment
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if [[ -n "$(git tag --points-at HEAD --list 'site-v[0-9]*' 'site-deploy/*')" ]]; then exit 0; fi
-          # Reusable workflows inherit their caller's run number, so disambiguate desktop deployments.
-          tag="site-v${SITE_BUILD_NUMBER}${DRAFT_ID:+-$GITHUB_RUN_ID}"
-          GIT_COMMITTER_DATE=$(jq -er .buildDate src/release-data.json)
-          export GIT_COMMITTER_DATE
-          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
-            tag -a "$tag" -m "Deploy TenderLayer website" HEAD
-          git -c credential.helper='!gh auth git-credential' push origin "refs/tags/$tag"
