@@ -8,7 +8,7 @@
 
 ### Fixed
 
-- Keep navigation and footer controls clear of the iPhone camera cutout and home indicator.
+- Fixed navigation and footer spacing on iPhones.
 
 ## 2026-12-24
 

@@ -43,7 +43,7 @@ Keep unrelated changes in separate commits. If you squash commits, use the same 
 
 For a change users will notice, add one short, plain-text bullet to each affected app. Combine related fixes and skip internal work.
 
-Write as if you were explaining the change to a teammate who uses the app. Name the action and describe the result in present tense. For example, “You can export selected invoices as a CSV file.” For a fix, explain what now works, as in the example below.
+Write one short sentence in the past tense about what changed for users. Start with a verb such as “Added”, “Improved”, “Fixed” or “Removed”. For example, “Added CSV export for bid submissions.” Leave out commit prefixes and implementation details.
 
 In [Desktop](apps/desktop/CHANGELOG.md) or [Tracker](apps/extension/CHANGELOG.md), reuse the existing `Unreleased` section.
 
@@ -52,7 +52,7 @@ In [Desktop](apps/desktop/CHANGELOG.md) or [Tracker](apps/extension/CHANGELOG.md
 
 ### Fixed
 
-- Invoice filters now stay in place when you switch tabs.
+- Fixed invoice filters resetting when you switched tabs.
 ```
 
 For the [website](apps/site/CHANGELOG.md), use the deployment date in UTC. Add to an existing date or put the newest date first.
@@ -62,7 +62,7 @@ For the [website](apps/site/CHANGELOG.md), use the deployment date in UTC. Add t
 
 ### Improved
 
-- Download links now show the installer size.
+- Improved download links by showing the installer size.
 ```
 
 Use only the categories you need from `Added`, `Improved`, `Fixed`, `Performance`, `Removed` and `Security`. Keep each bullet on one line.
@@ -83,7 +83,7 @@ The shared `preversion` hook moves pending notes under the new version, adds the
 
 ### Fixed
 
-- Invoice filters now stay in place when you switch tabs.
+- Fixed invoice filters resetting when you switched tabs.
 
 [0.1.0-alpha.23]: https://github.com/arhamkhnz/tenderlayer/releases/tag/v0.1.0-alpha.23
 ```

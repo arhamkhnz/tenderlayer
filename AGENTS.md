@@ -16,7 +16,7 @@ Use short, imperative Conventional Commit subjects and the same format for squas
 ## Changelogs and releases
 
 - Follow the [changelog template](CONTRIBUTING.md#changelog-template). Add concise user-facing bullets to each affected app. Consolidate related changes and remove superseded notes before release. Skip internal changes and empty releases.
-- Write in plain language and describe the result in present tense. For example, “Invoice filters stay in place when you switch tabs.” Leave out commit prefixes, code names and implementation details.
+- Write short, plain-language sentences in the past tense. Start with a verb such as “Added”, “Improved”, “Fixed” or “Removed”. For example, “Fixed navigation and footer spacing on iPhones.” Leave out commit prefixes, code names and implementation details.
 - Use `## Unreleased` in [Desktop](apps/desktop/CHANGELOG.md) and [Tracker](apps/extension/CHANGELOG.md). Include relevant prerelease changes when preparing a stable release.
 - For requested version bumps, use [npm version](CONTRIBUTING.md#publishing-a-version) with the target workspace and `--no-git-tag-version`. Leave lifecycle scripts enabled so `preversion` finalizes pending notes. Review the package, root lockfile and changelog together.
 - Keep release commits separate as `chore(desktop): bump version to <version>` or `chore(extension): bump version to <version>`. The [Desktop](.github/workflows/publish.yml) and [Tracker](.github/workflows/publish-extension.yml) workflows use the matching Markdown section for GitHub release notes. Tracker also requests Chrome Web Store submission.
