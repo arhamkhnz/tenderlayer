@@ -1,10 +1,12 @@
 import { Minus, Plus, Tag } from "@keyline-icons/react";
 
+import { limits } from "@/release-data.json";
+
 import NavigationLink from "../_components/shared/navigation-link";
 import PageLink from "../_components/shared/page-link";
 import SectionPage from "../_components/shared/section-page";
 import { desktop } from "../_lib/downloads";
-import { archiveUrl } from "../_lib/github";
+import { archiveUrl, repositoryUrl } from "../_lib/github";
 import { pageMetadata } from "../_lib/page-metadata";
 import { releases } from "./releases";
 
@@ -85,6 +87,17 @@ export default function ChangelogPage() {
           </li>
         ))}
       </ol>
+      <footer className="mt-6 max-w-[66ch] space-y-2 text-sm leading-6 text-neutral-600">
+        <p>
+          This page covers up to {limits.releases} releases each for Desktop and Tracker, plus the last {limits.days}{" "}
+          days of website updates.
+        </p>
+        <p>
+          For earlier changes, see <PageLink href={archiveUrl}>Desktop releases</PageLink>,{" "}
+          <PageLink href={`${repositoryUrl}/tags`}>Tracker tags</PageLink> or{" "}
+          <PageLink href={`${repositoryUrl}/commits/main/apps/site/`}>website commits</PageLink> on GitHub.
+        </p>
+      </footer>
     </SectionPage>
   );
 }
