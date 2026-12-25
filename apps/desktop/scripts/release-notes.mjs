@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 
-import { desktopNotes, git } from "../../../scripts/changelog.mjs";
+import { git, releaseNotes } from "../../../scripts/changelog.mjs";
 
 const { GITHUB_REPOSITORY, GITHUB_SHA, RELEASE_TAG, RELEASE_SUMMARY } = process.env;
 if (!GITHUB_REPOSITORY || !GITHUB_SHA || !RELEASE_TAG) throw new Error("Missing release context");
@@ -13,7 +13,7 @@ const tags = git("tag", "--merged", GITHUB_SHA)
 const previous = tags.length
   ? git("describe", "--tags", "--abbrev=0", ...tags.map((tag) => `--match=${tag}`), GITHUB_SHA)
   : null;
-const notes = await desktopNotes(previous, GITHUB_SHA);
+const notes = await releaseNotes("desktop", previous, GITHUB_SHA);
 const sections = [];
 if (RELEASE_SUMMARY?.trim()) sections.push(RELEASE_SUMMARY.trim());
 if (notes) sections.push(notes);

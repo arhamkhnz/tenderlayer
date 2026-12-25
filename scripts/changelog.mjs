@@ -46,8 +46,8 @@ function revisions(from, to) {
   return from ? `${resolve(from)}..${resolve(to)}` : resolve(to);
 }
 
-export async function desktopNotes(previous, target) {
-  return markdown(groups(await commits(revisions(previous, target), "desktop/**")));
+export async function releaseNotes(area, previous, target) {
+  return markdown(groups(await commits(revisions(previous, target), `${area}/**`)));
 }
 
 function tags(...patterns) {

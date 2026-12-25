@@ -1,0 +1,113 @@
+name: Publish to Chrome Web Store
+run-name: Submit ${{ inputs.tag }} to Chrome Web Store
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published Tracker release (extension-vX.Y.Z)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: tracker-chrome-web-store
+  queue: max
+
+jobs:
+  submit:
+    if: github.repository == 'arhamkhnz/tenderlayer' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: chrome-web-store
+    defaults:
+      run:
+        shell: bash
+    env:
+      TAG: ${{ inputs.tag }}
+      PUBLISHER_ID: ${{ secrets.CWS_PUBLISHER_ID }}
+      EXTENSION_ID: ${{ secrets.CWS_EXTENSION_ID }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Verify the published Chrome package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$PUBLISHER_ID" =~ ^[a-zA-Z0-9_-]+$ && "$EXTENSION_ID" =~ ^[a-p]{32}$ ]] ||
+            { echo "::error::Check CWS_PUBLISHER_ID and CWS_EXTENSION_ID."; exit 1; }
+          [[ "$TAG" =~ ^extension-v[0-9]+\.[0-9]+\.[0-9]+$ ]] ||
+            { echo "::error::Expected a tag like extension-v0.0.4."; exit 1; }
+          version=${TAG#extension-v}
+          asset="TenderLayer-Tracker-$version-chrome.zip"
+          digest=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" |
+            jq -er --arg asset "$asset" 'select(.draft == false and .prerelease == false) |
+              .assets[] | select(.name == $asset and .state == "uploaded") | .digest')
+          gh release download "$TAG" --pattern "$asset" --output "$RUNNER_TEMP/tracker.zip"
+          [[ "$digest" == "sha256:$(sha256sum "$RUNNER_TEMP/tracker.zip" | cut -d' ' -f1)" ]] ||
+            { echo "::error::Chrome ZIP digest mismatch."; exit 1; }
+          unzip -tq "$RUNNER_TEMP/tracker.zip"
+          unzip -p "$RUNNER_TEMP/tracker.zip" manifest.json |
+            jq -e --arg version "$version" '.manifest_version == 3 and .version == $version'
+      - name: Get a short-lived Chrome Web Store token
+        id: auth
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/chromewebstore
+          create_credentials_file: false
+          export_environment_variables: false
+      - name: Upload and submit for review
+        env:
+          ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: |
+          api=https://chromewebstore.googleapis.com
+          item="v2/publishers/$PUBLISHER_ID/items/$EXTENSION_ID"
+          request() {
+            local response
+            if ! response=$(curl --silent --show-error --fail-with-body --max-time 120 \
+              -H "Authorization: Bearer $ACCESS_TOKEN" "$@"); then
+              jq -c '.error | {code, message, details}' <<< "$response" >&2
+              return 1
+            fi
+            printf '%s\n' "$response"
+          }
+          status=$(request "$api/$item:fetchStatus")
+          if jq -e --arg version "${TAG#extension-v}" '
+            [.publishedItemRevisionStatus, .submittedItemRevisionStatus] |
+            any(.[]; (.state == "PUBLISHED" or .state == "PENDING_REVIEW" or .state == "STAGED") and
+              any(.distributionChannels[]?; .crxVersion == $version))
+          ' <<< "$status" >/dev/null; then
+            echo "$TAG is already submitted or published. Skipping upload." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          jq -e '.takenDown != true and .lastAsyncUploadState != "IN_PROGRESS" and
+            (.submittedItemRevisionStatus.state | . != "PENDING_REVIEW" and . != "STAGED")' <<< "$status" >/dev/null ||
+            { echo "::error::Check the existing upload, submission or listing status in the Developer Dashboard."; exit 1; }
+          upload=$(request -X POST -H 'Content-Type: application/zip' \
+            --data-binary "@$RUNNER_TEMP/tracker.zip" "$api/upload/$item:upload")
+          jq -e --arg version "${TAG#extension-v}" '.crxVersion == null or .crxVersion == $version' <<< "$upload" >/dev/null
+          state=$(jq -er .uploadState <<< "$upload")
+          for ((i = 0; i < 30; i++)); do
+            [[ "$state" == IN_PROGRESS ]] || break
+            sleep 5
+            state=$(request "$api/$item:fetchStatus" | jq -er .lastAsyncUploadState)
+          done
+          [[ "$state" == SUCCEEDED ]] ||
+            { echo "::error::Upload state is $state. No submission made."; exit 1; }
+          result=$(request -H 'Content-Type: application/json' \
+            -d '{"publishType":"DEFAULT_PUBLISH","blockOnWarnings":true}' "$api/$item:publish")
+          state=$(jq -er .state <<< "$result")
+          echo "$TAG — Chrome Web Store status: $state" >> "$GITHUB_STEP_SUMMARY"
+          [[ "$state" == PENDING_REVIEW || "$state" == PUBLISHED ]] ||
+            { echo "::error::Unexpected submission state $state. Check the Developer Dashboard."; exit 1; }
+          # A status refresh failure must not cause another submission.
+          request "$api/$item:fetchStatus" |
+            jq '{submittedItemRevisionStatus, publishedItemRevisionStatus}' ||
+            echo "::warning::Submitted successfully. Check the Developer Dashboard for the latest status."

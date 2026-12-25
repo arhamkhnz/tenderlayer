@@ -340,7 +340,7 @@ jobs:
               node apps/desktop/scripts/release-notes.mjs > "$RUNNER_TEMP/release-notes.md"
             gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
               --draft --prerelease="$prerelease" --target "$GITHUB_SHA" \
-              --title "TenderLayer $RELEASE_TAG" --notes-file "$RUNNER_TEMP/release-notes.md"
+              --title "TenderLayer Desktop $RELEASE_TAG" --notes-file "$RUNNER_TEMP/release-notes.md"
           fi
           gh release upload "$RELEASE_TAG" release/* --repo "$GITHUB_REPOSITORY" --clobber
           candidate=$(find_release)
@@ -376,6 +376,7 @@ jobs:
     if: needs.draft.outputs.id != ''
     permissions:
       contents: write
+      actions: write
     uses: ./.github/workflows/deploy-site.yml
     with:
       draft_id: ${{ needs.draft.outputs.id }}

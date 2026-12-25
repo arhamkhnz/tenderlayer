@@ -60,6 +60,8 @@ jobs:
   deploy:
     needs: prepare
     if: needs.prepare.outputs.deploy == 'true'
+    outputs:
+      tracker_tags: ${{ steps.tracker.outputs.tags }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -84,6 +86,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Tag Tracker version bumps on main
+        id: tracker
         working-directory: .
         env:
           GH_TOKEN: ${{ github.token }}
@@ -104,6 +107,8 @@ jobs:
           done
           if (( ${#refs[@]} )); then
             git -c credential.helper='!gh auth git-credential' push --atomic origin "${refs[@]}"
+            tags=$(printf '%s\n' "${refs[@]#refs/tags/}" | jq -R . | jq -sc .)
+            echo "tags=$tags" >> "$GITHUB_OUTPUT"
           fi
       - uses: actions/setup-node@v7
         with:
@@ -219,3 +224,18 @@ jobs:
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
             tag -a "$tag" -m "Deploy TenderLayer website" HEAD
           git -c credential.helper='!gh auth git-credential' push origin "refs/tags/$tag"
+
+  tracker:
+    # Tags pushed with GITHUB_TOKEN do not trigger another push workflow.
+    needs: deploy
+    if: ${{ !cancelled() && needs.deploy.outputs.tracker_tags != '' }}
+    permissions:
+      contents: write
+      actions: write
+    strategy:
+      fail-fast: false
+      matrix:
+        tag: ${{ fromJSON(needs.deploy.outputs.tracker_tags) }}
+    uses: ./.github/workflows/publish-extension.yml
+    with:
+      tag: ${{ matrix.tag }}

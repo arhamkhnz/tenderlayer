@@ -16,6 +16,7 @@ jobs:
     name: Check, build, and publish
     permissions:
       contents: write
+      actions: write
     uses: ./.github/workflows/publish.yml
     with:
       publish_release: true

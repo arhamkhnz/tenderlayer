@@ -1,0 +1,120 @@
+name: Publish Tracker
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        required: true
+        type: string
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tracker tag on main to release and submit to Chrome (extension-vX.Y.Z)
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tracker-release-${{ inputs.tag }}
+  queue: max
+
+jobs:
+  publish:
+    if: github.repository == 'arhamkhnz/tenderlayer' && (github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    env:
+      TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+      - name: Generate Tracker notes from the previous version
+        run: |
+          [[ "$TAG" =~ ^extension-v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          git merge-base --is-ancestor "refs/tags/$TAG" HEAD
+          npm install --global npm@11.16.0
+          # Use main's changelog generator even for tags that predate it.
+          npm ci --workspaces=false --ignore-scripts
+          previous=$(git describe --first-parent --tags --abbrev=0 --match 'extension-v[0-9]*' "refs/tags/$TAG^" || true)
+          PREVIOUS="$previous" node --input-type=module > "$RUNNER_TEMP/notes.md" <<'NODE'
+          import { releaseNotes } from "./scripts/changelog.mjs";
+          const { TAG, PREVIOUS } = process.env;
+          const notes = await releaseNotes("extension", PREVIOUS, TAG);
+          console.log(notes || `TenderLayer Tracker ${TAG.slice("extension-".length)}.`);
+          NODE
+      - name: Package Chrome and Firefox from the tagged commit
+        run: |
+          git switch --detach "refs/tags/$TAG"
+          version=${TAG#extension-v}
+          [[ "$(jq -er .version apps/extension/package.json)" == "$version" ]]
+          npm ci
+          cd apps/extension
+          npm run check-types
+          npm run zip
+          npm run zip:firefox
+          for browser in chrome firefox; do
+            file="$RUNNER_TEMP/TenderLayer-Tracker-$version-$browser.zip"
+            cp .output/*-"$version-$browser.zip" "$file"
+            unzip -tq "$file"
+            unzip -p "$file" manifest.json | jq -e --arg version "$version" '.version == $version'
+          done
+      - name: Publish Tracker without changing the latest Desktop release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=${TAG#extension-v}
+          endpoint="repos/$GITHUB_REPOSITORY/releases"
+          find_release() {
+            gh api --paginate "$endpoint?per_page=100" |
+              jq -c --arg tag "$TAG" '.[] | select(.tag_name == $tag)'
+          }
+          existing=$(find_release)
+          if [[ -z "$existing" ]]; then
+            gh release create "$TAG" --verify-tag --draft --title "TenderLayer Tracker v$version" \
+              --notes-file "$RUNNER_TEMP/notes.md"
+          elif [[ "$(jq -r .draft <<< "$existing")" == false ]]; then
+            echo "$TAG is already published."
+            exit 0
+          fi
+          files=("$RUNNER_TEMP/TenderLayer-Tracker-$version-"{chrome,firefox}.zip)
+          gh release upload "$TAG" "${files[@]}" --clobber
+          draft=$(find_release)
+          id=$(jq -er 'select(.draft and (.assets | length == 2)) | .id' <<< "$draft")
+          [[ "$id" =~ ^[0-9]+$ ]]
+          for file in "${files[@]}"; do
+            digest=$(sha256sum "$file" | cut -d' ' -f1)
+            jq -e --arg name "${file##*/}" --arg hash "sha256:$digest" \
+              'any(.assets[]; .name == $name and .state == "uploaded" and .digest == $hash)' \
+              <<< "$draft" >/dev/null || { echo "::error::Invalid upload $file"; exit 1; }
+          done
+          gh api -X PATCH "$endpoint/$id" -F draft=false -f make_latest=false --silent
+
+  chrome:
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      # Dispatch on main so Google's workflow_ref condition matches publish-chrome.yml.
+      - name: Start Chrome Web Store submission
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          url=$(gh api -X POST -H 'X-GitHub-Api-Version: 2026-03-10' \
+            "repos/$GITHUB_REPOSITORY/actions/workflows/publish-chrome.yml/dispatches" \
+            -f ref=main -f "inputs[tag]=$TAG" --jq .html_url)
+          echo "[Track Chrome Web Store submission for $TAG]($url)" >> "$GITHUB_STEP_SUMMARY"
