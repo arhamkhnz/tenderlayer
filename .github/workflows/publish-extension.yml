@@ -105,7 +105,7 @@ jobs:
           git merge-base --is-ancestor "refs/tags/$TAG" HEAD
           git switch --detach "refs/tags/$TAG"
           test -f apps/extension/CHANGELOG.md
-          node scripts/changelog.mjs extension "${TAG#extension-v}" > "$RUNNER_TEMP/notes.md"
+          node scripts/changelog.mjs extension "${TAG#extension-v}" --compare > "$RUNNER_TEMP/notes.md"
       - name: Package Chrome and Firefox from the tagged commit
         run: |
           version=${TAG#extension-v}

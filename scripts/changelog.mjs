@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { basename, dirname } from "node:path";
 
@@ -10,6 +11,21 @@ function releaseTag(area, version) {
 
 export function releaseUrl(area, version) {
   return `${repo}/releases/tag/${releaseTag(area, version)}`;
+}
+
+function printComparison(area, version) {
+  const tag = releaseTag(area, version);
+  const prefix = releaseTag(area, "");
+  // The workflow checks out the release commit. Tracker has already tagged it.
+  const previous = execFileSync(
+    "git",
+    ["describe", "--tags", "--first-parent", "--abbrev=0", "--always", `--match=${prefix}[0-9]*`, `--exclude=${tag}`],
+    { encoding: "utf8" },
+  ).trim();
+  // With no matching tag, --always returns a commit hash.
+  if (previous.startsWith(prefix)) {
+    console.log(`\n**Full Changelog**: [${previous}...${tag}](${repo}/compare/${previous}...${tag})`);
+  }
 }
 
 const headings = {
@@ -97,6 +113,9 @@ if (import.meta.main) {
       console.log("No changes recorded.");
     } else {
       console.log(`TenderLayer ${apps[area]} v${version}.`);
+    }
+    if (process.argv[4] === "--compare" && area !== "site" && version !== "Unreleased") {
+      printComparison(area, version);
     }
   }
 }

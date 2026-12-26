@@ -332,7 +332,7 @@ jobs:
           else
             {
               if [[ -n "$RELEASE_SUMMARY" ]]; then printf '%s\n\n' "$RELEASE_SUMMARY"; fi
-              node scripts/changelog.mjs desktop "${RELEASE_TAG#v}"
+              node scripts/changelog.mjs desktop "${RELEASE_TAG#v}" --compare
             } > "$RUNNER_TEMP/release-notes.md"
             gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
               --draft --prerelease="$prerelease" --target "$GITHUB_SHA" \
