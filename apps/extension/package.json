@@ -20,14 +20,14 @@
     "postinstall": "wxt prepare"
   },
   "dependencies": {
-    "@keyline-icons/react": "^4.0.1",
+    "@keyline-icons/react": "^4.1.0",
     "@tenderlayer/ui": "^0.0.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@hookform/resolvers": "^7.0.26",
+    "@hookform/resolvers": "^7.0.29",
     "@tailwindcss/vite": "^4.3.5",
     "@tenderlayer/fonts": "^0.0.0",
     "@types/react": "^19.3.4",

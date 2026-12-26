@@ -14,7 +14,7 @@
     "format": "oxfmt"
   },
   "dependencies": {
-    "@keyline-icons/react": "^4.0.1",
+    "@keyline-icons/react": "^4.1.0",
     "@tenderlayer/fonts": "^0.0.0",
     "@tenderlayer/ui": "^0.0.0",
     "next": "^16.5.3",
