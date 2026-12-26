@@ -24,6 +24,7 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v7
         with:
+          fetch-depth: 10
           persist-credentials: false
 
       - name: Set up Node.js
@@ -53,4 +54,17 @@ jobs:
       - name: Build
         env:
           GH_TOKEN: ${{ github.token }}
-        run: npm run build
+          BEFORE: ${{ github.event.before }}
+          MAIN_PUSH: >-
+            ${{ github.repository == 'arhamkhnz/tenderlayer' && github.workflow == 'Checks' &&
+                github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        run: |
+          # Match deploy-site.yml. Keep full builds for release pushes, missing history and large diffs.
+          if [[ "$MAIN_PUSH" == true ]] && files=$(git diff --name-only "$BEFORE" HEAD 2>/dev/null) &&
+             [[ $(wc -l <<< "$files") -le 300 ]] &&
+             ! grep -Eq '^apps/(desktop|extension)/package\.json$' <<< "$files" &&
+             grep -Eq '^(apps/site/|packages/|scripts/changelog\.mjs$|package(-lock)?\.json$|\.github/workflows/deploy-site\.yml$)' <<< "$files"; then
+            npm run build -- --filter='!tenderlayer-site'
+          else
+            npm run build
+          fi
