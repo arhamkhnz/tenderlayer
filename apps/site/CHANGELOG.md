@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-26
+
+### Improved
+
+- Expanded the changelog to show all recorded updates for Desktop, Tracker and the website.
+
 ## 2026-12-25
 
 ### Improved

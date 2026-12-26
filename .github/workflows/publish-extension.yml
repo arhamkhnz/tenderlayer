@@ -164,7 +164,6 @@ jobs:
             -f ref=main -f "inputs[tag]=$TAG" --jq .html_url)
           echo "[Track Chrome Web Store submission for $TAG]($url)" >> "$GITHUB_STEP_SUMMARY"
 
-      # The website only displays published GitHub releases, regardless of store review.
       - name: Refresh the website changelog
         if: ${{ !cancelled() && steps.release.outcome == 'success' }}
         env:

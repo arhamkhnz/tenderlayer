@@ -4,7 +4,6 @@ import { setTimeout as delay } from "node:timers/promises";
 import { readChangelog } from "../../../scripts/changelog.mjs";
 
 const repository = "arhamkhnz/tenderlayer";
-const limits = { releases: 20, days: 90 };
 const archive = `https://github.com/${repository}/releases`;
 const deploy = Boolean(process.env.SITE_BUILD_NUMBER);
 const installers = { apple: "arm64.dmg", intel: "x64.dmg", windows: "x64.exe" };
@@ -55,6 +54,18 @@ function entry(release) {
   return { tag, date: date.slice(0, 10) };
 }
 
+function installerUrl(tag, name, url, draft = false) {
+  const href = decodeURIComponent(url);
+  const expected = `${archive}/download/${tag}/${name}`;
+  if (href === expected) return url;
+
+  // GitHub may use an untagged-* URL until publication. Stage the final link only.
+  if (draft && href.replace(/\/download\/untagged-[a-f0-9]+\//, `/download/${tag}/`) === expected) {
+    return `${archive}/download/${encodeURIComponent(tag)}/${encodeURIComponent(name)}`;
+  }
+  throw new Error(`Unexpected GitHub download URL for ${name}`);
+}
+
 function desktop(release) {
   const { tag, date } = entry(release);
   const version = tag.slice(1);
@@ -65,18 +76,7 @@ function desktop(release) {
     if (asset?.state !== "uploaded" || !(asset.size > 0) || !asset.browser_download_url) {
       throw new Error(`Missing or invalid GitHub installer: ${name}`);
     }
-    const href = decodeURIComponent(asset.browser_download_url);
-    const expected = `${archive}/download/${tag}/${name}`;
-    // A draft can have a temporary untagged-* path until GitHub creates its tag.
-    // Stage only the final URL, which the deployment checks again after publication.
-    const normalized = release.draft ? href.replace(/\/download\/untagged-[a-f0-9]+\//, `/download/${tag}/`) : href;
-    if (normalized !== expected) {
-      throw new Error(`Unexpected GitHub download URL for ${name}`);
-    }
-    urls[platform] =
-      href === expected
-        ? asset.browser_download_url
-        : `${archive}/download/${encodeURIComponent(tag)}/${encodeURIComponent(name)}`;
+    urls[platform] = installerUrl(tag, name, asset.browser_download_url, release.draft);
   }
   return { tag, version, date, urls };
 }
@@ -106,48 +106,24 @@ async function snapshot(buildDate) {
     release = desktop(latest);
   }
 
-  // Markdown supplies the notes. GitHub determines which versions have shipped.
-  const desktopTags = new Set();
-  const trackerTags = new Set();
-  for (let page = 1; desktopTags.size < limits.releases || trackerTags.size < limits.releases; page++) {
-    const items = await github(`/releases?per_page=100&page=${page}`);
-    if (!Array.isArray(items)) throw new Error("Invalid GitHub release list");
-    for (const { tag_name: tag, draft: isDraft, published_at: published } of items) {
-      if (isDraft !== false || !published) continue;
-      if (/^v\d/.test(tag)) desktopTags.add(tag);
-      if (/^extension-v\d/.test(tag)) trackerTags.add(tag);
-    }
-    if (items.length < 100) break;
-  }
-  if (!desktopTags.size) throw new Error("Empty GitHub release history");
-  return { source: id ? "draft" : "github", stars, release, draft, publishedTags: [...desktopTags, ...trackerTags] };
+  return { source: id ? "draft" : "github", stars, release, draft };
 }
 
-function changelog(data, today) {
-  const preview = dev && process.env.CHANGELOG_PREVIEW === "1";
-  const visible = new Set(data.publishedTags);
-  if (data.draft) visible.add(data.draft.tag);
-
+function changelog() {
   function releases(area, name) {
-    return readChangelog(area, { preview })
-      .filter(({ tag }) => (tag ? visible.has(tag) : preview))
-      .slice(0, limits.releases)
-      .map(({ tag, version, date, groups, url }) => ({
-        tag: tag ?? `preview-${area}`,
-        title: `${name} · ${tag ? "v" : ""}${version}`,
-        date,
-        groups,
-        url,
-      }));
+    return readChangelog(area, { preview: dev }).map(({ tag, version, date, groups, url }) => ({
+      tag: tag ?? `preview-${area}`,
+      title: `${name} · ${tag ? "v" : ""}${version}`,
+      date,
+      groups,
+      url,
+    }));
   }
 
-  const cutoff = new Date(Date.parse(today) - (limits.days - 1) * 86400000).toISOString().slice(0, 10);
   return [
     ...releases("desktop", "Desktop"),
     ...releases("extension", "Tracker Extension"),
-    ...readChangelog("site")
-      .filter(({ date }) => date >= cutoff && date <= today)
-      .map(({ date, groups }) => ({ tag: `site-${date}`, date, title: "Website", groups })),
+    ...readChangelog("site").map(({ date, groups }) => ({ tag: `site-${date}`, date, title: "Website", groups })),
   ];
 }
 
@@ -158,14 +134,10 @@ function previousSnapshot() {
     const { tag, version, date, urls } = data.release;
     if (tag !== `v${version}`) return null;
     entry({ tag_name: tag, published_at: date });
-    const prefix = `${archive}/download/${tag}/TenderLayer-${version}-`;
     for (const [platform, suffix] of Object.entries(installers)) {
-      const expected = prefix + suffix;
-      if (decodeURIComponent(urls[platform]) !== expected) return null;
+      installerUrl(tag, `TenderLayer-${version}-${suffix}`, urls[platform]);
     }
-    const { publishedTags } = data;
-    if (!Array.isArray(publishedTags)) return null;
-    return { source: data.source, stars: data.stars, release: data.release, publishedTags };
+    return { source: data.source, stars: data.stars, release: data.release };
   } catch {
     return null;
   }
@@ -183,7 +155,7 @@ async function generate() {
     console.warn(`${error.message}. Using cached release ${data.release.tag} for local development.`);
   }
   data.buildDate = buildDate;
-  data.changelog = changelog(data, buildDate.slice(0, 10));
+  data.changelog = changelog();
   // A running dev server should never read a partially written snapshot.
   const temporary = new URL(`./release-data.${process.pid}.tmp`, output);
   writeFileSync(temporary, JSON.stringify(data, null, 2) + "\n");
