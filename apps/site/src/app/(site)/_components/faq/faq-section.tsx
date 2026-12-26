@@ -1,8 +1,7 @@
-import Link from "next/link";
-
 import { ArrowUpRight, Minus, Plus } from "@keyline-icons/react";
 
 import { repositoryUrl } from "../../_lib/github";
+import NavigationLink from "../shared/navigation-link";
 
 const questions = [
   {
@@ -27,10 +26,10 @@ const questions = [
   },
   {
     question: "Can I track my bid submissions?",
-    lead: "Not yet.",
+    lead: "Yes, with TenderLayer Tracker for Chrome.",
     answer:
-      "We’re planning a standalone browser extension, starting with GeM. You’ll enter your name and organization, and the extension will save your submission history in your browser profile. You won’t need a TenderLayer account or the desktop app.",
-    link: { href: "/roadmap#gem-tracker", label: "See the roadmap" },
+      "When GeM confirms a submission, Tracker saves the bid reference and time in your browser. You can review daily totals and export your history as a CSV. You don’t need a TenderLayer account or the desktop app.",
+    link: { href: "/#tracker", label: "Explore TenderLayer Tracker" },
   },
   {
     question: "Where is my data stored?",
@@ -102,13 +101,13 @@ export default function FaqSection() {
                 <span className="text-neutral-800">{lead}</span> {answer}
               </p>
               {link && (
-                <Link
+                <NavigationLink
                   href={link.href}
                   className="animated-link mt-4 inline-flex items-center gap-1 text-sm text-neutral-800 hover:text-blue-700"
                 >
                   <span className="animated-underline">{link.label}</span>
                   <ArrowUpRight aria-hidden="true" className="size-4" />
-                </Link>
+                </NavigationLink>
               )}
             </div>
           </details>

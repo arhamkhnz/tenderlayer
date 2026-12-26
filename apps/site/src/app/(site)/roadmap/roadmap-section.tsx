@@ -15,13 +15,12 @@ const stages = [
     id: "gem-tracker",
     stage: "Next",
     icon: Circle,
-    title: "Tracking bid submissions",
+    title: "Tracking bids across portals",
     description: (
       <>
-        We’re planning a standalone browser extension to track bid submissions, starting with{" "}
-        <PageLink href="https://gem.gov.in/">GeM</PageLink>. Once GeM confirms a submission, the extension will record
-        the reference number and time, counting each bid only once. You’ll be able to see daily, weekly and monthly
-        totals and export your history as a CSV.
+        <PageLink href="/#tracker">TenderLayer Tracker</PageLink> records the bids you submit on GeM. We plan to support
+        more procurement portals so you can review all your submissions in one place and see how many bids you submitted
+        each week or month.
       </>
     ),
   },
@@ -36,9 +35,9 @@ const stages = [
     id: "team-reports",
     stage: "Later",
     icon: CircleDashed,
-    title: "Bringing team reports together",
+    title: "Reviewing your team’s submissions",
     description:
-      "We plan to let you import each team member’s CSV into TenderLayer Desktop and see submissions by person and date. After that, we’ll explore optional device pairing and automatic sync. Eventually, you could follow a bid through to its result and turn a win into a draft contract.",
+      "We plan to let you import Tracker CSVs into TenderLayer Desktop to see who submitted each bid and when. Later, we’ll explore optional sync, tracking results and turning winning bids into draft contracts.",
   },
   {
     stage: "Later",

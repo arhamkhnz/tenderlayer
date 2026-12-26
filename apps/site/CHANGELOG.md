@@ -5,6 +5,7 @@
 ### Improved
 
 - Expanded the changelog to show all recorded updates for Desktop, Tracker and the website.
+- Added a preview of TenderLayer Tracker to the homepage and a link to the Chrome Web Store on the Downloads page.
 
 ## 2026-12-25
 

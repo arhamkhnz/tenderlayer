@@ -1,3 +1,5 @@
+import PageLink from "../_components/shared/page-link";
+import TrackerInstall from "../_components/tracker/tracker-install";
 import { desktop as release } from "../_lib/downloads";
 import { archiveUrl } from "../_lib/github";
 import { pageMetadata } from "../_lib/page-metadata";
@@ -6,7 +8,7 @@ import PlatformDownloads from "./platform-downloads";
 export const metadata = pageMetadata(
   "Downloads",
   "/downloads",
-  "Download TenderLayer for macOS and Windows. Choose the build for your computer and keep your business data in your hands.",
+  "Get TenderLayer Desktop for macOS or Windows and the TenderLayer browser extension.",
 );
 
 export default function DownloadsPage() {
@@ -42,11 +44,31 @@ export default function DownloadsPage() {
           </p>
           {release.isAlpha && (
             <p className="text-sm text-balance text-muted-foreground">
-              TenderLayer is currently in alpha. Some features are still in development.
+              TenderLayer Desktop is currently in alpha. Some features are still in development.
             </p>
           )}
         </header>
         <PlatformDownloads downloads={release.downloads} fallbackHref={archiveUrl} />
+        <section
+          id="tracker"
+          aria-labelledby="tracker-title"
+          className="flex scroll-mt-28 flex-col gap-3 border-t pt-8"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="tracker-title" className="text-sm font-medium">
+              TenderLayer Tracker
+            </h2>
+            <span className="font-mono text-xs text-muted-foreground">Browser extension</span>
+          </div>
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            Track successful bid submissions and export your history as a CSV. Works independently of TenderLayer
+            Desktop.
+          </p>
+          <TrackerInstall fullWidth />
+          <div className="text-xs">
+            <PageLink href="/#tracker">About Tracker</PageLink>
+          </div>
+        </section>
       </div>
     </main>
   );

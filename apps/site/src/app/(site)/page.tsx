@@ -5,6 +5,7 @@ import HeroSection from "./_components/hero/hero-section";
 import OpenSourceSection from "./_components/open-source/open-source-section";
 import PhilosophySection from "./_components/philosophy/philosophy-section";
 import ProductSection from "./_components/product/product-section";
+import TrackerSection from "./_components/tracker/tracker-section";
 import WhySection from "./_components/why/why-section";
 
 export default function Page() {
@@ -30,6 +31,7 @@ export default function Page() {
           </div>
           <div className="grid grid-cols-1 gap-y-20 md:gap-y-28 xl:gap-y-36">
             <ProductSection />
+            <TrackerSection />
             <div className="grid grid-cols-1 gap-y-20 md:gap-y-28">
               <PhilosophySection />
               <OpenSourceSection />

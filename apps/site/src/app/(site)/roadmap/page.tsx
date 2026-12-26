@@ -14,7 +14,7 @@ export default function RoadmapPage() {
   return (
     <SectionPage
       title="What we’re building."
-      intro="We’re starting with the work that follows a tender win. Your feedback on the alpha helps us decide what comes next."
+      intro="Here’s what we’re working on for TenderLayer Desktop and Tracker. Your feedback helps us decide what comes next."
       sidebar={<PageLink href={`${repositoryUrl}/issues/new`}>Suggest a feature</PageLink>}
     >
       <RoadmapSection />

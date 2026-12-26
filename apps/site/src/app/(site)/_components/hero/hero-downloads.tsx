@@ -71,7 +71,7 @@ export default function HeroDownloads({ downloads, compact }: { downloads: Downl
           compact && "text-neutral-700",
         )}
       >
-        <span className="animated-underline">{compact ? "All downloads" : "All downloads (macOS and Windows)"}</span>
+        <span className="animated-underline">{compact ? "All downloads" : "All downloads and extensions"}</span>
         {compact && <ArrowUpRight aria-hidden="true" className="size-3.5" />}
       </Link>
     </div>

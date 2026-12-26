@@ -16,6 +16,7 @@ const groups = [
     title: "Product",
     links: [
       ["Features", "/#product"],
+      ["Tracker extension", "/#tracker"],
       ["Downloads", "/downloads"],
       ["Roadmap", "/roadmap"],
       ["Changelog", "/changelog"],
