@@ -1,7 +1,5 @@
 import type { ReactNode } from "react";
 
-import { buildTime } from "@/lib/build-date";
-
 import TrackerInstall from "./tracker-install";
 import { ExportPreview, ProfilePreview, SubmissionsPreview } from "./tracker-preview";
 
@@ -11,38 +9,6 @@ type TrackerCardProps = {
   description: string;
   children: ReactNode;
 };
-
-const dateLabel = new Intl.DateTimeFormat("en-GB", {
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-  timeZone: "UTC",
-});
-
-const days = [
-  [
-    ["0000002", "3:12 PM"],
-    ["0000001", "10:05 AM"],
-  ],
-  [
-    ["0000005", "4:32 PM"],
-    ["0000004", "1:15 PM"],
-    ["0000003", "11:48 AM"],
-  ],
-  [
-    ["0000009", "4:32 PM"],
-    ["0000008", "2:15 PM"],
-    ["0000007", "11:48 AM"],
-    ["0000006", "9:24 AM"],
-  ],
-].map((bids, index, all) => {
-  const date = new Date(buildTime);
-  date.setUTCDate(date.getUTCDate() - (all.length - 1 - index));
-  return {
-    day: dateLabel.format(date),
-    bids: bids.map(([id, time]) => ({ reference: `GEM/${date.getUTCFullYear()}/B/${id}`, time })),
-  };
-});
 
 function TrackerCard({ artwork, title, description, children }: TrackerCardProps) {
   return (
@@ -86,14 +52,14 @@ export default function TrackerSection() {
           title="Review submissions"
           description="Pick a date to see how many bids you submitted and when."
         >
-          <SubmissionsPreview days={days} />
+          <SubmissionsPreview />
         </TrackerCard>
         <TrackerCard
           artwork="/images/product/tracker-export.webp"
           title="Export your history"
           description="Download all your bids as a CSV to share with your team."
         >
-          <ExportPreview references={days[days.length - 1]!.bids.map(({ reference }) => reference)} />
+          <ExportPreview />
         </TrackerCard>
       </div>
     </section>

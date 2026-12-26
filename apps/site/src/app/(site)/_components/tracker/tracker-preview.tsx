@@ -1,12 +1,21 @@
-"use client";
-
-import { useState } from "react";
-
 import { ArrowRightIcon, ChevronLeftIcon, ChevronRightIcon, DownloadIcon, LockIcon } from "@keyline-icons/react";
 
 import { Button, buttonVariants } from "@tenderlayer/ui/components/button";
 
-type PreviewDay = { day: string; bids: { reference: string; time: string }[] };
+import { buildTime } from "@/lib/build-date";
+
+const day = buildTime.toLocaleDateString("en-GB", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+const bids = [
+  ["0000009", "4:32 PM"],
+  ["0000008", "2:15 PM"],
+  ["0000007", "11:48 AM"],
+].map(([id, time]) => ({ reference: `GEM/${buildTime.getUTCFullYear()}/B/${id}`, time }));
 
 export function ProfilePreview() {
   return (
@@ -33,43 +42,29 @@ export function ProfilePreview() {
   );
 }
 
-export function SubmissionsPreview({ days }: { days: PreviewDay[] }) {
-  const today = days.length - 1;
-  const [index, setIndex] = useState(today);
-  const { day, bids } = days[index]!;
-
+export function SubmissionsPreview() {
   return (
     <div className="min-h-64 p-4 @max-xs:px-3">
       <div className="flex flex-wrap items-center justify-between gap-1 border-b border-border pb-3">
-        <div aria-live="polite" aria-atomic="true">
+        <div>
           <div className="flex items-center gap-2 text-base font-medium @max-xs:gap-1 @max-xs:text-sm">
             Bid submissions
             <span className="rounded-sm bg-muted px-1.5 text-xs leading-5 text-muted-foreground">{bids.length}</span>
           </div>
           <p className="mt-0.5 text-xs text-muted-foreground">{day}</p>
         </div>
-        <div className="ml-auto flex items-center gap-1 @max-xs:gap-0">
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label="Previous day"
-            disabled={!index}
-            onClick={() => setIndex(index - 1)}
+        <div aria-hidden="true" className="ml-auto flex items-center gap-1 @max-xs:gap-0">
+          <span className={buttonVariants({ variant: "ghost", size: "icon-sm" })}>
+            <ChevronLeftIcon />
+          </span>
+          <span
+            className={buttonVariants({ variant: "ghost", size: "sm", className: "pointer-events-none opacity-50" })}
           >
-            <ChevronLeftIcon aria-hidden="true" />
-          </Button>
-          <Button variant="ghost" size="sm" disabled>
             Today
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label="Next day"
-            disabled={index === today}
-            onClick={() => setIndex(index + 1)}
-          >
-            <ChevronRightIcon aria-hidden="true" />
-          </Button>
+          </span>
+          <span className={buttonVariants({ variant: "ghost", size: "icon-sm", className: "opacity-50" })}>
+            <ChevronRightIcon />
+          </span>
         </div>
       </div>
       <ul className="mt-2 divide-y divide-border">
@@ -84,30 +79,34 @@ export function SubmissionsPreview({ days }: { days: PreviewDay[] }) {
   );
 }
 
-export function ExportPreview({ references }: { references: string[] }) {
+export function ExportPreview() {
+  const references = bids.map(({ reference }) => reference);
+
   return (
-    <div className="p-4 @max-xs:px-2">
+    <div className="flex min-h-64 flex-col gap-3 p-4 @max-xs:px-2">
       <div className="flex items-center gap-2 font-medium @max-xs:text-xs">
         <span className="rounded-sm bg-emerald-50 px-1.5 py-1 font-mono text-xs text-emerald-800">CSV</span>
         tenderlayer-submissions.csv
       </div>
-      <div aria-hidden="true" className="my-3 overflow-hidden rounded-md border border-border text-xs">
+      <div
+        aria-hidden="true"
+        className="grid flex-1 auto-rows-fr overflow-hidden rounded-md border border-border text-sm @max-[280px]:text-xs"
+      >
         {["Bid reference", ...references].map((reference, index) => (
           <div
             key={reference}
             className="grid grid-cols-[3fr_2fr] divide-x divide-border border-b border-border last:border-0 first:bg-muted first:text-muted-foreground @max-xs:grid-cols-[2fr_1fr]"
           >
-            <span className="truncate px-2 py-1.5">{reference}</span>
-            <span className="truncate px-2 py-1.5">{index ? "John Doe" : "Employee"}</span>
+            <span className="grid items-center px-2">{reference}</span>
+            <span className="grid items-center px-2">{index ? "John Doe" : "Employee"}</span>
           </div>
         ))}
       </div>
-      <div
-        aria-hidden="true"
-        className={buttonVariants({ variant: "outline", className: "pointer-events-none w-full @max-[300px]:text-xs" })}
-      >
-        <DownloadIcon aria-hidden="true" data-icon="inline-start" />
-        Export all submissions as CSV
+      <div inert>
+        <Button variant="outline" className="w-full @max-[300px]:text-xs">
+          <DownloadIcon aria-hidden="true" data-icon="inline-start" />
+          Export all submissions as CSV
+        </Button>
       </div>
     </div>
   );
